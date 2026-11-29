@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.404.0] — 2026-11-30
+
+### Added
+
+- `tokenKind`, `isSoulbound` and `detectAssetKind` in `utils/token-kind`, reading the token's optional `service`.
+
+### Changed
+
+- `TokenCard` never offers Sell or Transfer for certificates (POP collections) and shows the Soulbound badge.
+
 ## [0.403.0] — 2026-11-28
 
 ### Removed

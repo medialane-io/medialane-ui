@@ -25,6 +25,8 @@ import { AssetCommentsDialog } from "./asset-comments-dialog.js";
 import { ArchivedAssetNotice } from "./archived-asset-notice.js";
 import { PopBurnButton } from "./pop-burn-button.js";
 import { SoulboundCard } from "./soulbound-card.js";
+import { detectAssetKind, type AssetKind } from "../utils/token-kind.js";
+export { detectAssetKind, type AssetKind };
 import { MembershipPanel, TicketPanel, type AssetTypePanelProps } from "./asset-type-panels.js";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "./tabs.js";
 import { Skeleton } from "./skeleton.js";
@@ -46,7 +48,6 @@ import { profileHref } from "@medialane/sdk";
 import { useImageUrl } from "../utils/use-image-url.js";
 import { useT } from "../i18n/provider.js";
 
-export type AssetKind = "standard" | "edition" | "ticket" | "membership" | "pop";
 
 export interface AssetMarketContext {
   contract: string;
@@ -99,13 +100,6 @@ function publicationAuthor(attributes: TraitList, metadataAuthor?: string | null
   return traitText(attributes, "Author") ?? metadataAuthor ?? traitText(attributes, "Creator");
 }
 
-const VARIANT_KINDS: Partial<Record<string, AssetKind>> = { edition: "edition", ticket: "ticket", club: "membership", pop: "pop" };
-
-export function detectAssetKind(service: string | null | undefined, standard: string | null | undefined): AssetKind {
-  const variant = getService(service)?.uiVariant;
-  if (variant) return VARIANT_KINDS[variant] ?? "standard";
-  return standard === "ERC1155" ? "edition" : "standard";
-}
 
 export function AssetPageSkeleton() {
   return (

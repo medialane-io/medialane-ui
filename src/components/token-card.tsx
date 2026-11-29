@@ -13,6 +13,8 @@ import { formatDisplayPrice } from "../utils/format.js";
 import { CurrencyIcon } from "./currency-icon.js";
 import { PriceDisplay } from "./price-display.js";
 import { IpTypeBadge } from "./ip-type-badge.js";
+import { SoulboundBadge } from "./soulbound-card.js";
+import { isSoulbound } from "../utils/token-kind.js";
 import { AnimatedTokenMedia } from "./animated-token-media.js";
 import { isLivingRenderCollection } from "../data/living-render-collections.js";
 import { assetHref as buildAssetHref, collectionHref as buildCollectionHref } from "@medialane/sdk";
@@ -43,7 +45,12 @@ type TokenCardActions = Pick<TokenCardProps, "onList" | "onTransfer" | "onArchiv
 export function TokenCard({ token, isOwner = false, onReport, usdValue, ...handlers }: TokenCardProps) {
   const t = useT();
   const archived = token.isArchived;
-  const { onList, onTransfer, onArchive, onCancel, onBuy, onOffer }: TokenCardActions = archived ? {} : handlers;
+  const soulbound = isSoulbound(token);
+  const { onList, onTransfer, onArchive, onCancel, onBuy, onOffer }: TokenCardActions = archived
+    ? {}
+    : soulbound
+      ? { ...handlers, onList: undefined, onTransfer: undefined }
+      : handlers;
   const resolveImage = useImageUrl();
   const name = token.metadata?.name || `Token #${token.tokenId}`;
   const image = resolveImage(token.metadata?.image, { width: 480 });
@@ -116,6 +123,7 @@ export function TokenCard({ token, isOwner = false, onReport, usdValue, ...handl
 
         <div className="px-3 pt-2.5 pb-4 flex-1 space-y-1">
           <p className="text-base font-bold line-clamp-2 leading-snug">{name}</p>
+          {soulbound && <SoulboundBadge />}
           {listingOrder && (
             <div className="flex justify-end">
               <PriceDisplay
