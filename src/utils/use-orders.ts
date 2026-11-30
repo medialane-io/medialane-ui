@@ -16,7 +16,7 @@ export function useOrders( query: ApiOrdersQuery = {}) {
   const { data, error, isLoading, mutate } = useSWR<ApiResponse<ApiOrder[]>>(
     key,
     () => client.api.orders.list(query),
-    { revalidateOnFocus: false, dedupingInterval: 5000 }
+    { dedupingInterval: 5000 }
   );
 
   return {
@@ -33,8 +33,7 @@ export function useOrder( orderHash: string | null) {
 
   const { data, error, isLoading } = useSWR(
     orderHash ? queryKeys.order(orderHash) : null,
-    () => client.api.orders.get(orderHash!),
-    { revalidateOnFocus: false }
+    () => client.api.orders.get(orderHash!)
   );
 
   return { order: data ?? null, isLoading, error };
@@ -46,7 +45,7 @@ export function useTokenListings( contract: string | null, tokenId: string | nul
   const { data, error, isLoading, mutate } = useSWR(
     contract && tokenId ? queryKeys.listings(contract, tokenId) : null,
     () => client.api.orders.forToken(contract!, tokenId!),
-    { revalidateOnFocus: false, refreshInterval: ACTIVE_ORDER_REFRESH_INTERVAL, dedupingInterval: ACTIVE_ORDER_DEDUPING_INTERVAL }
+    { refreshInterval: ACTIVE_ORDER_REFRESH_INTERVAL, dedupingInterval: ACTIVE_ORDER_DEDUPING_INTERVAL }
   );
 
   return { listings: data?.data ?? [], isLoading, error, mutate };
@@ -59,7 +58,7 @@ export function useUserOrders( address: string | null) {
   const { data, error, isLoading, mutate } = useSWR(
     normalized ? queryKeys.userOrders(normalized) : null,
     () => client.api.orders.byUser(normalized!),
-    { revalidateOnFocus: false, dedupingInterval: ACTIVE_ORDER_DEDUPING_INTERVAL }
+    { dedupingInterval: ACTIVE_ORDER_DEDUPING_INTERVAL }
   );
 
   return { orders: data?.data ?? [], isLoading, error, mutate };
@@ -89,7 +88,7 @@ export function useCounterOffers(
       ...(originalOrderHash ? { originalOrderHash } : {}),
       ...(normalized ? { sellerAddress: normalized } : {}),
     }),
-    { revalidateOnFocus: false, refreshInterval: ACTIVE_ORDER_REFRESH_INTERVAL, dedupingInterval: ACTIVE_ORDER_DEDUPING_INTERVAL }
+    { refreshInterval: ACTIVE_ORDER_REFRESH_INTERVAL, dedupingInterval: ACTIVE_ORDER_DEDUPING_INTERVAL }
   );
 
   return {
@@ -108,7 +107,7 @@ export function useReceivedOffers( address: string | null) {
   const { data, error, isLoading, mutate } = useSWR<ApiResponse<ApiOrder[]>>(
     normalized ? ["received-offers", normalized] : null,
     () => client.api.orders.receivedBy(normalized!, { limit: 50 }),
-    { revalidateOnFocus: false, dedupingInterval: ACTIVE_ORDER_DEDUPING_INTERVAL }
+    { dedupingInterval: ACTIVE_ORDER_DEDUPING_INTERVAL }
   );
 
   return { orders: data?.data ?? [], isLoading, error, mutate };
@@ -126,8 +125,7 @@ export function useCollectionFloorListings( contract: string | null, limit = 20)
         status: "ACTIVE",
         sort: "price_asc",
         limit,
-      }),
-    { revalidateOnFocus: false }
+      })
   );
 
   return {

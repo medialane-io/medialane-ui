@@ -51,7 +51,7 @@ function useStandardCounts() {
       );
       return { single: single.meta?.total, multi: multi.meta?.total };
     },
-    { revalidateOnFocus: false, dedupingInterval: 60_000 }
+    { dedupingInterval: 60_000 }
   );
   return data ?? null;
 }

@@ -8,8 +8,7 @@ export function useTokensByIpType( ipTypeSlug: string | null, page = 1, limit = 
   const client = useMedialaneClient();
   const { data, error, isLoading, mutate } = useSWR<ApiResponse<ApiToken[]>>(
     `tokens-by-type-${ipTypeSlug ?? "all"}-${page}-${limit}`,
-    () => client.api.tokens.list({ page, limit, sort: "recent", ipType: ipTypeSlug ?? undefined }),
-    { revalidateOnFocus: false }
+    () => client.api.tokens.list({ page, limit, sort: "recent", ipType: ipTypeSlug ?? undefined })
   );
   return { tokens: data?.data ?? [], meta: data?.meta, isLoading, error, mutate };
 }

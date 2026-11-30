@@ -9,7 +9,7 @@ export function useCoinGuarantees(coinAddress?: string | null, enabled = true) {
   const { data, error, isLoading } = useSWR<CreatorCoinGuarantees | null>(
     coinAddress && enabled ? `coin-guarantees-${coinAddress}` : null,
     () => getClient().api.chainReads.coinGuarantees(coinAddress as string),
-    { revalidateOnFocus: false, shouldRetryOnError: false }
+    { shouldRetryOnError: false }
   );
 
   return { guarantees: data ?? null, isLoading, error };

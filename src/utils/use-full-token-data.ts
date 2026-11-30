@@ -9,7 +9,7 @@ export function useFullTokenData(contract: string | null, tokenId: string | null
   const { data, error, isLoading } = useSWR<ApiIpNftTokenData | null>(
     contract && tokenId ? ["full-token-data", contract, tokenId] : null,
     () => client.api.chainReads.ipNftTokenData(contract!, tokenId!),
-    { revalidateOnFocus: false, refreshInterval: 0 },
+    { refreshInterval: 0 },
   );
   return { data: data ?? null, isLoading, error };
 }

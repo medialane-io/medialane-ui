@@ -1,6 +1,7 @@
 "use client";
 
 import { createContext, useContext, type ElementType, type ReactNode } from "react";
+import { SWRConfig, type SWRConfiguration } from "swr";
 import type { MedialaneClient } from "@medialane/sdk/starknet";
 import type { FastMintSigner } from "./fast-mint/types.js";
 import type { ApiToken } from "@medialane/sdk";
@@ -38,8 +39,25 @@ export interface MedialaneApp {
 
 export const MedialaneAppContext = createContext<MedialaneApp | null>(null);
 
+const statusOf = (err: unknown): number | null =>
+  err && typeof err === "object" && "status" in err && typeof (err as { status: unknown }).status === "number"
+    ? (err as { status: number }).status
+    : null;
+
+export const MEDIALANE_SWR_DEFAULTS = {
+  revalidateOnFocus: false,
+  onError: (err: unknown, _key: string, _config: unknown) => {
+    if (statusOf(err) === 404) return;
+    console.error("request failed", err);
+  },
+} satisfies SWRConfiguration;
+
 export function MedialaneAppProvider({ value, children }: { value: MedialaneApp; children: ReactNode }) {
-  return <MedialaneAppContext.Provider value={value}>{children}</MedialaneAppContext.Provider>;
+  return (
+    <SWRConfig value={MEDIALANE_SWR_DEFAULTS}>
+      <MedialaneAppContext.Provider value={value}>{children}</MedialaneAppContext.Provider>
+    </SWRConfig>
+  );
 }
 
 export function useMedialaneApp(): MedialaneApp {

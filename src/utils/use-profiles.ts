@@ -7,8 +7,7 @@ export function useCollectionProfile( contractAddress: string | undefined) {
   const { getClient } = useMedialaneApp();
   const { data, error, isLoading, mutate } = useSWR(
     contractAddress ? `profile-collection-${contractAddress}` : null,
-    () => getClient().api.collections.findProfile(contractAddress!),
-    { revalidateOnFocus: false }
+    () => getClient().api.collections.findProfile(contractAddress!)
   );
   return { profile: data ?? null, isLoading, error, mutate };
 }
@@ -30,7 +29,7 @@ export function useCreatorProfile( walletAddress: string | undefined) {
         throw e;
       }
     },
-    { revalidateOnFocus: false, revalidateOnMount: true }
+    { revalidateOnMount: true }
   );
   return { profile: data ?? null, isLoading, error, mutate };
 }
@@ -40,7 +39,7 @@ export function useCreatorByUsername(username: string | null | undefined) {
   const { data, error, isLoading } = useSWR(
     username ? `creator-by-username-${username}` : null,
     () => getClient().api.creators.findByUsername(username!),
-    { revalidateOnFocus: false, revalidateOnMount: true }
+    { revalidateOnMount: true }
   );
   return { creator: data ?? null, isLoading, error };
 }

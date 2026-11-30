@@ -28,7 +28,6 @@ export function useCollections(
       return client.api.collections.list({ page, limit, isFeatured, sort, service, standard, hideEmpty });
     },
     {
-      revalidateOnFocus: false,
       ...(fallback ? { fallbackData: { data: fallback } as ApiResponse<ApiCollection[]> } : {}),
     }
   );
@@ -48,7 +47,7 @@ export function useCollection( contract: string | null, initial?: ApiCollection 
   const { data, error, isLoading } = useSWR(
     contract ? queryKeys.collection(contract) : null,
     () => client.api.collections.get(contract!),
-    { revalidateOnFocus: false, fallbackData: initial ?? undefined }
+    { fallbackData: initial ?? undefined }
   );
 
   return { collection: data ?? null, isLoading: isLoading && !data, error };
@@ -59,8 +58,7 @@ export function useCollectionsByOwner( owner: string | null) {
 
   const { data, error, isLoading, mutate } = useSWR(
     owner ? queryKeys.collectionsOwner(owner) : null,
-    () => client.api.collections.list({ owner: owner!, limit: 50 }),
-    { revalidateOnFocus: false }
+    () => client.api.collections.list({ owner: owner!, limit: 50 })
   );
 
   return { collections: data?.data ?? [], isLoading, error, mutate };
@@ -76,8 +74,7 @@ export function useCollectionTokens(
 
   const { data, error, isLoading, mutate } = useSWR(
     contract ? queryKeys.collectionTokens(contract, page, limit, sort) : null,
-    () => client.api.collections.tokens(contract!, { page: page, limit: limit, sort: sort }),
-    { revalidateOnFocus: false }
+    () => client.api.collections.tokens(contract!, { page: page, limit: limit, sort: sort })
   );
 
   return { tokens: data?.data ?? [], meta: data?.meta, isLoading, error, mutate };

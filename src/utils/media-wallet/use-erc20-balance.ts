@@ -12,7 +12,6 @@ export function useErc20Balance( tokenAddress: string | null, holderAddress: str
     ([, addr, holder]) => erc20Balance(getClient().provider, addr, holder),
     {
       refreshInterval: 30_000,
-      revalidateOnFocus: false,
       shouldRetryOnError: false,
       onError: () => {},
     }

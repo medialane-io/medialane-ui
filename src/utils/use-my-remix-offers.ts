@@ -15,7 +15,6 @@ export function useRemixOffers(role: "creator" | "requester", status?: string) {
     () => client.api.remix.list({ role, status }),
     {
       refreshInterval: 30_000,
-      revalidateOnFocus: false,
       onErrorRetry: (_err, _key, _config, revalidate, { retryCount }) => {
         if (retryCount >= 2) return;
         setTimeout(() => revalidate({ retryCount }), 5000);
