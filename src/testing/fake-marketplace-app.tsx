@@ -13,6 +13,7 @@ export interface FakeMarketplaceControl {
   refuseExecute: boolean;
   hang: boolean;
   failAfterSubmit: boolean;
+  emptyWallet: boolean;
   clear(): void;
 }
 
@@ -26,12 +27,17 @@ export function createFakeMarketplaceApp(overrides: Partial<MedialaneApp> = {}) 
     refuseExecute: false,
     hang: false,
     failAfterSubmit: false,
+    emptyWallet: false,
     clear() {
-      Object.assign(control, { intents: [], executed: [], signatures: 0, refuseSignature: false, refuseExecute: false, hang: false, failAfterSubmit: false });
+      Object.assign(control, { intents: [], executed: [], signatures: 0, refuseSignature: false, refuseExecute: false, hang: false, failAfterSubmit: false, emptyWallet: false });
     },
   };
   const call = (kind: string): Call => ({ contractAddress: "0xmkt", entrypoint: kind, calldata: [] });
   const client = {
+    purchaseCost: (order: { consideration?: { startAmount?: string } }, quantity: number | bigint | string = 1) => {
+      const gross = BigInt(order.consideration?.startAmount ?? "0") * BigInt(quantity);
+      return { gross, fee: 0n, total: gross, feeBps: 0 };
+    },
     createIntent: async (kind: string, params: Record<string, unknown>) => {
       control.intents.push({ kind, params });
       return SIGNED_KINDS.has(kind)
@@ -47,10 +53,11 @@ export function createFakeMarketplaceApp(overrides: Partial<MedialaneApp> = {}) 
       },
       collections: { get: async () => ({ standard: "ERC721" }) },
       rewards: { config: async () => null },
+      platform: { swapQuote: async () => ({ sellAmount: "1", buyAmount: "1" }) },
     },
     provider: {
       getTransactionReceipt: async () => ({ execution_status: "SUCCEEDED" }),
-      callContract: async () => ["0xffffffffffffffffffffffff", "0x0"],
+      callContract: async () => (control.emptyWallet ? ["0x0", "0x0"] : ["0xffffffffffffffffffffffff", "0x0"]),
     },
   };
   const signer = {

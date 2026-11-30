@@ -554,7 +554,7 @@ export { useTokenRemixes } from "./utils/use-remix-offers.js";
 export { useRemixOffers } from "./utils/use-my-remix-offers.js";
 export { useGatedContent } from "./utils/use-gated-content.js";
 export { useMyUsernameClaim } from "./utils/use-my-username-claim.js";
-export { PortfolioLicensingPage, type LicensingApproveDialogProps } from "./components/portfolio-licensing-page.js";
+export { PortfolioLicensingPage } from "./components/portfolio-licensing-page.js";
 export { useSwapQuote, swapQuoteKey } from "./utils/use-swap-quote.js";
 export { usePaymentOptions, pickPayment, PAYMENT_COINS, type PaymentOption } from "./utils/use-payment-options.js";
 export { PurchasePanel, amountText, editionsAvailable, type PurchasePanelProps } from "./components/purchase-panel.js";
@@ -623,3 +623,6 @@ export { TransferAssetDialog, type TransferAssetDialogProps } from "./components
 export { ListingDialog } from "./components/marketplace/listing-dialog.js";
 export { OfferDialog } from "./components/marketplace/offer-dialog.js";
 export { CounterOfferDialog } from "./components/marketplace/counter-offer-dialog.js";
+export { PurchaseDialog } from "./components/marketplace/purchase-dialog.js";
+export { ApproveMintFlow, type ApproveMintFlowProps } from "./components/marketplace/approve-mint-flow.js";
+export { approveRemix, type RemixCollection, type RemixApprovalInput } from "./utils/marketplace/remix-approval.js";

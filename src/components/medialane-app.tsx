@@ -38,6 +38,8 @@ export interface MedialaneApp {
   verifyEmailHref?: string;
   companion?: CompanionApp;
   resolveImage?: ImageResolver;
+  /** Opens the app's wallet to add funds; without it, purchase dialogs show no Add funds link. */
+  onTopUp?: () => void;
 }
 
 export const MedialaneAppContext = createContext<MedialaneApp | null>(null);

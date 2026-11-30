@@ -25,12 +25,11 @@ const app = {
   onRequireWallet: () => {},
 } as MedialaneApp;
 
-test("the licensing page lists requests received and sent, with the app's approve dialog", async () => {
-  const Approve = () => <div>approve dialog</div>;
+test("the licensing page lists requests received and sent", async () => {
   const view = render(
     <SWRConfig value={{ provider: () => new Map() }}>
       <MedialaneAppProvider value={app}>
-        <PortfolioLicensingPage ApproveDialog={Approve} />
+        <PortfolioLicensingPage />
       </MedialaneAppProvider>
     </SWRConfig>,
   );
@@ -38,5 +37,4 @@ test("the licensing page lists requests received and sent, with the app's approv
   expect(view.getByText("License requests received")).toBeTruthy();
   expect(view.getByText("License requests sent")).toBeTruthy();
   expect(view.getByText("You haven't sent any license requests yet.")).toBeTruthy();
-  expect(view.getByText("approve dialog")).toBeTruthy();
 });

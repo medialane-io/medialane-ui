@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type ComponentType } from "react";
+import { useState } from "react";
 import { assetHref, type ApiRemixOffer } from "@medialane/sdk";
 import { Button } from "./button.js";
 import { Skeleton } from "./skeleton.js";
@@ -11,16 +11,11 @@ import { timeAgo } from "../utils/time.js";
 import { useRemixOffers } from "../utils/use-my-remix-offers.js";
 import { useMedialaneApp } from "./medialane-app.js";
 import Link from "./link.js";
+import { ApproveMintFlow } from "./marketplace/approve-mint-flow.js";
 import { useT } from "../i18n/provider.js";
 
-export interface LicensingApproveDialogProps {
-  offer: ApiRemixOffer | null;
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
-  onSuccess?: () => void;
-}
 
-export function PortfolioLicensingPage({ ApproveDialog }: { ApproveDialog: ComponentType<LicensingApproveDialogProps> }) {
+export function PortfolioLicensingPage() {
   const t = useT();
   const { walletAddress } = useMedialaneApp();
   const { offers: incoming, isLoading: loadingIn, mutate: mutateIn } = useRemixOffers("creator");
@@ -158,7 +153,7 @@ export function PortfolioLicensingPage({ ApproveDialog }: { ApproveDialog: Compo
         )}
       </section>
 
-      <ApproveDialog
+      <ApproveMintFlow
         offer={approveOffer}
         open={approveOpen}
         onOpenChange={setApproveOpen}

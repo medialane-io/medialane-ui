@@ -1765,6 +1765,13 @@ const pt: Catalog = {
   "You need an account to place offers.": "É preciso ter uma conta para fazer ofertas.",
   "You need an account to sell assets.": "É preciso ter uma conta para vender ativos.",
   "Your counter price": "Seu contrapreço",
+  "Confirm the purchase.": "Confirme a compra.",
+  "Processing purchase": "Processando compra",
+  "Purchase complete": "Compra concluída",
+  "Purchase failed": "Falha na compra",
+  "Secure your account to purchase this asset.": "Proteja sua conta para comprar este ativo.",
+  "The purchase did not complete.": "A compra não foi concluída.",
+  "Two onchain operations (mint + listing).": "Duas operações onchain (emissão + anúncio).",
 };
 
 export default pt;
