@@ -33,7 +33,7 @@ function toRawWei(humanAmount: string, decimals: number): string {
 
 type FormValues = z.infer<typeof counterOfferFormSchema>;
 
-interface CounterOfferDialogProps {
+export interface CounterOfferDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   originalOrderHash: string;

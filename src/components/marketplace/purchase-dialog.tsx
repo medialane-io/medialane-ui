@@ -22,7 +22,7 @@ import type { ApiOrder } from "@medialane/sdk";
 import { useImageUrl } from "../../utils/use-image-url.js";
 import { useT } from "../../i18n/provider.js";
 
-interface PurchaseDialogProps {
+export interface PurchaseDialogProps {
   order: ApiOrder;
   open: boolean;
   onOpenChange: (open: boolean) => void;

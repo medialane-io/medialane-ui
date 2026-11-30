@@ -1772,6 +1772,12 @@ const pt: Catalog = {
   "Secure your account to purchase this asset.": "Proteja sua conta para comprar este ativo.",
   "The purchase did not complete.": "A compra não foi concluída.",
   "Two onchain operations (mint + listing).": "Duas operações onchain (emissão + anúncio).",
+  "Accept failed": "Falha ao aceitar",
+  "Counter-offer accept": "Aceitar contraoferta",
+  "Counter-offer accepted": "Contraoferta aceita",
+  "Keep this window open until it finishes.": "Mantenha esta janela aberta até terminar.",
+  "On-chain status for the counter-offer you accepted.": "Status onchain da contraoferta que você aceitou.",
+  "The token is now yours.": "O token agora é seu.",
 };
 
 export default pt;

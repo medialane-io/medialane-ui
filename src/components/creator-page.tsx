@@ -37,6 +37,8 @@ import { useActivitiesByAddress } from "../utils/use-activities.js";
 import { useCreatorByUsername } from "../utils/use-profiles.js";
 import { useT } from "../i18n/provider.js";
 import { PageState } from "./page-state.js";
+import { useMarketActions as useDefaultMarketActions } from "./marketplace/market-actions.js";
+import { useAssetActions as useDefaultAssetActions } from "./marketplace/portfolio-actions.js";
 
 type TabId = "assets" | "collections" | "listings" | "activity";
 
@@ -45,11 +47,11 @@ const isNft = (itemType: string) => itemType === "ERC721" || itemType === "ERC11
 
 export interface CreatorPageProps {
   username: string;
-  useAssetActions: UsePortfolioAssetActions;
-  useMarketActions: () => CollectionMarketActions;
+  useAssetActions?: UsePortfolioAssetActions;
+  useMarketActions?: () => CollectionMarketActions;
 }
 
-export function CreatorPage({ username, useAssetActions, useMarketActions }: CreatorPageProps) {
+export function CreatorPage({ username, useAssetActions = useDefaultAssetActions, useMarketActions = useDefaultMarketActions }: CreatorPageProps) {
   const t = useT();
   const { walletAddress } = useMedialaneApp();
   const client = useMedialaneClient();

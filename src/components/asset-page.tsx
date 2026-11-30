@@ -47,6 +47,7 @@ import { EXPLORER_URL } from "../utils/explorer-url.js";
 import { profileHref } from "@medialane/sdk";
 import { useImageUrl } from "../utils/use-image-url.js";
 import { useT } from "../i18n/provider.js";
+import { useAssetMarketActions } from "./marketplace/asset-market-actions.js";
 
 
 export interface AssetMarketContext {
@@ -129,10 +130,10 @@ export interface AssetPageProps {
   tokenId: string;
   initialToken?: ApiToken | null;
   initialCollection?: ApiCollection | null;
-  useMarketActions: (context: AssetMarketContext) => AssetMarketActions;
+  useMarketActions?: (context: AssetMarketContext) => AssetMarketActions;
 }
 
-export function AssetPage({ contract, tokenId, initialToken, initialCollection, useMarketActions }: AssetPageProps) {
+export function AssetPage({ contract, tokenId, initialToken, initialCollection, useMarketActions = useAssetMarketActions }: AssetPageProps) {
   const { token, isLoading, isIndexing } = useToken(contract, tokenId, initialToken);
   const { collection, isLoading: collectionLoading } = useCollection(contract, initialCollection);
   if (isLoading || collectionLoading) return <AssetPageSkeleton />;
@@ -154,7 +155,7 @@ function AssetPageView({
   token: ApiToken & { isHidden?: boolean };
   collection: ApiCollection | null;
   kind: AssetKind;
-  useMarketActions: AssetPageProps["useMarketActions"];
+  useMarketActions: NonNullable<AssetPageProps["useMarketActions"]>;
 }) {
   const t = useT();
   const resolveImage = useImageUrl();

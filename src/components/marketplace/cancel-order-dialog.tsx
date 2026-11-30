@@ -8,7 +8,7 @@ import { successMessages } from "../../utils/success-messages.js";
 import { useImageUrl } from "../../utils/use-image-url.js";
 import { useT } from "../../i18n/index.js";
 
-interface CancelOrderDialogProps {
+export interface CancelOrderDialogProps {
   hook: CancelOrderHook;
 
   variant?: "listing" | "offer";

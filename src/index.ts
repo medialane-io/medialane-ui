@@ -626,3 +626,6 @@ export { CounterOfferDialog } from "./components/marketplace/counter-offer-dialo
 export { PurchaseDialog } from "./components/marketplace/purchase-dialog.js";
 export { ApproveMintFlow, type ApproveMintFlowProps } from "./components/marketplace/approve-mint-flow.js";
 export { approveRemix, type RemixCollection, type RemixApprovalInput } from "./utils/marketplace/remix-approval.js";
+export { useMarketActions } from "./components/marketplace/market-actions.js";
+export { useAssetMarketActions } from "./components/marketplace/asset-market-actions.js";
+export { useListingActions, useOfferActions, useReceivedOfferActions, useCounterOfferActions, useAssetActions } from "./components/marketplace/portfolio-actions.js";

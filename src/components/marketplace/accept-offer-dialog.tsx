@@ -14,7 +14,7 @@ import type { AcceptOfferHook } from "../../utils/marketplace/use-accept-offer.j
 import type { ApiOrder } from "@medialane/sdk";
 import { useT } from "../../i18n/index.js";
 
-interface AcceptOfferDialogProps {
+export interface AcceptOfferDialogProps {
   hook: AcceptOfferHook;
 
   tokenName?: string;

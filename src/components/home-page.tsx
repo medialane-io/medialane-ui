@@ -21,6 +21,7 @@ import { useUsdPrices } from "../utils/use-usd-prices.js";
 import { orderUsd } from "../utils/order-usd.js";
 import { isSameAddress } from "../utils/same-address.js";
 import { useT } from "../i18n/provider.js";
+import { useMarketActions as useDefaultMarketActions } from "./marketplace/market-actions.js";
 
 const LAUNCHPAD_HREFS = {
   nfts: "/launchpad/single-editions",
@@ -125,11 +126,11 @@ function CollectionsStrip() {
 }
 
 export interface HomePageProps {
-  useMarketActions: () => CollectionMarketActions;
+  useMarketActions?: () => CollectionMarketActions;
   initialFeatured?: ApiCollection[];
 }
 
-export function HomePage({ useMarketActions, initialFeatured }: HomePageProps) {
+export function HomePage({ useMarketActions = useDefaultMarketActions, initialFeatured }: HomePageProps) {
   const market = useMarketActions();
   const { collections: featured, isLoading: featuredLoading } = useCollections(1, 3, true, "recent", true, undefined, undefined, initialFeatured);
   const { orders: tickerOrders } = useOrders({ status: "ACTIVE", sort: "recent", limit: 14 });

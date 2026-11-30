@@ -25,7 +25,7 @@ import { useT } from "../../i18n/index.js";
 
 type FormValues = OrderFormValues;
 
-interface ListingDialogProps {
+export interface ListingDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   assetContract: string;
