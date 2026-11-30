@@ -12,6 +12,7 @@ export interface FakeMarketplaceControl {
   refuseSignature: boolean;
   refuseExecute: boolean;
   hang: boolean;
+  failAfterSubmit: boolean;
   clear(): void;
 }
 
@@ -24,8 +25,9 @@ export function createFakeMarketplaceApp(overrides: Partial<MedialaneApp> = {}) 
     refuseSignature: false,
     refuseExecute: false,
     hang: false,
+    failAfterSubmit: false,
     clear() {
-      Object.assign(control, { intents: [], executed: [], signatures: 0, refuseSignature: false, refuseExecute: false, hang: false });
+      Object.assign(control, { intents: [], executed: [], signatures: 0, refuseSignature: false, refuseExecute: false, hang: false, failAfterSubmit: false });
     },
   };
   const call = (kind: string): Call => ({ contractAddress: "0xmkt", entrypoint: kind, calldata: [] });
@@ -40,14 +42,15 @@ export function createFakeMarketplaceApp(overrides: Partial<MedialaneApp> = {}) 
       intents: {
         submitSignature: async (id: string) => ({ calls: [call(id)] }),
         confirm: async () => ({}),
-        get: async () => ({ status: "CONFIRMED", orderHash: null }),
+        get: async () => ({ status: control.failAfterSubmit ? "FAILED" : "CONFIRMED", orderHash: null }),
         syncTransaction: async () => ({ pending: false }),
       },
       collections: { get: async () => ({ standard: "ERC721" }) },
+      rewards: { config: async () => null },
     },
     provider: {
       getTransactionReceipt: async () => ({ execution_status: "SUCCEEDED" }),
-      callContract: async () => ["0x0", "0x0"],
+      callContract: async () => ["0xffffffffffffffffffffffff", "0x0"],
     },
   };
   const signer = {
