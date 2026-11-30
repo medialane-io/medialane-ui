@@ -1,0 +1,31 @@
+"use client";
+
+import { useState } from "react";
+import type { CollectionMarketActions } from "../collection-page.js";
+import type { ApiOrder, ApiToken } from "@medialane/sdk";
+import { OfferDialog, PurchaseDialog } from "./lazy-dialogs.js";
+
+export function useMarketActions(): CollectionMarketActions {
+  const [order, setOrder] = useState<ApiOrder | null>(null);
+  const [token, setToken] = useState<ApiToken | null>(null);
+  return {
+    buy: setOrder,
+    offer: setToken,
+    dialogs: (
+      <>
+        {order ? <PurchaseDialog order={order} open onOpenChange={(open) => { if (!open) setOrder(null); }} /> : null}
+        {token ? (
+          <OfferDialog
+            open
+            onOpenChange={(open) => { if (!open) setToken(null); }}
+            assetContract={token.contractAddress}
+            tokenId={token.tokenId}
+            tokenName={token.metadata?.name ?? undefined}
+            tokenImage={token.metadata?.image ?? undefined}
+            tokenStandard={token.standard ?? undefined}
+          />
+        ) : null}
+      </>
+    ),
+  };
+}

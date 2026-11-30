@@ -8,8 +8,7 @@ export function useTokenRemixes( contract: string | null, tokenId: string | null
   const client = useMedialaneClient();
   const { data, error, isLoading, mutate } = useSWR<ApiResponse<ApiPublicRemix[]>>(
     contract && tokenId ? `token-remixes-${contract}-${tokenId}` : null,
-    () => client.api.tokens.remixes(contract!, tokenId!),
-    { revalidateOnFocus: false }
+    () => client.api.tokens.remixes(contract!, tokenId!)
   );
 
   return { remixes: data?.data ?? [], total: data?.meta?.total ?? 0, isLoading, error, mutate };

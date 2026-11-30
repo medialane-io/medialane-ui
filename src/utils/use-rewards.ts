@@ -20,7 +20,7 @@ export function useRewards( address: string | null | undefined) {
   return useSWR<ApiUserRewards>(
     address ? `rewards:${address}` : null,
     () => getClient().api.rewards.get(address!),
-    { revalidateOnFocus: false, dedupingInterval: 60_000 }
+    { dedupingInterval: 60_000 }
   );
 }
 
@@ -35,7 +35,7 @@ export function useLeaderboard( page = 1, limit = 50) {
         meta: { page: res.meta?.page ?? page, limit: res.meta?.limit ?? limit, total: res.meta?.total ?? res.data.length },
       };
     },
-    { revalidateOnFocus: false, dedupingInterval: 120_000 }
+    { dedupingInterval: 120_000 }
   );
 }
 
@@ -54,7 +54,7 @@ export function useRewardsEvents(
         meta: { page: res.meta?.page ?? page, limit: res.meta?.limit ?? limit, total: res.meta?.total ?? res.data.length },
       };
     },
-    { revalidateOnFocus: false, dedupingInterval: 60_000 }
+    { dedupingInterval: 60_000 }
   );
 }
 
@@ -63,7 +63,7 @@ export function useRewardsConfig() {
   return useSWR<ApiRewardsConfig>(
     "rewards-config",
     () => getClient().api.rewards.config(),
-    { revalidateOnFocus: false, dedupingInterval: 300_000 }
+    { dedupingInterval: 300_000 }
   );
 }
 
@@ -77,6 +77,6 @@ export function useRewardsBatch( addresses: string[]) {
       const entries = await getClient().api.rewards.batch(unique);
       return new Map(entries.map((e) => [e.address, e]));
     },
-    { revalidateOnFocus: false, dedupingInterval: 120_000 }
+    { dedupingInterval: 120_000 }
   );
 }

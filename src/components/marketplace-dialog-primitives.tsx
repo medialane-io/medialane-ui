@@ -75,14 +75,13 @@ export function MarketplaceProcessingState({
   );
 }
 
-interface MarketplaceSignInGateProps {
+type MarketplaceSignInGateProps = {
   title: string;
   description: string;
-  href: string;
   ctaLabel?: string;
-}
+} & ({ href: string; onClick?: never } | { onClick: () => void; href?: never });
 
-export function MarketplaceSignInGate({ title, description, href, ctaLabel = "Set up account" }: MarketplaceSignInGateProps) {
+export function MarketplaceSignInGate({ title, description, href, onClick, ctaLabel = "Set up account" }: MarketplaceSignInGateProps) {
   return (
     <div className="flex flex-col items-center gap-4 p-6 py-10 text-center">
       <Wallet className="h-10 w-10 text-muted-foreground" />
@@ -90,9 +89,15 @@ export function MarketplaceSignInGate({ title, description, href, ctaLabel = "Se
         <p className="font-semibold">{title}</p>
         <p className="text-sm text-muted-foreground mt-1">{description}</p>
       </div>
-      <ActionButton solid asChild className="w-full">
-        <a href={href}>{ctaLabel}</a>
-      </ActionButton>
+      {onClick ? (
+        <ActionButton solid className="w-full" onClick={onClick}>
+          {ctaLabel}
+        </ActionButton>
+      ) : (
+        <ActionButton solid asChild className="w-full">
+          <a href={href}>{ctaLabel}</a>
+        </ActionButton>
+      )}
     </div>
   );
 }

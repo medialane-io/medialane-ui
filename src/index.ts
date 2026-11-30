@@ -263,7 +263,8 @@ export { LAUNCHPAD_ROUTE_OVERRIDES } from "./components/launchpad-services.js";
 export { COLLECTION_NAME_CLAIM, LAUNCHPAD_SERVICE_DEFINITIONS, LAUNCHPAD_SERVICE_GROUPS, getLaunchpadService } from "./data/launchpad-services.js";
 export type { ServiceDefinition, ServiceStatus, ServiceGroup, ServiceGroupDefinition } from "./data/launchpad-services.js";
 
-export { NavCommandMenu, useNavCommandMenu, relevanceFilter, matchCommands } from "./components/nav-command-menu.js";
+export { NavCommandMenu, useNavCommandMenu } from "./components/nav-command-menu.js";
+export { relevanceFilter, matchCommands } from "./components/nav-command-match.js";
 export { SearchPage } from "./components/search-page.js";
 export { PortfolioOrders, type PortfolioOrdersView, type PortfolioOrderActions, type UsePortfolioOrderActions } from "./components/portfolio-orders.js";
 export { ArchiveAssetDialog, type ArchiveAssetDialogProps } from "./components/archive-asset-dialog.js";
@@ -551,6 +552,9 @@ export {
 } from "./utils/use-orders.js";
 export { useTokenRemixes } from "./utils/use-remix-offers.js";
 export { useRemixOffers } from "./utils/use-my-remix-offers.js";
+export { useGatedContent } from "./utils/use-gated-content.js";
+export { useMyUsernameClaim } from "./utils/use-my-username-claim.js";
+export { PortfolioLicensingPage } from "./components/portfolio-licensing-page.js";
 export { useSwapQuote, swapQuoteKey } from "./utils/use-swap-quote.js";
 export { usePaymentOptions, pickPayment, PAYMENT_COINS, type PaymentOption } from "./utils/use-payment-options.js";
 export { PurchasePanel, amountText, editionsAvailable, type PurchasePanelProps } from "./components/purchase-panel.js";
@@ -586,3 +590,43 @@ export { AssetOwnersPanel } from "./components/asset-owners-panel.js";
 export { AssetUnavailable } from "./components/asset-unavailable.js";
 export { AssetProvenanceTab } from "./components/asset-provenance-tab.js";
 export { ASSET_ACCENTS, type AssetAccent, type AssetAccentName } from "./utils/asset-accents.js";
+
+export { appBackendUrl, appApiKey, createAppClient, medialaneConfig } from "./utils/app-client.js";
+export { DURATION_OPTIONS, useDurationOptions } from "./utils/duration-options.js";
+export {
+  cancelOrder,
+  createListing,
+  fulfillOrder,
+  makeCounterOffer,
+  makeOffer,
+  runMarketplaceIntent,
+  transferNft,
+  type MarketplaceContext,
+  type MarketplaceResult,
+  type CreateListingInput,
+  type MakeOfferInput,
+  type FulfillOrderInput,
+  type CancelOrderInput,
+  type TransferInput,
+  type MakeCounterOfferInput,
+} from "./utils/marketplace/intents.js";
+export { useMarketplaceTransaction, isMarketplaceKey } from "./utils/marketplace/use-marketplace-transaction.js";
+export { createSwapIntent } from "./utils/marketplace/swap-intent.js";
+export { isErc1155Standard, resolveTokenStandard, orderNftStandard, type TokenStandard } from "./utils/marketplace/token-standard.js";
+export { useCancelOrder, type CancelOrderHook } from "./utils/marketplace/use-cancel-order.js";
+export { useAcceptOffer, type AcceptOfferHook } from "./utils/marketplace/use-accept-offer.js";
+export { useResolvedTokenStandard } from "./utils/marketplace/use-resolved-token-standard.js";
+export { MarketplaceDialog, DialogErrorAlert, DialogNote, DialogSignInGate } from "./components/marketplace/dialog-frame.js";
+export { CancelOrderDialog } from "./components/marketplace/cancel-order-dialog.js";
+export { AcceptOfferDialog } from "./components/marketplace/accept-offer-dialog.js";
+export { TransferAssetDialog, type TransferAssetDialogProps } from "./components/marketplace/transfer-asset-dialog.js";
+export { ListingDialog } from "./components/marketplace/listing-dialog.js";
+export { OfferDialog } from "./components/marketplace/offer-dialog.js";
+export { CounterOfferDialog } from "./components/marketplace/counter-offer-dialog.js";
+export { PurchaseDialog } from "./components/marketplace/purchase-dialog.js";
+export { ApproveMintFlow, type ApproveMintFlowProps } from "./components/marketplace/approve-mint-flow.js";
+export { approveRemix, type RemixCollection, type RemixApprovalInput } from "./utils/marketplace/remix-approval.js";
+export { useMarketActions } from "./components/marketplace/market-actions.js";
+export { useAssetMarketActions } from "./components/marketplace/asset-market-actions.js";
+export { useListingActions, useOfferActions, useReceivedOfferActions, useCounterOfferActions, useAssetActions } from "./components/marketplace/portfolio-actions.js";
+export { ClaimCollectionPanel } from "./components/claim/claim-collection-panel.js";

@@ -14,7 +14,7 @@ export function useAccounts(search = "", ipType = "", limit = 24) {
     (index) => [QUERY_PREFIX.accountsPages, search, ipType, limit, index + 1] as const,
     ([, query, type, pageSize, page]) =>
       client.api.accounts.list({ search: query || undefined, ipType: type || undefined, page, limit: pageSize }),
-    { revalidateOnFocus: false, revalidateFirstPage: false },
+    { revalidateFirstPage: false },
   );
 
   const accounts = data ? data.flatMap((page) => page.data) : EMPTY_ACCOUNTS;

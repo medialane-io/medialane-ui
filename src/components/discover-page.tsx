@@ -16,13 +16,14 @@ import { useCollections } from "../utils/use-collections.js";
 import { usePlatformStats } from "../utils/use-platform-stats.js";
 import { isSameAddress } from "../utils/same-address.js";
 import { useT } from "../i18n/provider.js";
+import { useMarketActions as useDefaultMarketActions } from "./marketplace/market-actions.js";
 
 export interface DiscoverPageProps {
-  useMarketActions: () => CollectionMarketActions;
+  useMarketActions?: () => CollectionMarketActions;
   heroHeadline?: string;
 }
 
-export function DiscoverPage({ useMarketActions, heroHeadline }: DiscoverPageProps) {
+export function DiscoverPage({ useMarketActions = useDefaultMarketActions, heroHeadline }: DiscoverPageProps) {
   const t = useT();
   const { walletAddress } = useMedialaneApp();
   const market = useMarketActions();

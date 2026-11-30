@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { motion, useReducedMotion } from "framer-motion";
+import { m, useReducedMotion } from "framer-motion";
 import type { ApiCollection } from "@medialane/sdk";
 import Link from "./link.js";
 import Image from "./image.js";
@@ -78,7 +78,7 @@ export function CollectionShowcase({ collections, isLoading, getHref }: Collecti
         const haloImage = resolveImage(collection.image, { width: 960 });
         if (!haloImage) return null;
         return (
-          <motion.div
+          <m.div
             key={collection.contractAddress}
             aria-hidden
             className="pointer-events-none absolute inset-0 scale-125 blur-3xl"
@@ -87,12 +87,12 @@ export function CollectionShowcase({ collections, isLoading, getHref }: Collecti
             transition={{ duration: reduceMotion ? 0 : 0.8 }}
           >
             <Image src={haloImage} alt="" fill className="object-cover" unoptimized />
-          </motion.div>
+          </m.div>
         );
       })}
       <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-b from-transparent to-background" />
 
-      <motion.div
+      <m.div
         role="group"
         aria-roledescription="carousel"
         aria-label={t("Featured collections")}
@@ -119,7 +119,7 @@ export function CollectionShowcase({ collections, isLoading, getHref }: Collecti
           const image = resolveImage(collection.image, { width: 640 });
           const name = collection.name ?? "Collection";
           return (
-            <motion.div
+            <m.div
               key={collection.contractAddress}
               className={cn("absolute inset-0", distance > 2 && "pointer-events-none")}
               initial={false}
@@ -156,10 +156,10 @@ export function CollectionShowcase({ collections, isLoading, getHref }: Collecti
                   )}
                 </span>
               </Link>
-            </motion.div>
+            </m.div>
           );
         })}
-      </motion.div>
+      </m.div>
 
       <h2 aria-live={paused ? "polite" : "off"} className="sr-only">
         {active.name ?? t("Collection")}

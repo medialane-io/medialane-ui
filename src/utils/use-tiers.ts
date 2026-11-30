@@ -36,8 +36,7 @@ function useMyCollectionsOf( service: string, owner: string | null) {
   const client = useMedialaneClient();
   const { data, error, isLoading, mutate } = useSWR<ApiCollection[]>(
     owner ? `my-${service}-collections-${owner}` : null,
-    async () => (await client.api.collections.list({ owner: owner!, service, limit: 50 })).data ?? [],
-    { revalidateOnFocus: false }
+    async () => (await client.api.collections.list({ owner: owner!, service, limit: 50 })).data ?? []
   );
   return { collections: data ?? [], isLoading, error, mutate };
 }
@@ -64,7 +63,7 @@ export function useMembershipList( contract: string | null) {
     contract ? `membership-list-${contract}` : null,
     async () =>
       readAll(await client.api.chainReads.clubMembershipCount(contract!), (id) => client.api.chainReads.clubMembership(contract!, id)),
-    { revalidateOnFocus: false, dedupingInterval: 15_000 }
+    { dedupingInterval: 15_000 }
   );
   return { memberships: data ?? [], isLoading, error, mutate };
 }
@@ -74,7 +73,7 @@ export function useTicketList( contract: string | null) {
   const { data, error, isLoading, mutate } = useSWR<TierListItem[]>(
     contract ? `ticket-list-${contract}` : null,
     async () => readAll(await client.api.chainReads.ticketCount(contract!), (id) => client.api.chainReads.ticket(contract!, id)),
-    { revalidateOnFocus: false, dedupingInterval: 15_000 }
+    { dedupingInterval: 15_000 }
   );
   return { tickets: data ?? [], isLoading, error, mutate };
 }
@@ -84,7 +83,7 @@ export function useMembershipOnchain( contract: string | null, tokenId: string |
   const { data, error, isLoading } = useSWR<TierOnchain>(
     contract && tokenId ? `membership-onchain-${contract}-${tokenId}` : null,
     async () => toTier(await client.api.chainReads.clubMembership(contract!, tokenId!)),
-    { revalidateOnFocus: false, shouldRetryOnError: false, dedupingInterval: 30_000 }
+    { shouldRetryOnError: false, dedupingInterval: 30_000 }
   );
   return { membership: data ?? null, isLoading, error };
 }
@@ -94,7 +93,7 @@ export function useTicketOnchain( contract: string | null, tokenId: string | nul
   const { data, error, isLoading } = useSWR<TierOnchain>(
     contract && tokenId ? `ticket-onchain-${contract}-${tokenId}` : null,
     async () => toTier(await client.api.chainReads.ticket(contract!, tokenId!)),
-    { revalidateOnFocus: false, shouldRetryOnError: false, dedupingInterval: 30_000 }
+    { shouldRetryOnError: false, dedupingInterval: 30_000 }
   );
   return { ticket: data ?? null, isLoading, error };
 }
@@ -108,7 +107,7 @@ export function useIsMemberOf(
   const { data, error, isLoading } = useSWR<boolean>(
     contract && tokenId && wallet ? `is-member-of-${contract}-${tokenId}-${wallet}` : null,
     () => client.api.chainReads.isClubMember(contract!, tokenId!, wallet!),
-    { revalidateOnFocus: false, shouldRetryOnError: false }
+    { shouldRetryOnError: false }
   );
   return { isMember: data ?? false, isLoading, error };
 }

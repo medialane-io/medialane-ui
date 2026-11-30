@@ -19,7 +19,7 @@ export function useSearch(query: string, { limit = 10, keepPrevious = false }: U
   const { data, error, isLoading } = useSWR(
     key,
     () => client.api.search(q, limit),
-    { revalidateOnFocus: false, shouldRetryOnError: false, keepPreviousData: keepPrevious }
+    { shouldRetryOnError: false, keepPreviousData: keepPrevious }
   );
 
   return {

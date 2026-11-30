@@ -1,7 +1,6 @@
 "use client";
 
 import type { ElementType } from "react";
-import type { UseFormReturn } from "react-hook-form";
 import {
   Award,
   BookOpen,
@@ -22,7 +21,7 @@ import { FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessa
 import { FadeIn } from "../motion-primitives.js";
 import { ExternalLinkField } from "../external-link-field.js";
 import { cn } from "../../utils/cn.js";
-import type { PopCreateValues } from "./pop-create-schema.js";
+import type { PopCreateForm } from "./pop-create-schema.js";
 import { useT } from "../../i18n/provider.js";
 import { msg } from "../../i18n/translate.js";
 
@@ -39,7 +38,7 @@ export const EVENT_TYPES: { value: PopEventType; label: string; icon: ElementTyp
 ];
 
 interface PopCreateFieldsProps {
-  form: UseFormReturn<PopCreateValues>;
+  form: PopCreateForm;
   walletAddress: string | null | undefined;
   eventType: PopEventType;
   isPublic: boolean;

@@ -5,7 +5,7 @@ import { normalizeAddress, type ApiDrop, type ApiDropListStatus, type ApiDropMin
 import { dropClaimedBy, erc20Balance, type DropOnchain, type MedialaneClient } from "@medialane/sdk/starknet";
 import { useMedialaneClient } from "./use-medialane-client.js";
 
-const quiet = { revalidateOnFocus: false, shouldRetryOnError: false } as const;
+const quiet = { shouldRetryOnError: false } as const;
 
 export function useDrops( status: ApiDropListStatus) {
   const client = useMedialaneClient();
@@ -33,7 +33,7 @@ export function useDropMints( contract: string | null) {
 
 export function useDropFee(): number | null {
   const client = useMedialaneClient();
-  const { data } = useSWR("drop-fee", () => client.api.drops.fee(), { revalidateOnFocus: false });
+  const { data } = useSWR("drop-fee", () => client.api.drops.fee());
   return data?.launchpadBps ?? null;
 }
 

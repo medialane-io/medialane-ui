@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
+import { m, AnimatePresence, useReducedMotion } from "framer-motion";
 import { MessageCircle } from "lucide-react";
 import { useT } from "../i18n/provider.js";
 
@@ -27,7 +27,7 @@ export function FloatingCommentsButton({ onClick, commentTotal }: FloatingCommen
   return (
     <div className="fixed bottom-6 right-6 z-50">
       <div className="relative">
-        <motion.button
+        <m.button
           onClick={onClick}
           aria-label={t("Open on-chain comments")}
           animate={{ width: expanded ? 192 : 56 }}
@@ -37,17 +37,17 @@ export function FloatingCommentsButton({ onClick, commentTotal }: FloatingCommen
           <MessageCircle className="h-5 w-5 text-foreground flex-shrink-0" />
           <AnimatePresence>
             {expanded && (
-              <motion.span
+              <m.span
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1, transition: { delay: 0.1, duration: 0.2 } }}
                 exit={{ opacity: 0, transition: { duration: 0.15 } }}
                 className="text-sm font-medium text-foreground whitespace-nowrap"
               >
                 {t("Onchain comments")}
-              </motion.span>
+              </m.span>
             )}
           </AnimatePresence>
-        </motion.button>
+        </m.button>
         {commentTotal > 0 && (
           <span
             className="absolute -top-1.5 -right-1.5 flex h-5 min-w-[20px] items-center justify-center rounded-full px-1.5 text-2xs font-bold text-white pointer-events-none"

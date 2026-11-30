@@ -16,8 +16,7 @@ export function useSponsorshipOffers( params?: { nftContract?: string; author?: 
   const client = useMedialaneClient();
   const { data, error, isLoading, mutate } = useSWR<ApiResponse<ApiSponsorshipOffer[]>>(
     key,
-    () => client.api.sponsorship.offers({ ...params, limit: 50 }),
-    { revalidateOnFocus: false }
+    () => client.api.sponsorship.offers({ ...params, limit: 50 })
   );
 
   return { offers: data?.data ?? [], meta: data?.meta, isLoading, error, mutate };
@@ -27,8 +26,7 @@ export function useSponsorshipOffer( offerId: string | null) {
   const client = useMedialaneClient();
   const { data, error, isLoading, mutate } = useSWR<ApiSponsorshipOffer | null>(
     offerId ? `sponsorship-offer-${offerId}` : null,
-    () => client.api.sponsorship.findOffer(offerId!),
-    { revalidateOnFocus: false }
+    () => client.api.sponsorship.findOffer(offerId!)
   );
 
   return { offer: data ?? null, isLoading, error, mutate };
@@ -38,8 +36,7 @@ export function useSponsorshipBids( offerId: string | null) {
   const client = useMedialaneClient();
   const { data, error, isLoading, mutate } = useSWR<ApiSponsorshipBid[]>(
     offerId ? `sponsorship-bids-${offerId}` : null,
-    () => client.api.sponsorship.bids(offerId!),
-    { revalidateOnFocus: false }
+    () => client.api.sponsorship.bids(offerId!)
   );
 
   return { bids: data ?? [], isLoading, error, mutate };
@@ -50,8 +47,7 @@ export function useSponsorshipProposals( params?: { nftContract?: string; propos
   const client = useMedialaneClient();
   const { data, error, isLoading, mutate } = useSWR<ApiResponse<ApiSponsorshipProposal[]>>(
     key,
-    () => client.api.sponsorship.proposals({ ...params, limit: 50 }),
-    { revalidateOnFocus: false }
+    () => client.api.sponsorship.proposals({ ...params, limit: 50 })
   );
 
   return { proposals: data?.data ?? [], meta: data?.meta, isLoading, error, mutate };
@@ -61,8 +57,7 @@ export function useSponsorshipProposal( proposalId: string | null) {
   const client = useMedialaneClient();
   const { data, error, isLoading, mutate } = useSWR<ApiSponsorshipProposal | null>(
     proposalId ? `sponsorship-proposal-${proposalId}` : null,
-    () => client.api.sponsorship.findProposal(proposalId!),
-    { revalidateOnFocus: false }
+    () => client.api.sponsorship.findProposal(proposalId!)
   );
 
   return { proposal: data ?? null, isLoading, error, mutate };
@@ -80,8 +75,7 @@ export function useSponsorshipLicenses( params?: { holder?: string; author?: str
   const client = useMedialaneClient();
   const { data, error, isLoading, mutate } = useSWR<ApiResponse<ApiSponsorshipLicense[]>>(
     key,
-    () => client.api.sponsorship.licenses({ ...params, limit: 50 }),
-    { revalidateOnFocus: false }
+    () => client.api.sponsorship.licenses({ ...params, limit: 50 })
   );
 
   return { licenses: data?.data ?? [], meta: data?.meta, isLoading, error, mutate };

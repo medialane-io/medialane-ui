@@ -22,6 +22,7 @@ import { emptyMessages } from "../utils/empty-messages.js";
 import { useT } from "../i18n/provider.js";
 import { useFormat } from "../i18n/use-format.js";
 import { IconTile } from "./icon-tile.js";
+import { useMarketActions as useDefaultMarketActions } from "./marketplace/market-actions.js";
 
 const PAGE_SIZE = 24;
 
@@ -43,10 +44,10 @@ function FilterChip({ active, onClick, label }: { active: boolean; onClick: () =
 
 export interface IpTypePageProps {
   slug: string;
-  useMarketActions: () => CollectionMarketActions;
+  useMarketActions?: () => CollectionMarketActions;
 }
 
-export function IpTypePage({ slug, useMarketActions }: IpTypePageProps) {
+export function IpTypePage({ slug, useMarketActions = useDefaultMarketActions }: IpTypePageProps) {
   const intl = useFormat();
   const t = useT();
   const { walletAddress } = useMedialaneApp();

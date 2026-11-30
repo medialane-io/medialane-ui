@@ -51,7 +51,7 @@ const schema = z.object({
   attribution: z.enum(["Required", "Not Required"]),
   geographicScope: z.string(),
   aiPolicy: z.enum(["Allowed", "Not Allowed", "Training Only"]),
-  royalty: z.coerce.number().min(0).max(50),
+  royalty: z.number().min(0).max(50),
 });
 type FormValues = z.infer<typeof schema>;
 

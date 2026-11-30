@@ -33,6 +33,8 @@ import { isLivingRenderCollection } from "../data/living-render-collections.js";
 import { useT } from "../i18n/provider.js";
 import { useFormat } from "../i18n/use-format.js";
 import { ActionButton } from "./action-button.js";
+import { useMarketActions as useDefaultMarketActions } from "./marketplace/market-actions.js";
+import { useGatedContent } from "../utils/use-gated-content.js";
 
 export interface CollectionMarketActions {
   buy: (order: ApiOrder) => void;
@@ -41,8 +43,8 @@ export interface CollectionMarketActions {
 }
 
 export interface CollectionPageSlots {
-  useMarketActions: () => CollectionMarketActions;
-  useGatedContent: (contract: string | undefined) => GatedContentState;
+  useMarketActions?: () => CollectionMarketActions;
+  useGatedContent?: (contract: string | undefined) => GatedContentState;
   ServiceAction: ComponentType<{ service: string | null | undefined; contractAddress: string }>;
 }
 
@@ -200,8 +202,9 @@ export function CollectionPage({ contract, slots }: CollectionPageProps) {
   const { walletAddress } = useMedialaneApp();
   const { collection, isLoading: collectionLoading } = useCollection(contract);
   const { profile } = useCollectionProfile(contract);
-  const gatedState = slots.useGatedContent(profile?.hasGatedContent ? contract : undefined);
-  const market = slots.useMarketActions();
+  const { useGatedContent: useGated = useGatedContent, useMarketActions = useDefaultMarketActions } = slots;
+  const gatedState = useGated(profile?.hasGatedContent ? contract : undefined);
+  const market = useMarketActions();
   const { orders, isLoading: ordersLoading } = useOrders({ collection: contract, status: "ACTIVE", sort: "recent", limit: 100 });
 
   const [reportOpen, setReportOpen] = useState(false);

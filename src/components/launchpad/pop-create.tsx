@@ -2,6 +2,7 @@
 
 import { useEffect, useState, type ReactNode } from "react";
 import { useForm } from "react-hook-form";
+import type { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Award } from "lucide-react";
 import { buildCollectionMetadata, profileHref } from "@medialane/sdk";
@@ -33,7 +34,7 @@ export function PopCreate({ aside }: { aside?: ReactNode }) {
   const [isPublic, setIsPublic] = useState(false);
   const [autoSymbol, setAutoSymbol] = useState("");
 
-  const form = useForm<PopCreateValues>({
+  const form = useForm<z.input<typeof popCreateSchema>, unknown, PopCreateValues>({
     resolver: zodResolver(popCreateSchema),
     defaultValues: { name: "", symbol: "", description: "", external_link: "", claimEndDate: "", claimEndTime: "23:59" },
   });

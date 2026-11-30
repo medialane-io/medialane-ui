@@ -3,7 +3,7 @@
 import { SectionHeading } from "./section-heading.js";
 import { useEffect, useMemo, useState } from "react";
 import Link from "./link.js";
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { AnimatePresence, m, useReducedMotion } from "framer-motion";
 import { Lock, ArrowRight } from "lucide-react";
 import { cn } from "../utils/cn.js";
 import {
@@ -151,7 +151,7 @@ export function LaunchpadServiceCard({ def: source, override = {}, index = 0 }: 
   );
 
   return (
-    <motion.div
+    <m.div
       layout={!reduceMotion}
       initial={{ opacity: 0, y: reduceMotion ? 0 : 16 }}
       animate={{ opacity: 1, y: 0 }}
@@ -176,7 +176,7 @@ export function LaunchpadServiceCard({ def: source, override = {}, index = 0 }: 
           {body}
         </div>
       )}
-    </motion.div>
+    </m.div>
   );
 }
 
@@ -299,13 +299,13 @@ export function LaunchpadGroupedSections({ overrides, defs, onClearFilters, clas
               className="scroll-mt-20 space-y-5"
             >
               <SectionHeading id={`${launchpadSectionId(group.key)}-title`} title={group.title} subtitle={group.tagline} />
-              <motion.div layout className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-5 sm:gap-6">
+              <m.div layout className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-5 sm:gap-6">
                 <AnimatePresence mode="popLayout">
                   {groupDefs.map((def, i) => (
                     <LaunchpadServiceCard key={def.key} def={def} override={overrides[def.key]} index={i} />
                   ))}
                 </AnimatePresence>
-              </motion.div>
+              </m.div>
             </section>
           ))}
           {comingSoonGroup && comingSoonDefs.length > 0 && (

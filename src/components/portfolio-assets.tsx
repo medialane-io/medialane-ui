@@ -11,6 +11,7 @@ import { orderUsd } from "../utils/order-usd.js";
 import { useUsdPrices } from "../utils/use-usd-prices.js";
 import { useTokensByOwner } from "../utils/use-tokens.js";
 import { useT } from "../i18n/provider.js";
+import { useAssetActions as useDefaultAssetActions } from "./marketplace/portfolio-actions.js";
 
 export interface PortfolioAssetActions {
   list: (token: ApiToken) => void;
@@ -30,7 +31,7 @@ function usdFor(token: ApiToken, prices: ReturnType<typeof useUsdPrices>): strin
   return orderUsd(order?.price, prices);
 }
 
-export function PortfolioAssets({ address, useActions }: { address: string; useActions: UsePortfolioAssetActions }) {
+export function PortfolioAssets({ address, useActions = useDefaultAssetActions }: { address: string; useActions?: UsePortfolioAssetActions }) {
   const t = useT();
   const [page, setPage] = useState(1);
   const [all, setAll] = useState<ApiToken[]>([]);

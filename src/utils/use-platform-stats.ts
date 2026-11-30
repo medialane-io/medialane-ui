@@ -9,7 +9,7 @@ export function usePlatformStats() {
   const { data, isLoading } = useSWR<ApiPlatformStats>(
     "platform-stats",
     () => client.api.platform.stats(),
-    { revalidateOnFocus: false, dedupingInterval: 60_000 }
+    { dedupingInterval: 60_000 }
   );
   return { stats: data ?? null, isLoading };
 }

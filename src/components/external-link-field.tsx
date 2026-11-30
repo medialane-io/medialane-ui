@@ -11,7 +11,7 @@ interface LinkValues {
   external_link: string;
 }
 
-export function ExternalLinkField({ form, address }: { form: UseFormReturn<any>; address: string | null | undefined }) {
+export function ExternalLinkField({ form, address }: { form: object; address: string | null | undefined }) {
   const t = useT();
   const { control, getValues, setValue } = form as UseFormReturn<LinkValues>;
 

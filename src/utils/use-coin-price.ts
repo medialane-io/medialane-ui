@@ -12,7 +12,7 @@ function useAllCoinPrices() {
   const { data, isLoading } = useSWR<ApiCoinPrices>(
     "coin-prices",
     async () => await client.api.coins.prices(),
-    { revalidateOnFocus: false, shouldRetryOnError: false }
+    { shouldRetryOnError: false }
   );
   return { prices: data ?? null, isLoading };
 }

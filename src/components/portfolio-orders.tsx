@@ -20,6 +20,14 @@ import { useCounterOffers, useReceivedOffers, useUserOrders } from "../utils/use
 import { useT } from "../i18n/provider.js";
 import { msg } from "../i18n/translate.js";
 import type { T } from "../i18n/make-t.js";
+import { useCounterOfferActions, useListingActions, useOfferActions, useReceivedOfferActions } from "./marketplace/portfolio-actions.js";
+
+const DEFAULT_ORDER_ACTIONS: Record<PortfolioOrdersView, UsePortfolioOrderActions> = {
+  listings: useListingActions,
+  offers: useOfferActions,
+  received: useReceivedOfferActions,
+  "counter-offers": useCounterOfferActions,
+};
 
 export type PortfolioOrdersView = "listings" | "offers" | "received" | "counter-offers";
 
@@ -187,10 +195,10 @@ function CounterOfferRow({ bid, actions }: { bid: ApiOrder; actions: PortfolioOr
   );
 }
 
-export function PortfolioOrders({ view, address, useActions }: {
+export function PortfolioOrders({ view, address, useActions = DEFAULT_ORDER_ACTIONS[view] }: {
   view: PortfolioOrdersView;
   address: string;
-  useActions: UsePortfolioOrderActions;
+  useActions?: UsePortfolioOrderActions;
 }) {
   const t = useT();
   const mine = useUserOrders(view === "received" ? null : address);

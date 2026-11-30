@@ -13,6 +13,7 @@ import { useImageUrl } from "../utils/use-image-url.js";
 import { useUsdPrices, usdValueFor } from "../utils/use-usd-prices.js";
 import { emptyMessages } from "../utils/empty-messages.js";
 import { useT } from "../i18n/provider.js";
+import { useMarketActions as useDefaultMarketActions } from "./marketplace/market-actions.js";
 
 const PAGE_SIZE = 15;
 const BACKEND_PAGE_SIZE = 50;
@@ -25,7 +26,8 @@ export interface ListingsGridProps {
   maxPrice?: string;
 
   initialOrders?: ApiOrder[];
-  onBuy: (order: ApiOrder) => void;
+  /** Without onBuy the grid opens the shared purchase dialog. */
+  onBuy?: (order: ApiOrder) => void;
 }
 
 function MarketplaceListingCard({ order, onBuy }: { order: ApiOrder; onBuy?: (order: ApiOrder) => void }) {
@@ -42,7 +44,17 @@ function MarketplaceListingCard({ order, onBuy }: { order: ApiOrder; onBuy?: (or
   );
 }
 
-export function ListingsGrid({ sort = "recent", currency, orderType = "", minPrice, maxPrice, initialOrders, onBuy }: ListingsGridProps) {
+export function ListingsGrid({ onBuy, ...props }: ListingsGridProps) {
+  const market = useDefaultMarketActions();
+  return (
+    <>
+      <ListingsGridView {...props} onBuy={onBuy ?? market.buy} />
+      {onBuy ? null : market.dialogs}
+    </>
+  );
+}
+
+function ListingsGridView({ sort = "recent", currency, orderType = "", minPrice, maxPrice, initialOrders, onBuy }: ListingsGridProps & { onBuy: (order: ApiOrder) => void }) {
   const t = useT();
   const { walletAddress } = useMedialaneApp();
   const [backendPage, setBackendPage] = useState(1);

@@ -26,7 +26,6 @@ export function useToken( contract: string | null, tokenId: string | null, initi
     contract && tokenId ? queryKeys.token(contract, tokenId) : null,
     () => client.api.tokens.get(contract!, tokenId!),
     {
-      revalidateOnFocus: false,
       shouldRetryOnError: false,
       fallbackData: initial ?? undefined,
       refreshInterval: (latest) =>
@@ -55,8 +54,7 @@ export function useTokenBalance(
 
   const { data, mutate } = useSWR(
     contract && tokenId && owner ? queryKeys.tokenBalance(contract, tokenId, owner) : null,
-    () => client.api.tokens.balance(contract!, tokenId!, owner!),
-    { revalidateOnFocus: false }
+    () => client.api.tokens.balance(contract!, tokenId!, owner!)
   );
 
   return { amount: data?.amount ?? null, mutate };
@@ -72,7 +70,7 @@ export function useTokensByOwner(
   const { data, error, isLoading, mutate } = useSWR(
     address ? queryKeys.tokensOwned(address, page, limit) : null,
     () => client.api.tokens.ownedBy(address!, { page: page, limit: limit }),
-    { revalidateOnFocus: false, revalidateOnMount: true }
+    { revalidateOnMount: true }
   );
 
   return {
@@ -90,7 +88,7 @@ export function useOwnedTokens(address: string | null, limit = 20) {
   const { data, error, isLoading, isValidating, setSize, mutate } = useSWRInfinite(
     (index) => (address ? ([QUERY_PREFIX.tokensOwnedPages, address, limit, index + 1] as const) : null),
     ([, owner, pageSize, page]) => client.api.tokens.ownedBy(owner, { page, limit: pageSize }),
-    { revalidateOnFocus: false, revalidateFirstPage: false },
+    { revalidateFirstPage: false },
   );
 
   const tokens = data ? data.flatMap((page) => page.data) : EMPTY_TOKENS;
@@ -113,8 +111,7 @@ export function useTokenHistory( contract: string | null, tokenId: string | null
 
   const { data, error, isLoading } = useSWR(
     contract && tokenId ? queryKeys.tokenHistory(contract, tokenId) : null,
-    () => client.api.tokens.history(contract!, tokenId!),
-    { revalidateOnFocus: false }
+    () => client.api.tokens.history(contract!, tokenId!)
   );
 
   return { history: data?.data ?? [], isLoading, error };

@@ -55,7 +55,6 @@ export function useSwapQuote(
     {
       refreshInterval: 20_000,
       dedupingInterval: 15_000,
-      revalidateOnFocus: false,
       shouldRetryOnError: false,
     },
   );
