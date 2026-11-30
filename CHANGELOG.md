@@ -7,6 +7,8 @@
 - Marketplace dialogs and actions, moved from medialane-io: `PurchaseDialog`, `ListingDialog`, `OfferDialog`, `CounterOfferDialog`, `AcceptOfferDialog`, `CancelOrderDialog`, `TransferAssetDialog`, `ApproveMintFlow`, `MarketplaceDialog`; hooks `useMarketplaceTransaction`, `useCancelOrder`, `useAcceptOffer`, `useResolvedTokenStandard`, `useMarketActions`, `useAssetMarketActions`, `useListingActions`, `useOfferActions`, `useReceivedOfferActions`, `useCounterOfferActions`, `useAssetActions`; intents `createListing`, `makeOffer`, `fulfillOrder`, `cancelOrder`, `makeCounterOffer`, `transferNft`, `createSwapIntent`, `approveRemix`.
 - `MedialaneApp.onTopUp` (optional): apps that can open a wallet get the Add funds link in the purchase dialog.
 - `createAppClient`, `appBackendUrl`, `appApiKey`, `medialaneConfig`, `DURATION_OPTIONS`, `useDurationOptions`, and `createSeo` (`@medialane/ui/utils/seo`).
+- `ClaimCollectionPanel`, moved from medialane-io; without a wallet it offers the app's connect action.
+- `securityHeaders` (`@medialane/ui/utils/security-headers`): the Next.js security headers both apps send.
 
 ### Changed
 
