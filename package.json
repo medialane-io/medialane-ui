@@ -53,7 +53,7 @@
     "dist"
   ],
   "scripts": {
-    "build": "tsup",
+    "build": "NODE_OPTIONS=--max-old-space-size=8192 tsup",
     "test": "bun test",
     "i18n:missing": "bun src/i18n/tools/missing.ts",
     "prepublishOnly": "bun run typecheck && bun test && bun run build",
