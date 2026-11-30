@@ -11,7 +11,7 @@ export function detectAssetKind(service: string | null | undefined, standard: st
 }
 
 export function tokenKind(token: ApiToken): AssetKind {
-  return detectAssetKind((token as ApiToken & { service?: string | null }).service, token.standard);
+  return detectAssetKind(token.service, token.standard);
 }
 
 export function isSoulbound(token: ApiToken): boolean {
