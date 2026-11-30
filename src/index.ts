@@ -263,7 +263,8 @@ export { LAUNCHPAD_ROUTE_OVERRIDES } from "./components/launchpad-services.js";
 export { COLLECTION_NAME_CLAIM, LAUNCHPAD_SERVICE_DEFINITIONS, LAUNCHPAD_SERVICE_GROUPS, getLaunchpadService } from "./data/launchpad-services.js";
 export type { ServiceDefinition, ServiceStatus, ServiceGroup, ServiceGroupDefinition } from "./data/launchpad-services.js";
 
-export { NavCommandMenu, useNavCommandMenu, relevanceFilter, matchCommands } from "./components/nav-command-menu.js";
+export { NavCommandMenu, useNavCommandMenu } from "./components/nav-command-menu.js";
+export { relevanceFilter, matchCommands } from "./components/nav-command-match.js";
 export { SearchPage } from "./components/search-page.js";
 export { PortfolioOrders, type PortfolioOrdersView, type PortfolioOrderActions, type UsePortfolioOrderActions } from "./components/portfolio-orders.js";
 export { ArchiveAssetDialog, type ArchiveAssetDialogProps } from "./components/archive-asset-dialog.js";

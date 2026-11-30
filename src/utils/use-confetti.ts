@@ -5,6 +5,6 @@ import { fireConfetti } from "./media-wallet/confetti.js";
 
 export function useConfetti(when: boolean) {
   useEffect(() => {
-    if (when) fireConfetti();
+    if (when) void fireConfetti();
   }, [when]);
 }

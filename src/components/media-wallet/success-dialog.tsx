@@ -24,7 +24,7 @@ export function SuccessDialog({
   const t = useT();
   const { explorerUrl } = useMediaWalletApp();
   useEffect(() => {
-    fireConfetti();
+    void fireConfetti();
   }, []);
   return (
     <CanvasPortal>

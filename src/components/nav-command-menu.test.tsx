@@ -8,7 +8,8 @@ import type { NavCommandGroup } from "./nav-command-menu.js";
 const pushed: string[] = [];
 mock.module("next/navigation", () => ({ useSearchParams: () => new URLSearchParams(), usePathname: () => "/", useRouter: () => ({ push: (href: string) => pushed.push(href) }) }));
 
-const { NavCommandMenu, matchCommands, useNavCommandMenu } = await import("./nav-command-menu.js");
+const { NavCommandMenu, useNavCommandMenu } = await import("./nav-command-menu.js");
+const { matchCommands } = await import("./nav-command-match.js");
 const { MedialaneAppProvider } = await import("./medialane-app.js");
 
 const commands = [
@@ -139,4 +140,21 @@ test("matchCommands matches the translated label as well as the English one", ()
   const translate = (text: string) => (text === "Search" ? "Pesquisar" : text);
   expect(matchCommands(commands, "pesq", translate).map((c) => c.id)).toEqual(["search"]);
   expect(matchCommands(commands, "search", translate).map((c) => c.id)).toEqual(["search"]);
+});
+
+test("⌘K opens the command menu on the first press", async () => {
+  const view = render(
+    <MedialaneAppProvider value={app}>
+      <NavCommandMenu commands={commands} />
+    </MedialaneAppProvider>
+  );
+  act(() => { fireEvent.keyDown(document, { key: "k", metaKey: true }); });
+  expect(await view.findByPlaceholderText("Navigate and search Medialane")).toBeTruthy();
+  view.unmount();
+});
+
+test("the menu module loads its dialog, search and animations only when opened", async () => {
+  const src = await Bun.file(new URL("./nav-command-menu.tsx", import.meta.url)).text();
+  expect(src).not.toMatch(/from "cmdk"/);
+  expect(src).not.toMatch(/from "framer-motion"/);
 });
