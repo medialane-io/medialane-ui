@@ -191,7 +191,7 @@ test("a publication with Content shows it in the article instead of the descript
     publication({ description: "Short summary.", attributes: [{ trait_type: "Content", value: "Full **post**.\n\nSecond paragraph." }] }),
     collection(),
   );
-  await waitFor(() => expect(container.querySelector("article")).toBeTruthy());
+  await waitFor(() => expect(container.querySelector("article strong")).toBeTruthy());
   const article = container.querySelector("article")!;
   expect(article.textContent).toContain("Second paragraph.");
   expect(article.textContent).not.toContain("Short summary.");
@@ -203,7 +203,7 @@ test("a publication with Content shows it in the article instead of the descript
 test("a publication shows Content links as links and leaves out inline images", async () => {
   const content = "Read [the source](https://source.test/post).\n\n![cover](http://source.test/a.jpg)";
   const { container } = renderPage(publication({ description: "Summary.", attributes: [{ trait_type: "Content", value: content }] }), collection());
-  await waitFor(() => expect(container.querySelector("article")).toBeTruthy());
+  await waitFor(() => expect(container.querySelector('article a[href="https://source.test/post"]')).toBeTruthy());
   const article = container.querySelector("article")!;
   const link = article.querySelector('a[href="https://source.test/post"]')!;
   expect(link.getAttribute("rel")).toContain("noopener");
