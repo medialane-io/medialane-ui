@@ -1,6 +1,7 @@
 import { afterEach, expect, test } from "bun:test";
 import { renderHook } from "@testing-library/react";
-import { appApiKey, appBackendUrl, createAppClient, medialaneConfig, DURATION_OPTIONS, useDurationOptions } from "./app-client.js";
+import { appApiKey, appBackendUrl, createAppClient, medialaneConfig } from "./app-client.js";
+import { DURATION_OPTIONS, useDurationOptions } from "./duration-options.js";
 
 const env = { ...process.env };
 afterEach(() => {
