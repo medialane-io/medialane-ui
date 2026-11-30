@@ -1725,6 +1725,17 @@ const pt: Catalog = {
   "6 Months": "6 meses",
   "1 Year": "1 ano",
   "2 Years": "2 anos",
+  "Accept anyway": "Aceitar mesmo assim",
+  "Accept offer": "Aceitar oferta",
+  "Active listing detected": "Anúncio ativo detectado",
+  "Cancel active listings before accepting.": "Cancele as listagens ativas antes de aceitar.",
+  "Confirming onchain…": "Confirmando onchain…",
+  "Listed for": "Anunciado por",
+  "Offer acceptance failed": "Falha ao aceitar a oferta",
+  "The asset is still listed.": "O ativo continua listado.",
+  "The offer stays active if the {currency} payment fails.": "A oferta continua ativa se o pagamento em {currency} falhar.",
+  "Transfer is recorded permanently onchain.": "A transferência fica registrada permanentemente onchain.",
+  "{label} to transfer": "{label} para transferir",
 };
 
 export default pt;
