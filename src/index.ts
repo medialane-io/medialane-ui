@@ -593,3 +593,23 @@ export { ASSET_ACCENTS, type AssetAccent, type AssetAccentName } from "./utils/a
 
 export { appBackendUrl, appApiKey, createAppClient, medialaneConfig } from "./utils/app-client.js";
 export { DURATION_OPTIONS, useDurationOptions } from "./utils/duration-options.js";
+export {
+  cancelOrder,
+  createListing,
+  fulfillOrder,
+  makeCounterOffer,
+  makeOffer,
+  runMarketplaceIntent,
+  transferNft,
+  type MarketplaceContext,
+  type MarketplaceResult,
+  type CreateListingInput,
+  type MakeOfferInput,
+  type FulfillOrderInput,
+  type CancelOrderInput,
+  type TransferInput,
+  type MakeCounterOfferInput,
+} from "./utils/marketplace/intents.js";
+export { useMarketplaceTransaction, isMarketplaceKey } from "./utils/marketplace/use-marketplace-transaction.js";
+export { createSwapIntent } from "./utils/marketplace/swap-intent.js";
+export { isErc1155Standard, resolveTokenStandard, orderNftStandard, type TokenStandard } from "./utils/marketplace/token-standard.js";
