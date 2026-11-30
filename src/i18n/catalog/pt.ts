@@ -1708,6 +1708,17 @@ const pt: Catalog = {
   "{count} NFT": { one: "{count} NFT", other: "{count} NFTs" },
   "{count} copy": { one: "{count} cópia", other: "{count} cópias" },
   "Could not load NFTs": "Não foi possível carregar os NFTs",
+  "Approve": "Aprovar",
+  "Auto": "Auto",
+  "Awaiting creator": "Aguardando o criador",
+  "Buy remix": "Comprar remix",
+  "Declined": "Recusado",
+  "License requests received": "Pedidos de licença recebidos",
+  "License requests sent": "Pedidos de licença enviados",
+  "Licensed": "Licenciado",
+  "Remix license requests appear here.": "Os pedidos de licença de remix aparecem aqui.",
+  "Self-minted": "Emitido por você",
+  "You haven't sent any license requests yet.": "Você ainda não enviou pedidos de licença.",
 };
 
 export default pt;

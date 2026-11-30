@@ -47,7 +47,7 @@ function makeSchema(preset: TierMintPreset) {
     description: z.string().max(FIELD_LIMITS.description).optional(),
     external_url: webLinkField(),
     maxSupply: positiveIntegerField(preset.copy.supplyRequired),
-    royalty: z.coerce.number().min(0).max(50).default(2.5),
+    royalty: z.number().min(0).max(50).default(2.5),
     licenseType: z.string().min(1),
     commercialUse: z.enum(["Yes", "No"]),
     derivatives: z.enum(["Allowed", "Not Allowed", "Share-Alike"]),
@@ -78,7 +78,7 @@ export function TierMintForm({ contract: rawContract, preset }: TierMintFormProp
   const [advancedOpen, setAdvancedOpen] = useState(false);
   const Icon = preset.icon;
 
-  const form = useForm<FormValues>({
+  const form = useForm<z.input<ReturnType<typeof makeSchema>>, unknown, FormValues>({
     resolver: zodResolver(makeSchema(preset)),
     defaultValues: {
       name: "", description: "", external_url: "",

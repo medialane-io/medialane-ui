@@ -552,6 +552,9 @@ export {
 } from "./utils/use-orders.js";
 export { useTokenRemixes } from "./utils/use-remix-offers.js";
 export { useRemixOffers } from "./utils/use-my-remix-offers.js";
+export { useGatedContent } from "./utils/use-gated-content.js";
+export { useMyUsernameClaim } from "./utils/use-my-username-claim.js";
+export { PortfolioLicensingPage, type LicensingApproveDialogProps } from "./components/portfolio-licensing-page.js";
 export { useSwapQuote, swapQuoteKey } from "./utils/use-swap-quote.js";
 export { usePaymentOptions, pickPayment, PAYMENT_COINS, type PaymentOption } from "./utils/use-payment-options.js";
 export { PurchasePanel, amountText, editionsAvailable, type PurchasePanelProps } from "./components/purchase-panel.js";

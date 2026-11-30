@@ -1,3 +1,4 @@
+import type { UseFormReturn } from "react-hook-form";
 import * as z from "zod";
 import { FIELD_LIMITS } from "../../utils/field-limits.js";
 import { symbolField, webLinkField } from "../../utils/launchpad-rules.js";
@@ -39,3 +40,4 @@ export const popCreateSchema = z
   });
 
 export type PopCreateValues = z.infer<typeof popCreateSchema>;
+export type PopCreateForm = UseFormReturn<z.input<typeof popCreateSchema>, unknown, PopCreateValues>;

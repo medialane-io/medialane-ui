@@ -20,7 +20,7 @@ export const editionMintSchema = z.object({
   attribution: z.enum(["Required", "Not Required"]),
   geographicScope: z.string(),
   aiPolicy: z.enum(AI_POLICIES),
-  royalty: z.coerce.number().min(0).max(50),
+  royalty: z.number().min(0).max(50),
 });
 
 export type EditionMintValues = z.infer<typeof editionMintSchema>;

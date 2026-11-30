@@ -1,5 +1,24 @@
 # Changelog
 
+## [0.405.0] — 2026-11-30
+
+### Breaking
+
+- Peer dependencies: `zod` `^4.6.7` and `@hookform/resolvers` `>=5.9.2`. medialane-io, medialane-starknet, medialane-portal, medialane-dao, medialane-docs and media-wallet must upgrade both with this release.
+
+### Added
+
+- `useGatedContent(contract)` and `useMyUsernameClaim()`, keyed by the app's wallet so switching accounts refetches.
+- `PortfolioLicensingPage({ ApproveDialog })`: the portfolio licensing page; the app passes its approve dialog.
+- `MEDIALANE_SWR_DEFAULTS`: `MedialaneAppProvider` now sets `revalidateOnFocus: false` and a 404-quiet `onError` for everything under it.
+
+### Changed
+
+- `MediaWalletOverlay`, `NavCommandMenu` and `NavAccountSheet` load their UI (and framer-motion, cmdk) the first time they open, prefetched when the browser is idle. Props and behavior are unchanged.
+- `fireConfetti` loads canvas-confetti when fired and returns a promise.
+- `relevanceFilter` and `matchCommands` live in `components/nav-command-match` (still exported from the package root).
+- Royalty fields in the launchpad forms validate with `z.number()`; they already parse to a number on change.
+
 ## [0.404.0] — 2026-11-30
 
 ### Added
