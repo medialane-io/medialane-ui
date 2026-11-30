@@ -1,0 +1,23 @@
+import { expect, test } from "bun:test";
+import type { ApiToken } from "@medialane/sdk";
+import { isSoulbound, tokenKind } from "./token-kind.js";
+
+const token = (service?: string | null, standard = "ERC721") =>
+  ({ contractAddress: "0xc1", tokenId: "1", standard, ...(service === undefined ? {} : { service }) }) as unknown as ApiToken;
+
+test("tokens from POP and certificate collections are soulbound", () => {
+  expect(isSoulbound(token("pop-protocol"))).toBe(true);
+  expect(isSoulbound(token("certificate-emission"))).toBe(true);
+});
+
+test("other services, a null service and a missing service are not soulbound", () => {
+  expect(isSoulbound(token("ip-erc721"))).toBe(false);
+  expect(isSoulbound(token(null))).toBe(false);
+  expect(isSoulbound(token())).toBe(false);
+});
+
+test("without a service the kind falls back to the token standard", () => {
+  expect(tokenKind(token())).toBe("standard");
+  expect(tokenKind(token(undefined, "ERC1155"))).toBe("edition");
+  expect(tokenKind(token("pop-protocol"))).toBe("pop");
+});
