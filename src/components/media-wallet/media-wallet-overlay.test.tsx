@@ -47,22 +47,15 @@ test("the wallet overlay renders nothing until first opened, then shows the wall
   expect(await view.findByLabelText("Close wallet")).toBeTruthy();
 });
 
+// On CI's Linux runners the exit animation takes seconds to finish in the test DOM (instant locally,
+// 0.18s in browsers), so this test waits longer than the default for the overlay to leave.
 test("Escape closes the overlay after it has loaded", async () => {
-  const t0 = performance.now();
-  const step = (name: string) => console.log(`[diag] ${name} +${Math.round(performance.now() - t0)}ms`);
-  await import("../motion-features.js");
-  step("motion features imported");
   const view = renderOverlay();
-  step("rendered");
   act(() => useMediaWallet().open());
-  step("opened");
   await view.findByLabelText("Close wallet");
-  step("found close");
   act(() => { fireEvent.keyDown(document, { key: "Escape" }); });
-  step("escape dispatched");
   await waitFor(() => expect(view.queryByLabelText("Close wallet")).toBeNull(), { timeout: 10000 });
-  step("closed");
-}, 20000);
+}, 15000);
 
 test("the overlay module does not import the wallet UI or animation library statically", async () => {
   const src = await Bun.file(new URL("./media-wallet-overlay.tsx", import.meta.url)).text();
