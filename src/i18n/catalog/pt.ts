@@ -1719,6 +1719,12 @@ const pt: Catalog = {
   "Remix license requests appear here.": "Os pedidos de licença de remix aparecem aqui.",
   "Self-minted": "Emitido por você",
   "You haven't sent any license requests yet.": "Você ainda não enviou pedidos de licença.",
+  "1 Day": "1 dia",
+  "7 Days": "7 dias",
+  "30 Days": "30 dias",
+  "6 Months": "6 meses",
+  "1 Year": "1 ano",
+  "2 Years": "2 anos",
 };
 
 export default pt;

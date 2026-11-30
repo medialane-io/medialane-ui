@@ -590,3 +590,5 @@ export { AssetOwnersPanel } from "./components/asset-owners-panel.js";
 export { AssetUnavailable } from "./components/asset-unavailable.js";
 export { AssetProvenanceTab } from "./components/asset-provenance-tab.js";
 export { ASSET_ACCENTS, type AssetAccent, type AssetAccentName } from "./utils/asset-accents.js";
+
+export { appBackendUrl, appApiKey, createAppClient, medialaneConfig, DURATION_OPTIONS, useDurationOptions } from "./utils/app-client.js";
