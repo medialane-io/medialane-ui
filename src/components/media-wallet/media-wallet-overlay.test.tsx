@@ -50,6 +50,8 @@ test("the wallet overlay renders nothing until first opened, then shows the wall
 test("Escape closes the overlay after it has loaded", async () => {
   const t0 = performance.now();
   const step = (name: string) => console.log(`[diag] ${name} +${Math.round(performance.now() - t0)}ms`);
+  await import("../motion-features.js");
+  step("motion features imported");
   const view = renderOverlay();
   step("rendered");
   act(() => useMediaWallet().open());
