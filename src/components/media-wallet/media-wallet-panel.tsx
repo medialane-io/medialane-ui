@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "../link.js";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, m } from "framer-motion";
 import { X } from "lucide-react";
 import { CurrencyIcon } from "../currency-icon.js";
 import { MediaWallet } from "./media-wallet.js";
@@ -21,7 +21,7 @@ export default function MediaWalletPanel({ open, close, initialView }: MediaWall
     <AnimatePresence>
       {open && (
         <>
-          <motion.div
+          <m.div
             className="nav-canvas-overlay"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
@@ -29,7 +29,7 @@ export default function MediaWalletPanel({ open, close, initialView }: MediaWall
             transition={{ duration: 0.15 }}
             onClick={close}
           />
-          <motion.div
+          <m.div
             className="fixed inset-0 z-[101] flex items-end justify-center p-3 pb-4 sm:items-center sm:p-4"
             initial={{ opacity: 0, y: 24, scale: 1 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
@@ -67,7 +67,7 @@ export default function MediaWalletPanel({ open, close, initialView }: MediaWall
                 <MediaWallet onClose={close} initialView={initialView} />
               </div>
             </div>
-          </motion.div>
+          </m.div>
         </>
       )}
     </AnimatePresence>

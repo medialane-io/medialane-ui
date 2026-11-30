@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, m } from "framer-motion";
 import { useT } from "../i18n/provider.js";
 
 export interface NavAccountPanelProps {
@@ -17,7 +17,7 @@ export default function NavAccountPanel({ open, close, children }: NavAccountPan
       {open && (
         <>
 
-          <motion.div
+          <m.div
             className="nav-canvas-overlay"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
@@ -26,7 +26,7 @@ export default function NavAccountPanel({ open, close, children }: NavAccountPan
             onClick={close}
           />
 
-          <motion.div
+          <m.div
             className="fixed inset-0 z-[101] flex items-end justify-center p-3 pb-[calc(1rem+env(safe-area-inset-bottom))] sm:items-center sm:p-4"
             initial={{ opacity: 0, y: 24 }}
             animate={{ opacity: 1, y: 0 }}
@@ -52,7 +52,7 @@ export default function NavAccountPanel({ open, close, children }: NavAccountPan
               </button>
               <div className="px-4 pb-4 pt-5 sm:pt-6">{children}</div>
             </div>
-          </motion.div>
+          </m.div>
         </>
       )}
     </AnimatePresence>

@@ -1,6 +1,6 @@
 "use client";
 
-import { motion, type HTMLMotionProps } from "framer-motion";
+import { m, type HTMLMotionProps } from "framer-motion";
 
 export const SPRING = { type: "spring", stiffness: 400, damping: 28 } as const;
 export const EASE_OUT = [0.25, 0.46, 0.45, 0.94] as const;
@@ -11,14 +11,14 @@ interface MotionCardProps extends HTMLMotionProps<"div"> {
 
 export function MotionCard({ children, className, ...props }: MotionCardProps) {
   return (
-    <motion.div
+    <m.div
       className={className}
       whileTap={{ scale: 0.96 }}
       transition={SPRING}
       {...props}
     >
       {children}
-    </motion.div>
+    </m.div>
   );
 }
 
@@ -31,7 +31,7 @@ interface FadeInProps {
 
 export function FadeIn({ children, className, delay = 0, y = 20 }: FadeInProps) {
   return (
-    <motion.div
+    <m.div
       className={className}
       initial={{ opacity: 0, y }}
       whileInView={{ opacity: 1, y: 0 }}
@@ -39,7 +39,7 @@ export function FadeIn({ children, className, delay = 0, y = 20 }: FadeInProps) 
       transition={{ duration: 0.5, delay, ease: EASE_OUT }}
     >
       {children}
-    </motion.div>
+    </m.div>
   );
 }
 
@@ -51,7 +51,7 @@ interface StaggerProps {
 
 export function Stagger({ children, className, staggerDelay = 0.07 }: StaggerProps) {
   return (
-    <motion.div
+    <m.div
       className={className}
       initial="hidden"
       whileInView="show"
@@ -62,13 +62,13 @@ export function Stagger({ children, className, staggerDelay = 0.07 }: StaggerPro
       }}
     >
       {children}
-    </motion.div>
+    </m.div>
   );
 }
 
 export function StaggerItem({ children, className }: { children: React.ReactNode; className?: string }) {
   return (
-    <motion.div
+    <m.div
       className={className}
       variants={{
         hidden: { opacity: 0, y: 20 },
@@ -76,14 +76,14 @@ export function StaggerItem({ children, className }: { children: React.ReactNode
       }}
     >
       {children}
-    </motion.div>
+    </m.div>
   );
 }
 
 export function KineticWords({ text, className }: { text: string; className?: string }) {
   const words = text.split(" ");
   return (
-    <motion.span
+    <m.span
       className={className}
       initial="hidden"
       animate="show"
@@ -93,7 +93,7 @@ export function KineticWords({ text, className }: { text: string; className?: st
       }}
     >
       {words.map((word, i) => (
-        <motion.span
+        <m.span
           key={i}
           className="inline-block mr-[0.25em]"
           variants={{
@@ -102,8 +102,8 @@ export function KineticWords({ text, className }: { text: string; className?: st
           }}
         >
           {word}
-        </motion.span>
+        </m.span>
       ))}
-    </motion.span>
+    </m.span>
   );
 }

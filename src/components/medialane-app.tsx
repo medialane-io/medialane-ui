@@ -2,6 +2,9 @@
 
 import { createContext, useContext, type ElementType, type ReactNode } from "react";
 import { SWRConfig, type SWRConfiguration } from "swr";
+import { LazyMotion } from "framer-motion";
+
+const loadMotionFeatures = () => import("./motion-features.js").then((m) => m.default);
 import type { MedialaneClient } from "@medialane/sdk/starknet";
 import type { FastMintSigner } from "./fast-mint/types.js";
 import type { ApiToken } from "@medialane/sdk";
@@ -55,7 +58,9 @@ export const MEDIALANE_SWR_DEFAULTS = {
 export function MedialaneAppProvider({ value, children }: { value: MedialaneApp; children: ReactNode }) {
   return (
     <SWRConfig value={MEDIALANE_SWR_DEFAULTS}>
-      <MedialaneAppContext.Provider value={value}>{children}</MedialaneAppContext.Provider>
+      <LazyMotion features={loadMotionFeatures}>
+        <MedialaneAppContext.Provider value={value}>{children}</MedialaneAppContext.Provider>
+      </LazyMotion>
     </SWRConfig>
   );
 }

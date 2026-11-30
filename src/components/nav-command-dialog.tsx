@@ -5,7 +5,7 @@ import { Command } from "cmdk";
 import { assetHref, collectionHref, profileHref } from "@medialane/sdk";
 import { useRouter } from "./router.js";
 import { Search, X, Loader2 } from "lucide-react";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, m } from "framer-motion";
 import { cn } from "../utils/cn.js";
 import { profileIdentity } from "../utils/profile-identity.js";
 import { useSearch, SEARCH_MIN_LENGTH } from "../utils/use-search.js";
@@ -239,7 +239,7 @@ export default function NavCommandDialog({
       {open && (
         <>
 
-          <motion.div
+          <m.div
             className="nav-canvas-overlay"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
@@ -248,7 +248,7 @@ export default function NavCommandDialog({
             onClick={close}
           />
 
-          <motion.div
+          <m.div
             className="fixed inset-0 z-[101] flex items-end justify-center p-3 pb-[calc(1rem+env(safe-area-inset-bottom))] sm:items-center sm:p-4"
             initial={{ opacity: 0, y: 24, scale: 1 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
@@ -366,7 +366,7 @@ export default function NavCommandDialog({
                 </div>
               </Command>
             </div>
-          </motion.div>
+          </m.div>
         </>
       )}
     </AnimatePresence>
