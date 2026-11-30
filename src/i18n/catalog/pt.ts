@@ -1769,7 +1769,6 @@ const pt: Catalog = {
   "Processing purchase": "Processando compra",
   "Purchase complete": "Compra concluída",
   "Purchase failed": "Falha na compra",
-  "Secure your account to purchase this asset.": "Proteja sua conta para comprar este ativo.",
   "The purchase did not complete.": "A compra não foi concluída.",
   "Two onchain operations (mint + listing).": "Duas operações onchain (emissão + anúncio).",
   "Accept failed": "Falha ao aceitar",

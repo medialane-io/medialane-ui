@@ -33,7 +33,7 @@ export interface PurchaseDialogProps {
 export function PurchaseDialog({ order, open, onOpenChange, onSuccess }: PurchaseDialogProps) {
   const t = useT();
   const router = useRouter();
-  const { walletAddress, onTopUp } = useMedialaneApp();
+  const { walletAddress, onTopUp, onRequireWallet, connectLabel } = useMedialaneApp();
   const hasWallet = walletAddress !== null;
   const resolveImage = useImageUrl();
   const { phase, busy, txHash, error, retryable, start, reset } = useMarketplaceTransaction();
@@ -138,9 +138,16 @@ export function PurchaseDialog({ order, open, onOpenChange, onSuccess }: Purchas
           error={error}
         >
           {!hasWallet ? (
-            <p className="text-sm text-muted-foreground text-center py-2">
-              {t("Secure your account to purchase this asset.")}
-            </p>
+            <ActionButton
+              solid
+              className="w-full"
+              onClick={() => {
+                onOpenChange(false);
+                onRequireWallet();
+              }}
+            >
+              {connectLabel ?? t("Connect")}
+            </ActionButton>
           ) : error && !retryable ? (
             <Button variant="secondary" className="w-full h-12 text-base font-semibold rounded-[11px]" onClick={() => onOpenChange(false)}>
               {t("Close")}

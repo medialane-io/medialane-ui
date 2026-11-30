@@ -59,3 +59,13 @@ test("Add funds shows only when the app can top up the wallet, and opens it", as
   fireEvent.click(await screen.findByRole("button", { name: "Add funds" }));
   expect(toppedUp).toBe(1);
 });
+
+test("without a wallet the purchase dialog closes and hands over to the app's connect action", async () => {
+  let asked = 0;
+  let closed = 0;
+  const { Wrapper } = createFakeMarketplaceApp({ walletAddress: null, connectLabel: "Connect wallet", onRequireWallet: () => { asked++; } });
+  render(<PurchaseDialog order={ORDER} open onOpenChange={(v) => { if (!v) closed++; }} />, { wrapper: Wrapper });
+  fireEvent.click(await screen.findByRole("button", { name: "Connect wallet" }));
+  expect(closed).toBe(1);
+  expect(asked).toBe(1);
+});
