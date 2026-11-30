@@ -1,5 +1,21 @@
 # Changelog
 
+## [0.406.0] — 2026-11-30
+
+### Added
+
+- Marketplace dialogs and actions, moved from medialane-io: `PurchaseDialog`, `ListingDialog`, `OfferDialog`, `CounterOfferDialog`, `AcceptOfferDialog`, `CancelOrderDialog`, `TransferAssetDialog`, `ApproveMintFlow`, `MarketplaceDialog`; hooks `useMarketplaceTransaction`, `useCancelOrder`, `useAcceptOffer`, `useResolvedTokenStandard`, `useMarketActions`, `useAssetMarketActions`, `useListingActions`, `useOfferActions`, `useReceivedOfferActions`, `useCounterOfferActions`, `useAssetActions`; intents `createListing`, `makeOffer`, `fulfillOrder`, `cancelOrder`, `makeCounterOffer`, `transferNft`, `createSwapIntent`, `approveRemix`.
+- `MedialaneApp.onTopUp` (optional): apps that can open a wallet get the Add funds link in the purchase dialog.
+- `createAppClient`, `appBackendUrl`, `appApiKey`, `medialaneConfig`, `DURATION_OPTIONS`, `useDurationOptions`, and `createSeo` (`@medialane/ui/utils/seo`).
+
+### Changed
+
+- Home, discover, IP-type, creator, account, asset, collection and portfolio pages and `ListingsGrid` use the shared market actions unless the app passes its own; `CollectionPageSlots.useMarketActions` and `useGatedContent` are optional.
+- `PortfolioLicensingPage` takes no props; it approves remixes through `ApproveMintFlow`.
+- Animated components use LazyMotion (`m.*`); `MedialaneAppProvider` provides the features, loaded on demand. Animated components rendered outside the provider show without animation.
+- `MarkdownText` shows plain text first and renders markdown once the renderer loads.
+- `MarketplaceSignInGate` accepts `onClick` as an alternative to `href`.
+
 ## [0.405.0] — 2026-11-30
 
 ### Breaking
