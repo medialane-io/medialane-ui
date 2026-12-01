@@ -70,5 +70,5 @@ test("the shared menu resolves every entry and lists each once", () => {
   const ids = NAV_COMMANDS.flatMap((g) => g.items.map((i) => i?.id));
   expect(ids.every(Boolean)).toBe(true);
   expect(new Set(ids).size).toBe(ids.length);
-  expect(NAV_COMMANDS.map((g) => g.heading)).toEqual([undefined, "Navigate", "Launchpad", "Portfolio", "Explore by type", "Documentation"]);
+  expect(NAV_COMMANDS.map((g) => g.heading)).toEqual([undefined, "Navigate", "Launchpad", "Portfolio", "Documentation"]);
 });

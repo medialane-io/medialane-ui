@@ -63,7 +63,14 @@ export function navGroups(groups: NavGroupSpec[]): NavCommandGroup[] {
 
 export const NAV_COMMANDS: NavCommandGroup[] = navGroups([
   { items: ["home", "discover", "marketplace", "launchpad", "portfolio"] },
-  { heading: msg("Navigate"), items: ["collections", "coins", "rewards", "airdrop", "settings"] },
+  {
+    heading: msg("Navigate"),
+    items: [
+      "collections", "coins", "rewards", "airdrop",
+      "audio", "art", "video", "photography", "publications", "nft",
+      "settings",
+    ],
+  },
   {
     heading: msg("Launchpad"),
     items: [
@@ -78,6 +85,5 @@ export const NAV_COMMANDS: NavCommandGroup[] = navGroups([
       "portfolio-counter-offers", "portfolio-licensing", "portfolio-collections", "portfolio-activity",
     ],
   },
-  { heading: msg("Explore by type"), items: ["audio", "art", "video", "photography", "publications", "nft"] },
   { heading: msg("Documentation"), items: ["docs", "docs-terms", "docs-privacy"] },
 ]);
