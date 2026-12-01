@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.409.0] — 2026-12-01
+
+### Changed
+
+- Menu sections have their own icon colors: top items and Documentation blue with white icons, Navigate muted with blue line icons, Launchpad orange, Account maeve. Search results keep their section's color. `NavCommandGroup.tone` and `NavGroupSpec.tone` set it.
+- The Portfolio section is now Account and holds Account settings. Received offers, counter-offers and licensing are no longer in the menu.
+
+### Removed
+
+- `NAV_ITEMS` entries `portfolio-counter-offers` and `portfolio-licensing`.
+
 ## [0.408.0] — 2026-12-01
 
 ### Added

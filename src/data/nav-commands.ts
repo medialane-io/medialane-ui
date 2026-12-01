@@ -1,7 +1,7 @@
 import {
-  Activity, BookOpen, Briefcase, Camera, Coins, FileText, Film, Gem, Gift, Handshake, Home, KeyRound, Layers, LayoutGrid, List, Music, Package, Palette, Plus, Repeat2, ScrollText, Settings, ShieldCheck, Store, Tag, Telescope, Ticket, Trophy, Users, Zap,
+  Activity, BookOpen, Briefcase, Camera, Coins, FileText, Film, Gem, Gift, Handshake, Home, Layers, LayoutGrid, List, Music, Package, Palette, Plus, Repeat2, ScrollText, Settings, ShieldCheck, Store, Tag, Telescope, Ticket, Trophy, Users, Zap,
 } from "lucide-react";
-import type { NavCommand, NavCommandGroup } from "../components/nav-command-menu.js";
+import type { NavCommand, NavCommandGroup, NavGroupTone } from "../components/nav-command-menu.js";
 import { msg } from "../i18n/translate.js";
 
 export const NAV_ITEMS = {
@@ -33,8 +33,6 @@ export const NAV_ITEMS = {
   "portfolio-listings": { id: "portfolio-listings", label: msg("My listings"), icon: Tag, href: "/portfolio/listings", keywords: ["sell", "listed", "active listings"] },
   "portfolio-offers": { id: "portfolio-offers", label: msg("My offers"), icon: List, href: "/portfolio/offers", keywords: ["bids", "made", "sent offers"] },
   "portfolio-received": { id: "portfolio-received", label: msg("Received offers"), icon: ScrollText, href: "/portfolio/received", keywords: ["incoming", "bids", "offers received"] },
-  "portfolio-counter-offers": { id: "portfolio-counter-offers", label: msg("Counter-offers"), icon: Repeat2, href: "/portfolio/counter-offers", keywords: ["counter", "negotiation", "offers"] },
-  "portfolio-licensing": { id: "portfolio-licensing", label: msg("Licensing"), icon: KeyRound, href: "/portfolio/licensing", keywords: ["license", "remix", "requests"] },
   "portfolio-activity": { id: "portfolio-activity", label: msg("My activity"), icon: Activity, href: "/portfolio/activity", keywords: ["history", "transactions", "events"] },
   audio: { id: "audio", label: msg("Audio"), icon: Music, href: "/audio", keywords: ["music", "sound", "track", "podcast"] },
   art: { id: "art", label: msg("Art"), icon: Palette, href: "/art", keywords: ["illustration", "drawing", "painting", "digital art"] },
@@ -51,12 +49,14 @@ export type NavItemId = keyof typeof NAV_ITEMS;
 
 export interface NavGroupSpec {
   heading?: string;
+  tone?: NavGroupTone;
   items: (NavItemId | NavCommand)[];
 }
 
 export function navGroups(groups: NavGroupSpec[]): NavCommandGroup[] {
-  return groups.map(({ heading, items }) => ({
+  return groups.map(({ heading, tone, items }) => ({
     heading,
+    tone,
     items: items.map((item) => (typeof item === "string" ? NAV_ITEMS[item] : item)),
   }));
 }
@@ -65,24 +65,26 @@ export const NAV_COMMANDS: NavCommandGroup[] = navGroups([
   { items: ["home", "discover", "marketplace", "launchpad", "portfolio"] },
   {
     heading: msg("Navigate"),
+    tone: "muted",
     items: [
       "collections", "coins", "rewards", "airdrop",
       "audio", "art", "video", "photography", "publications", "nft",
-      "settings",
     ],
   },
   {
     heading: msg("Launchpad"),
+    tone: "orange",
     items: [
       "mint-ip-asset", "mint-editions", "remix", "create-collection", "create-1155", "nft-drop",
       "launch-coin", "pop-create", "tickets-create", "club-create", "sponsorship-create",
     ],
   },
   {
-    heading: msg("Portfolio"),
+    heading: msg("Account"),
+    tone: "maeve",
     items: [
-      "portfolio-assets", "portfolio-listings", "portfolio-offers", "portfolio-received",
-      "portfolio-counter-offers", "portfolio-licensing", "portfolio-collections", "portfolio-activity",
+      "portfolio-assets", "portfolio-listings", "portfolio-offers", "portfolio-collections", "portfolio-activity",
+      "settings",
     ],
   },
   { heading: msg("Documentation"), items: ["docs", "docs-terms", "docs-privacy"] },

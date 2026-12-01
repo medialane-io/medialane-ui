@@ -70,5 +70,13 @@ test("the shared menu resolves every entry and lists each once", () => {
   const ids = NAV_COMMANDS.flatMap((g) => g.items.map((i) => i?.id));
   expect(ids.every(Boolean)).toBe(true);
   expect(new Set(ids).size).toBe(ids.length);
-  expect(NAV_COMMANDS.map((g) => g.heading)).toEqual([undefined, "Navigate", "Launchpad", "Portfolio", "Documentation"]);
+  expect(NAV_COMMANDS.map((g) => g.heading)).toEqual([undefined, "Navigate", "Launchpad", "Account", "Documentation"]);
+  expect(NAV_COMMANDS.map((g) => g.tone)).toEqual([undefined, "muted", "orange", "maeve", undefined]);
+});
+
+test("account settings sit in Account, and offer follow-ups are not in the menu", () => {
+  const account = NAV_COMMANDS.find((g) => g.heading === "Account")!;
+  expect(account.items.map((i) => i.id)).toContain("settings");
+  const ids = NAV_COMMANDS.flatMap((g) => g.items.map((i) => i.id));
+  for (const id of ["portfolio-received", "portfolio-counter-offers", "portfolio-licensing"]) expect(ids).not.toContain(id);
 });
