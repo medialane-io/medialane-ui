@@ -7,6 +7,10 @@
 - `NAV_COMMANDS`: the navigation menu both apps show: Navigate (with the content types), Launchpad, Portfolio and Documentation.
 - `NAV_ITEMS` entries `portfolio-counter-offers` and `portfolio-licensing`.
 
+### Changed
+
+- `IconTile` glyphs fill most of the tile, as in the Medialane icon: 22px in `sm`, 30px in `md`, 42px in `lg`, 24px in the navigation menu, with a 2.25 stroke.
+
 ## [0.407.0] — 2026-12-01
 
 ### Changed

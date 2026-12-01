@@ -28,3 +28,9 @@ test("an icon tile keeps the logo's rounded-square shape at every size", () => {
   expect(getByText("L").className).toContain("rounded-[30%]");
   expect(getByText("S").className).not.toContain("rounded-full");
 });
+
+test("an icon tile's glyph fills most of the tile, like the logo", () => {
+  const { getByText } = render(<IconTile size="md">M</IconTile>);
+  expect(getByText("M").className).toContain("[&_svg]:h-[30px]");
+  expect(getByText("M").className).toContain("[&_svg]:stroke-[2.25]");
+});
