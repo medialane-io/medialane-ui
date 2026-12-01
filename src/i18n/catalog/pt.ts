@@ -337,6 +337,7 @@ const pt: Catalog = {
   "Document": "Documento",
   "Document URL": "URL do documento",
   "Documentation": "Documentação",
+  "Explore by type": "Explorar por tipo",
   "Documents": "Documentos",
   "Don't have tokens yet?": "Ainda não tem tokens?",
   "Done": "Concluir",

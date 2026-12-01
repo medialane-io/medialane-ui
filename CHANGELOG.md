@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.408.0] — 2026-12-01
+
+### Added
+
+- `NAV_COMMANDS`: the navigation menu both apps show: Navigate, Launchpad, Portfolio, Explore by type and Documentation.
+- `NAV_ITEMS` entries `portfolio-counter-offers` and `portfolio-licensing`.
+
 ## [0.407.0] — 2026-12-01
 
 ### Changed
