@@ -2,9 +2,9 @@ import * as React from "react";
 import { cn } from "../utils/cn.js";
 
 const SIZES = {
-  sm: "h-8 w-8 text-sm [&_svg]:h-4 [&_svg]:w-4",
-  md: "h-11 w-11 text-base [&_svg]:h-5 [&_svg]:w-5",
-  lg: "h-16 w-16 text-xl [&_svg]:h-7 [&_svg]:w-7",
+  sm: "h-8 w-8 text-sm [&_svg]:h-[22px] [&_svg]:w-[22px]",
+  md: "h-11 w-11 text-base [&_svg]:h-[30px] [&_svg]:w-[30px]",
+  lg: "h-16 w-16 text-xl [&_svg]:h-[42px] [&_svg]:w-[42px]",
 } as const;
 
 const LOGO_CORNER = "rounded-[30%]";
@@ -18,7 +18,7 @@ export function IconTile({ size = "md", destructive, className, ...props }: Icon
   return (
     <span
       className={cn(
-        "inline-flex shrink-0 items-center justify-center font-bold text-white",
+        "inline-flex shrink-0 items-center justify-center font-bold text-white [&_svg]:stroke-[2.25]",
         destructive ? "bg-destructive" : "bg-primary",
         LOGO_CORNER,
         SIZES[size],

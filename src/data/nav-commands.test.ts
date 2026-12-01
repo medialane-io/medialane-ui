@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 import { Star } from "lucide-react";
-import { NAV_ITEMS, navGroups } from "./nav-commands.js";
+import { NAV_COMMANDS, NAV_ITEMS, navGroups } from "./nav-commands.js";
 import { getLaunchpadService } from "./launchpad-services.js";
 import { LAUNCHPAD_ROUTE_OVERRIDES } from "../components/launchpad-services.js";
 import type { NavCommand } from "../components/nav-command-menu.js";
@@ -64,4 +64,11 @@ test("each launchpad page has one entry and none is a browse link", () => {
 
 test("the sponsorship card opens the offers page, where a sponsorship can also be created", () => {
   expect(LAUNCHPAD_ROUTE_OVERRIDES["ip-sponsorship"]!.href).toBe("/launchpad/sponsorship");
+});
+
+test("the shared menu resolves every entry and lists each once", () => {
+  const ids = NAV_COMMANDS.flatMap((g) => g.items.map((i) => i?.id));
+  expect(ids.every(Boolean)).toBe(true);
+  expect(new Set(ids).size).toBe(ids.length);
+  expect(NAV_COMMANDS.map((g) => g.heading)).toEqual([undefined, "Navigate", "Launchpad", "Portfolio", "Documentation"]);
 });

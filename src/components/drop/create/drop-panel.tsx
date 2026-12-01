@@ -30,7 +30,7 @@ export function DropPanel({ icon, title, summary, error, open, onToggle, childre
     <section className="rounded-2xl border border-border bg-background">
       <button type="button" aria-expanded={open} onClick={onToggle}
         className="flex w-full items-center gap-3.5 rounded-2xl p-4 text-left transition-colors hover:bg-muted/30 sm:p-5">
-        <IconTile size="sm" className="h-10 w-10 [&_svg]:h-5 [&_svg]:w-5">{icon}</IconTile>
+        <IconTile size="sm" className="h-10 w-10 [&_svg]:h-7 [&_svg]:w-7">{icon}</IconTile>
         <span className="min-w-0 flex-1 space-y-1">
           <span className="block text-[15px] font-semibold">{title}</span>
           {error
