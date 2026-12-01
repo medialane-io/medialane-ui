@@ -309,7 +309,7 @@ export { orderUsd } from "./utils/order-usd.js";
 export { getSeenOffers, markOffersAsSeen } from "./utils/seen-offers.js";
 export { NAV_ITEMS, NAV_COMMANDS, navGroups, type NavItemId, type NavGroupSpec } from "./data/nav-commands.js";
 export { ResultThumbnail } from "./components/result-thumbnail.js";
-export type { NavCommand, NavCommandGroup, NavCommandMenuProps } from "./components/nav-command-menu.js";
+export type { NavCommand, NavCommandGroup, NavCommandMenuProps, NavGroupTone } from "./components/nav-command-menu.js";
 
 export {
   NavBrandButton,

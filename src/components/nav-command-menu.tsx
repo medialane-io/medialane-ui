@@ -16,9 +16,13 @@ export interface NavCommand {
   keywords?: string[];
 }
 
+export type NavGroupTone = "blue" | "muted" | "orange" | "maeve";
+
 export interface NavCommandGroup {
 
   heading?: string;
+  /** Icon tile color for the section. Blue tiles with white icons by default. */
+  tone?: NavGroupTone;
   items: NavCommand[];
 }
 

@@ -13,7 +13,7 @@ import { ResultThumbnail } from "./result-thumbnail.js";
 import { useT } from "../i18n/provider.js";
 import { IconTile } from "./icon-tile.js";
 import { commandValue, matchCommands } from "./nav-command-match.js";
-import type { NavCommand, NavCommandMenuProps } from "./nav-command-menu.js";
+import type { NavCommand, NavCommandMenuProps, NavGroupTone } from "./nav-command-menu.js";
 
 export interface NavCommandDialogProps extends Omit<NavCommandMenuProps, "trigger"> {
   open: boolean;
@@ -66,6 +66,13 @@ function SearchIcon({ query, active }: { query: string; active: boolean }) {
 const ROW_CLASSES = "group/item flex cursor-pointer items-center gap-3.5 rounded-xl px-2 py-3 transition-colors duration-150 aria-selected:bg-muted/70";
 
 const ROW_TILE = "h-9 w-9 [&_svg]:h-6 [&_svg]:w-6";
+
+const TONE_TILE: Record<NavGroupTone, string> = {
+  blue: "",
+  muted: "bg-muted text-primary",
+  orange: "bg-brand-orange",
+  maeve: "bg-brand-maeve",
+};
 
 function ResultRow({ value, label, description, leading, onSelect }: {
   value: string;
@@ -166,14 +173,14 @@ function SearchResults({ query, debouncedQuery, onNavigate }: {
   );
 }
 
-function CommandRow({ item, primary, onSelect }: { item: NavCommand; primary: boolean; onSelect: () => void }) {
+function CommandRow({ item, primary, tone = "blue", onSelect }: { item: NavCommand; primary: boolean; tone?: NavGroupTone; onSelect: () => void }) {
   const t = useT();
   return (
     <Command.Item value={commandValue(item, t)} onSelect={onSelect} className={ROW_CLASSES}>
       {item.iconSrc ? (
         <img src={item.iconSrc} alt="" className="h-9 w-9 shrink-0 object-contain" />
       ) : (
-        <IconTile size="sm" className={ROW_TILE}>
+        <IconTile size="sm" className={cn(ROW_TILE, TONE_TILE[tone])}>
           <item.icon />
         </IconTile>
       )}
@@ -207,6 +214,10 @@ export default function NavCommandDialog({
   const searching = query.trim().length > 0;
   const searchingContent = search && query.trim().length >= SEARCH_MIN_LENGTH;
   const matches = React.useMemo(() => matchCommands(commands, query, t), [commands, query, t]);
+  const toneById = React.useMemo(
+    () => new Map(commands.flatMap((group) => group.items.map((item) => [item.id, group.tone] as const))),
+    [commands],
+  );
   const router = useRouter();
   const inputRef = React.useRef<HTMLInputElement>(null);
 
@@ -311,6 +322,7 @@ export default function NavCommandDialog({
                               key={item.id}
                               item={item}
                               primary={false}
+                              tone={toneById.get(item.id)}
                               onSelect={() => runCommand(item)}
                             />
                           ))}
@@ -331,6 +343,7 @@ export default function NavCommandDialog({
                               key={item.id}
                               item={item}
                               primary={primary}
+                              tone={group.tone}
                               onSelect={() => runCommand(item)}
                             />
                           ))}
