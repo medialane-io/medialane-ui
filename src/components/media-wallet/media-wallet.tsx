@@ -18,7 +18,7 @@ export function MediaWallet({
 
   switch (view.name) {
     case "home":
-      return <MediaWalletHome onNavigate={setView} onClose={onClose} autoOpenReceive={view.autoOpenReceive} />;
+      return <MediaWalletHome onNavigate={setView} onClose={onClose} autoOpenFundAccount={view.autoOpenFundAccount} />;
     case "send":
       return <MediaWalletSend initialToken={view.token} onNavigate={setView} onDone={() => setView({ name: "home" })} />;
     case "token":

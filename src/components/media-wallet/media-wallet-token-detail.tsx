@@ -69,7 +69,7 @@ export function MediaWalletTokenDetail({
         />
         <QuickAction
           label={t("Receive")}
-          onClick={() => onNavigate({ name: "home" })}
+          onClick={() => onNavigate({ name: "home", autoOpenFundAccount: true })}
           icon={<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round"><path d="M12 5v14M19 12l-7 7-7-7" /></svg>}
         />
       </div>

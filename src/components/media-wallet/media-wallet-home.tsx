@@ -8,8 +8,7 @@ import { useTokenBalance } from "../../utils/media-wallet/use-erc20-balance.js";
 import { useTokensByOwner } from "../../utils/use-tokens.js";
 import { ActivateCard } from "./activate-card.js";
 import { QuickAction } from "./quick-action.js";
-import { ReceiveCard } from "./receive-card.js";
-import { ActionModal } from "./action-modal.js";
+import { FundAccountPanel } from "./fund-account-panel.js";
 import { SectionHeader } from "./section-header.js";
 import { SuccessDialog } from "./success-dialog.js";
 import { MediaWalletHeader } from "./media-wallet-header.js";
@@ -26,11 +25,11 @@ import { IconTile } from "../icon-tile.js";
 export function MediaWalletHome({
   onNavigate,
   onClose,
-  autoOpenReceive,
+  autoOpenFundAccount,
 }: {
   onNavigate: (view: MediaWalletView) => void;
   onClose: () => void;
-  autoOpenReceive?: boolean;
+  autoOpenFundAccount?: boolean;
 }) {
   const t = useT();
   const { useWalletSession, useEmailStatus, resolveImage, emailBanner } = useMediaWalletApp();
@@ -50,7 +49,7 @@ export function MediaWalletHome({
   const nftItems = pickNftItems(tokens, 6);
 
   const usdPrices = useUsdPrices();
-  const [panel, setPanel] = useState<"receive" | null>(autoOpenReceive ? "receive" : null);
+  const [panel, setPanel] = useState<"fund-account" | null>(autoOpenFundAccount ? "fund-account" : null);
   const [hideBalances, setHideBalances] = useState(false);
   const [activated, setActivated] = useState(false);
   const [pull, setPull] = useState(0);
@@ -115,7 +114,7 @@ export function MediaWalletHome({
       {funded ? (
         <div className="grid grid-cols-4 gap-2">
           <QuickAction label={t("Send")} disabled={!canSend} onClick={() => onNavigate({ name: "send" })} icon={<ArrowUp />} />
-          <QuickAction label={t("Receive")} onClick={() => setPanel(panel === "receive" ? null : "receive")} icon={<ArrowDown />} />
+          <QuickAction label={t("Receive")} onClick={() => setPanel(panel === "fund-account" ? null : "fund-account")} icon={<ArrowDown />} />
           <QuickAction label={t("Launch")} onClick={goLaunch} icon={<RocketIcon />} />
           <QuickAction label={t("Activity")} onClick={() => onNavigate({ name: "activity" })} icon={<ActivityIcon />} />
         </div>
@@ -137,7 +136,7 @@ export function MediaWalletHome({
                 {hideBalances ? "••••" : usdPrices === null ? "…" : fmtUsd(totalUsd)}
               </span>
               <button
-                onClick={() => setPanel(panel === "receive" ? null : "receive")}
+                onClick={() => setPanel(panel === "fund-account" ? null : "fund-account")}
                 className="h-10 rounded-xl bg-foreground/[0.06] px-6 text-sm font-semibold text-foreground transition-colors hover:bg-foreground/[0.1] active:scale-[0.99]"
               >
                 {t("Fund your account")}
@@ -166,11 +165,7 @@ export function MediaWalletHome({
         </Link>
       )}
 
-      {panel === "receive" && address && (
-        <ActionModal onClose={() => setPanel(null)}>
-          <ReceiveCard address={address} />
-        </ActionModal>
-      )}
+      {panel === "fund-account" && address && <FundAccountPanel address={address} onClose={() => setPanel(null)} />}
 
       {heldTokens.length > 0 && (
         <section>

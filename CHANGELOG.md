@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.410.0] — 2026-12-01
+
+### Added
+
+- "Fund your account" (and Receive) opens `FundAccountPanel`: a list of ways to fund the Starknet account. "Receive from Starknet wallet" shows the address, QR, copy and share in the panel. "Add money with Ramp", "Add money with MoonPay" and "Ramp with Layerswap" open the provider in a new tab with the account address filled in.
+- `MediaWalletAppProps.starknetFunding` (`StarknetFundingOptions`): `moonPayStarknetBuyUrl(address)`, `rampStarknet` (Ramp Network settings) and `layerswapStarknet`. Each row appears only when set.
+- `rampStarknetUrl(address, config)` and `RampStarknetConfig`: the Ramp Network link that delivers Starknet USDC or STRK. `layerswapStarknetUrl(address)`: the Layerswap link that moves funds to the account on Starknet.
+
+### Changed
+
+- `MediaWalletView` home: `autoOpenReceive` is now `autoOpenFundAccount`. The token page's Receive opens "Fund your account".
+
 ## [0.409.0] — 2026-12-01
 
 ### Changed
