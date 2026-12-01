@@ -157,6 +157,9 @@ export { useImageUrl } from "./utils/use-image-url.js";
 export { isSameAddress } from "./utils/same-address.js";
 export { createAppWallet } from "./utils/app-wallet.js";
 export type { AppWalletConfig } from "./utils/app-wallet.js";
+export { rampStarknetUrl } from "./utils/ramp-starknet.js";
+export type { RampStarknetAsset, RampStarknetConfig } from "./utils/ramp-starknet.js";
+export { layerswapStarknetUrl } from "./utils/layerswap-starknet.js";
 export { detectPasskeySupport } from "./utils/passkey-support.js";
 export type { PasskeySupport } from "./utils/passkey-support.js";
 export { describeWalletFailure, isPasskeyCancelled, passkeyUnsupportedReason } from "./utils/wallet-failure.js";
@@ -533,6 +536,7 @@ export { useMedialaneClient } from "./utils/use-medialane-client.js";
 export { MediaWalletOverlay, useMediaWallet } from "./components/media-wallet/media-wallet-overlay.js";
 export type {
   MediaWalletAppProps,
+  StarknetFundingOptions,
   MediaWalletHeaderIdentity,
   MediaWalletSession,
   MediaWalletView,

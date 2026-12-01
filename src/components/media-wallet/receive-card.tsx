@@ -6,16 +6,20 @@ import { AddressQr } from "./address-qr.js";
 import { CopyIcon } from "./copy-icon.js";
 import { useT } from "../../i18n/provider.js";
 
-const FUNDING_DOCS_URL = "https://docs.medialane.io/learn/funding-your-account";
-
+/** "Receive from Starknet wallet": the account's Starknet address to copy, share or scan. */
 export function ReceiveCard({ address }: { address: string }) {
   const t = useT();
   const [copied, setCopied] = useState(false);
+  const canShare = typeof navigator !== "undefined" && !!navigator.share;
 
   const copy = () => {
     navigator.clipboard?.writeText(address).catch(() => {});
     setCopied(true);
     setTimeout(() => setCopied(false), 1500);
+  };
+
+  const share = () => {
+    navigator.share?.({ text: address }).catch(() => {});
   };
 
   return (
@@ -34,6 +38,15 @@ export function ReceiveCard({ address }: { address: string }) {
         )}
       </button>
 
+      {canShare && (
+        <button
+          onClick={share}
+          className="h-10 rounded-xl bg-foreground/[0.06] text-sm font-semibold transition-colors hover:bg-foreground/[0.1]"
+        >
+          {t("Share")}
+        </button>
+      )}
+
       <AddressQr value={address} />
 
       <div className="flex items-center gap-3 rounded-2xl bg-card/40 px-4 py-3 backdrop-blur-sm">
@@ -43,18 +56,6 @@ export function ReceiveCard({ address }: { address: string }) {
         <p className="text-sm leading-relaxed text-muted-foreground">
           {t("Use Starknet only.")}
         </p>
-      </div>
-
-      <div className="flex flex-col items-center gap-2 pt-1 text-center">
-        <p className="text-xs text-muted-foreground">{t("Don't have tokens yet?")}</p>
-        <a
-          href={FUNDING_DOCS_URL}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="inline-flex h-10 items-center justify-center rounded-full bg-brand-blue/10 px-5 text-sm font-semibold text-brand-blue transition-colors hover:bg-brand-blue/15"
-        >
-          {t("How to fund your account")}
-        </a>
       </div>
     </div>
   );

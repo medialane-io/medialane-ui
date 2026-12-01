@@ -4,7 +4,7 @@ mock.module("next/navigation", () => ({ useSearchParams: () => new URLSearchPara
 mock.module("next/image", () => ({ default: () => <div /> }));
 globalThis.fetch = (async () => new Response(JSON.stringify({ data: { usd: {} } }))) as unknown as typeof fetch;
 
-const { cleanup, render, waitFor } = await import("@testing-library/react");
+const { cleanup, fireEvent, render, waitFor } = await import("@testing-library/react");
 const { MediaWalletHome } = await import("./media-wallet-home.js");
 const { MediaWalletAppContext } = await import("./types.js");
 const { MedialaneAppProvider } = await import("../medialane-app.js");
@@ -92,4 +92,54 @@ test("Fund your account is a soft button, not a filled one", () => {
   const button = getByText("Fund your account");
   expect(button.className).toContain("bg-foreground/[0.06]");
   expect(button.getAttribute("style")).toBeNull();
+});
+
+const renderFundAccount = (props: MediaWalletAppProps) =>
+  render(
+    <MedialaneAppProvider value={medialaneApp}>
+      <MediaWalletAppContext.Provider value={props}>
+        <div id="media-wallet-canvas" />
+        <MediaWalletHome onNavigate={() => {}} onClose={() => {}} autoOpenFundAccount />
+      </MediaWalletAppContext.Provider>
+    </MedialaneAppProvider>,
+  );
+
+const ADDRESS = "0x36a8000000000000000000000000000000000020d2";
+
+test("Fund your account lists each funding option the app enables, each opening in a new tab", async () => {
+  const { findByText, getByText } = renderFundAccount(
+    app({
+      starknetFunding: {
+        moonPayStarknetBuyUrl: (address) => `/api/moonpay/starknet/buy?address=${address}`,
+        layerswapStarknet: true,
+      },
+    }),
+  );
+  expect(await findByText("Receive from Starknet wallet")).toBeTruthy();
+
+  const moonPay = getByText("Add money with MoonPay").closest("a");
+  expect(moonPay?.getAttribute("href")).toBe(`/api/moonpay/starknet/buy?address=${ADDRESS}`);
+  expect(moonPay?.getAttribute("target")).toBe("_blank");
+
+  const layerswap = new URL(getByText("Ramp with Layerswap").closest("a")?.getAttribute("href") ?? "");
+  expect(layerswap.hostname).toBe("layerswap.io");
+  expect(layerswap.searchParams.get("destination_address")).toBe(ADDRESS);
+});
+
+test("without providers, Fund your account offers only Receive from Starknet wallet", async () => {
+  const { findByText, queryByText } = renderFundAccount(app({}));
+  expect(await findByText("Receive from Starknet wallet")).toBeTruthy();
+  expect(queryByText("Add money with MoonPay")).toBeNull();
+  expect(queryByText("Add money with Ramp")).toBeNull();
+  expect(queryByText("Ramp with Layerswap")).toBeNull();
+});
+
+test("Receive from Starknet wallet shows the address, and Back returns to the options", async () => {
+  const { findByText, getByText, getByLabelText, queryByText } = renderFundAccount(app({}));
+  fireEvent.click(await findByText("Receive from Starknet wallet"));
+  expect(getByText(ADDRESS)).toBeTruthy();
+  expect(getByText("Use Starknet only.")).toBeTruthy();
+  fireEvent.click(getByLabelText("Back"));
+  expect(queryByText(ADDRESS)).toBeNull();
+  expect(getByText("Receive from Starknet wallet")).toBeTruthy();
 });

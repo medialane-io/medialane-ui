@@ -1,9 +1,10 @@
 import { createContext, useContext, type ReactNode } from "react";
 import type { MediaWallet, StarknetVenueSigner } from "@medialane/sdk/starknet";
 import type { WalletToken } from "../../utils/media-wallet/wallet-tokens.js";
+import type { RampStarknetConfig } from "../../utils/ramp-starknet.js";
 
 export type MediaWalletView =
-  | { name: "home"; autoOpenReceive?: boolean }
+  | { name: "home"; autoOpenFundAccount?: boolean }
   | { name: "send"; token?: WalletToken }
   | { name: "token"; token: WalletToken }
   | { name: "activity" };
@@ -40,6 +41,21 @@ export interface MediaWalletAppProps {
   useEmailStatus: () => { email: string | null; emailVerified: boolean; deadline?: string | null } | null;
   emailBanner: { href: string; text: (deadline: string | null | undefined) => string };
   useHeaderIdentity?: (address: string) => MediaWalletHeaderIdentity;
+  /** The ways to fund the Starknet account offered under "Fund your account". */
+  starknetFunding?: StarknetFundingOptions;
+}
+
+/**
+ * Ways to fund a Starknet account, listed after "Fund your account" under
+ * "Receive from Starknet wallet". Each row appears only when set.
+ */
+export interface StarknetFundingOptions {
+  /** "Add money with MoonPay": the MoonPay link for the account, signed by the app's server. */
+  moonPayStarknetBuyUrl?: ((address: string) => string) | null;
+  /** "Add money with Ramp": Ramp Network settings. */
+  rampStarknet?: RampStarknetConfig | null;
+  /** "Ramp with Layerswap": needs no key. */
+  layerswapStarknet?: boolean;
 }
 
 export const MediaWalletAppContext = createContext<MediaWalletAppProps | null>(null);
