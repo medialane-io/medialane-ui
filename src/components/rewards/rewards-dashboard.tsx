@@ -68,7 +68,7 @@ export const REWARD_ACTION_LABELS: Record<string, string> = {
   place_sponsorship_bid: msg("Sponsorship bids"),
   sponsorship_licensed_sponsor: msg("Sponsorships secured (sponsor)"),
   sponsorship_licensed_author: msg("Sponsorships secured (creator)"),
-  launch_coin: msg("Creator coins launched"),
+  launch_coin: msg("Coins launched"),
 };
 
 const BADGE_ICONS: Record<string, LucideIcon> = {
@@ -89,7 +89,7 @@ const EARN_GROUPS: {
       { label: msg("Create NFT Collection"), href: "/launchpad/single-editions/collection", Icon: Layers },
       { label: msg("Create an NFT"), href: "/launchpad/single-editions", Icon: Palette },
       { label: msg("Launch an NFT Drop or POP"), href: "/launchpad", Icon: Rocket },
-      { label: msg("Launch a creator coin"), href: "/launchpad/coin/create", Icon: Coins },
+      { label: msg("Launch a coin"), href: "/launchpad/coin/create", Icon: Coins },
       { label: msg("Remix an NFT"), href: "/marketplace", Icon: GitBranch },
     ],
   },

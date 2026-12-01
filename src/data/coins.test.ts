@@ -59,7 +59,7 @@ describe("coinAccentToken", () => {
 describe("coinKindLabelPlural", () => {
   it("pluralises coin-suffixed labels for count displays", () => {
     expect(coinKindLabelPlural("memecoin")).toBe("Memecoins");
-    expect(coinKindLabelPlural("creator")).toBe("Creator Coins");
+    expect(coinKindLabelPlural("creator")).toBe("Coins");
   });
 
   it("leaves a label that is not a coin noun alone", () => {

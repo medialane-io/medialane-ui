@@ -18,7 +18,7 @@ export const Plain = () => (
     <ServiceHeader
       plain
       icon={<Coins className="h-4 w-4 text-white" />}
-      title="Creator Coins"
+      title="Coins"
       subtitle="Launch a coin tied to your creative identity. Fans can hold a stake in your work."
     />
     <ServiceHeader

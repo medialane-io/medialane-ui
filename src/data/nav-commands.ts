@@ -23,7 +23,7 @@ export const NAV_ITEMS = {
   "create-collection": { id: "create-collection", label: msg("NFT Collection"), icon: LayoutGrid, href: "/launchpad/single-editions/collection", keywords: ["deploy", "series", "erc721", "collection", "branded"] },
   "create-1155": { id: "create-1155", label: msg("Limited Edition NFT Collection"), icon: Layers, href: "/launchpad/nfteditions/create", keywords: ["deploy", "erc1155", "edition", "contract", "limited", "multi-edition"] },
   "nft-drop": { id: "nft-drop", label: msg("NFT Drop"), icon: Package, href: "/launchpad/drop", keywords: ["drop", "release", "sale", "allowlist", "launch"] },
-  "launch-coin": { id: "launch-coin", label: msg("Creator Coin"), icon: Coins, href: "/launchpad/coin/create", keywords: ["coin", "creator coin", "erc20", "token", "ekubo", "liquidity", "launch"] },
+  "launch-coin": { id: "launch-coin", label: msg("Coin"), icon: Coins, href: "/launchpad/coin/create", keywords: ["coin", "creator coin", "erc20", "token", "ekubo", "liquidity", "launch"] },
   "pop-create": { id: "pop-create", label: msg("POP Protocol"), icon: Ticket, href: "/launchpad/pop", keywords: ["pop", "proof of participation", "event", "community", "soulbound"] },
   "tickets-create": { id: "tickets-create", label: msg("IP Tickets"), icon: Ticket, href: "/launchpad/tickets", keywords: ["tickets", "event", "verifiable", "attendee", "pass"] },
   "club-create": { id: "club-create", label: msg("IP Club"), icon: Users, href: "/launchpad/club", keywords: ["club", "membership", "tiers", "community", "fans"] },
