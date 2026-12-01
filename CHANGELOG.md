@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.407.0] — 2026-12-01
+
+### Changed
+
+- "Creator Coin" is now "Coin": the Launchpad service, the coin flow, rewards, search and the Coins page header ("Coins"). The Coins page tags only Unruggable coins and memecoins. Needs `@medialane/sdk` 0.245.0 for the kind label.
+
 ## [0.406.0] — 2026-11-30
 
 ### Added

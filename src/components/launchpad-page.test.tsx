@@ -39,7 +39,7 @@ test("each section can be reached from the jump bar", () => {
 test("the memecoin claim is in Coins and the collection name claim is not on the launchpad", () => {
   const view = renderPage();
   const coins = view.container.querySelector("#launchpad-coins")?.textContent ?? "";
-  expect(coins).toContain("Creator Coin");
+  expect(coins).toContain("Coin");
   expect(coins).toContain("Existing Memecoin");
   expect(view.container.textContent).not.toContain("Collection Address");
 });

@@ -67,7 +67,7 @@ export function CoinsExplorer({ useCoins, usePrice, usePriceMap, coinHref, headi
     const forKind = (kind: CoinKind) =>
       coinServiceIds(kind).reduce((sum, id) => sum + (counts[id] ?? 0), 0);
     const total = Object.values(counts).reduce((a, b) => a + b, 0);
-    const kinds = COIN_KINDS.filter((kind) => forKind(kind) > 0);
+    const kinds = COIN_KINDS.filter((kind) => kind !== "creator" && forKind(kind) > 0);
     return {
       statItems: [
         { label: total === 1 ? "Coin" : "Coins", value: total },
@@ -82,7 +82,7 @@ export function CoinsExplorer({ useCoins, usePrice, usePriceMap, coinHref, headi
   return (
     <div className="space-y-8">
       {heading && (
-        <PageHeader title={t("Creator coins & memecoins")} action={action}>
+        <PageHeader title={t("Coins")} action={action}>
           <StatPillRow
             items={statItems}
             onSelect={(index) => setFilter(pillFilters[index])}

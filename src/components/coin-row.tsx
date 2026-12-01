@@ -105,7 +105,7 @@ export function CoinRow({ collection, usePrice, href, showKind = false }: CoinRo
           <span className="block truncate font-semibold leading-tight">{collection.name ?? t("Untitled coin")}</span>
           <span className="block truncate text-xs text-muted-foreground">
             {collection.symbol ?? "—"}
-            {showKind && <span className="text-muted-foreground/60"> · {coinKindLabel(coinKind(collection.service))}</span>}
+            {showKind && coinKind(collection.service) !== "creator" && <span className="text-muted-foreground/60"> · {coinKindLabel(coinKind(collection.service))}</span>}
           </span>
         </span>
       </span>

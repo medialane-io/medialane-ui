@@ -184,7 +184,7 @@ export function CoinCreate({ aside, tradeHref }: CoinCreateProps) {
     <WalletRequired
       icon={Coins}
       iconClassName="text-brand-orange"
-      title={t("Launch a creator coin")}
+      title={t("Launch a coin")}
       description={t("Secure your account to launch a coin.")}
     >
       <TransactionDialog tx={tx} title={t("Launch your coin")} workingLabel={t("Launching your coin…")} firstStepLabel={t("Launch your coin")}>
@@ -215,7 +215,7 @@ export function CoinCreate({ aside, tradeHref }: CoinCreateProps) {
 
       <ClaimRouteShell
         icon={<Coins className="h-4 w-4 text-white" />}
-        title={t("Design your creator coin")}
+        title={t("Design your coin")}
         subtitle={t("A few steps to design and launch your coin.")}
         aside={
           <>

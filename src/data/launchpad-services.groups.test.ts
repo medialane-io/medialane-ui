@@ -55,7 +55,7 @@ describe("the service names", () => {
     ].map(nameOf)).toEqual([
       "Single NFT", "Limited Edition NFT", "NFT Remix",
       "NFT Collection", "Limited Edition NFT Collection", "NFT Drop",
-      "Creator Coin", "Existing Memecoin",
+      "Coin", "Existing Memecoin",
       "POP Protocol", "IP Tickets", "IP Club", "IP Sponsorship",
       "Username", "Existing Collection", "Collection Address",
     ]);
