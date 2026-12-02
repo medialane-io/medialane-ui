@@ -5,6 +5,13 @@
 ### Changed
 
 - The floating comments button is back on the asset page (without a shadow); the comment icon in the asset icon row is removed. `AssetUtilityIcons` no longer takes comment props.
+- Success screens no longer repeat the asset name: a listing, offer, sale or counter shows the price; a transfer shows "To {to}"; a purchase of several copies shows the count; an archive shows only its title. `SuccessMessage.description` is optional.
+- Comments dialog: plain header (icon, "Comments", count), a small empty state with one line, "Write a comment" placeholder, a "Post" button, no glow on focus.
+
+### Removed
+
+- The "Write the first comment" button, "Nothing here yet" and "Mint your message onchain" in comments.
+- `ASSET_ACCENTS` and the tinted comments header; `AssetCommentsDialog` takes no name, image or accent props.
 
 ## [0.414.0] — 2026-12-02
 
