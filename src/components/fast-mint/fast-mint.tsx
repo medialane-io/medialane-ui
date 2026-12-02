@@ -289,7 +289,7 @@ export function FastMint(props: FastMintProps) {
             </ActionButton>
           </div>
 
-          <div className="order-first lg:order-last lg:sticky lg:top-20 max-w-[260px] mx-auto w-full lg:max-w-none lg:mx-0">
+          <div className="order-first lg:order-last max-w-[260px] mx-auto w-full lg:max-w-none lg:mx-0">
             <MedialaneCollectionCard
               image={previewImage}
               name={name}

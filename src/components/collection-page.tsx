@@ -24,6 +24,8 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "./tabs.js";
 import { useMedialaneApp } from "./medialane-app.js";
 import { ReportDialog } from "./report-dialog.js";
 import { useCollection, useCollectionTokens } from "../utils/use-collections.js";
+import { AddToMedialane } from "./add-to-medialane.js";
+import { PageContainer } from "./page-container.js";
 import { useOrders } from "../utils/use-orders.js";
 import { useCollectionProfile } from "../utils/use-profiles.js";
 import { useUsdPrices, usdPriceFor } from "../utils/use-usd-prices.js";
@@ -200,7 +202,7 @@ export function CollectionPage({ contract, slots }: CollectionPageProps) {
   const intl = useFormat();
   const t = useT();
   const { walletAddress } = useMedialaneApp();
-  const { collection, isLoading: collectionLoading } = useCollection(contract);
+  const { collection, isLoading: collectionLoading, notFound, mutate: refreshCollection } = useCollection(contract);
   const { profile } = useCollectionProfile(contract);
   const { useGatedContent: useGated = useGatedContent, useMarketActions = useDefaultMarketActions } = slots;
   const gatedState = useGated(profile?.hasGatedContent ? contract : undefined);
@@ -236,6 +238,8 @@ export function CollectionPage({ contract, slots }: CollectionPageProps) {
   );
   const loadingGrid = <div className={GRID}>{Array.from({ length: 8 }).map((_, i) => <ListingCardSkeleton key={i} />)}</div>;
 
+  if (notFound) return <PageContainer className="py-24"><AddToMedialane contract={contract} onIndexed={() => void refreshCollection()} /></PageContainer>;
+
   return (
     <div className="relative z-0 min-h-screen">
       {(collection as { isHidden?: boolean } | null | undefined)?.isHidden ? <HiddenContentBanner /> : null}
@@ -250,7 +254,7 @@ export function CollectionPage({ contract, slots }: CollectionPageProps) {
 
       <div className="px-4 sm:px-6 pb-12">
         <Tabs value={activeTab} onValueChange={setActiveTab}>
-          <div className="sticky top-0 z-10 flex items-center gap-2 pt-3 pb-1">
+          <div className="flex items-center gap-2 pt-3 pb-1">
             <TabsList className="min-w-0 flex-1 justify-start overflow-x-auto sm:flex-none">
               <TabsTrigger value="assets" className="flex-1 sm:flex-none">
                 {t("Assets")}{collection?.totalSupply ? ` (${intl.number(collection.totalSupply)})` : ""}

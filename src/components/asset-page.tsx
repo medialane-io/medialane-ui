@@ -18,6 +18,7 @@ import { AssetOverviewContent } from "./asset-overview-content.js";
 import { AssetMarketsTab } from "./asset-markets-tab.js";
 import { AssetProvenanceTab } from "./asset-provenance-tab.js";
 import { AssetUnavailable } from "./asset-unavailable.js";
+import { AddToMedialane } from "./add-to-medialane.js";
 import { HiddenContentBanner } from "./hidden-content-banner.js";
 import { DropTokenLink } from "./drop/drop-token-link.js";
 import { FloatingCommentsButton } from "./floating-comments-button.js";
@@ -134,10 +135,11 @@ export interface AssetPageProps {
 }
 
 export function AssetPage({ contract, tokenId, initialToken, initialCollection, useMarketActions = useAssetMarketActions }: AssetPageProps) {
-  const { token, isLoading, isIndexing } = useToken(contract, tokenId, initialToken);
-  const { collection, isLoading: collectionLoading } = useCollection(contract, initialCollection);
+  const { token, isLoading, mutate } = useToken(contract, tokenId, initialToken);
+  const { collection, isLoading: collectionLoading, notFound: collectionMissing, mutate: refreshCollection } = useCollection(contract, initialCollection);
   if (isLoading || collectionLoading) return <AssetPageSkeleton />;
-  if (!token) return <AssetUnavailable isIndexing={isIndexing} />;
+  if (!token && collectionMissing) return <PageContainer className="py-24"><AddToMedialane contract={contract} onIndexed={() => { void refreshCollection(); void mutate(); }} /></PageContainer>;
+  if (!token) return <AssetUnavailable />;
   const kind = detectAssetKind(collection?.service, collection?.standard ?? token.standard);
   return <AssetPageView contract={contract} tokenId={tokenId} token={token} collection={collection ?? null} kind={kind} useMarketActions={useMarketActions} />;
 }
@@ -386,7 +388,7 @@ function AssetPageView({
             author={publicationAuthor(attributes, token.metadata?.author)}
             externalUrl={token.metadata?.externalUrl}
           />
-          <aside className="space-y-6 min-w-0 lg:sticky lg:top-16">
+          <aside className="space-y-6 min-w-0">
             {marketBlock}
             {detailsBlock}
           </aside>

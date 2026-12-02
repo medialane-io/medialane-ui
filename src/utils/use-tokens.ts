@@ -1,46 +1,31 @@
 "use client";
 
-import { useState } from "react";
 import useSWR from "swr";
 import useSWRInfinite from "swr/infinite";
 import type { ApiToken } from "@medialane/sdk";
 import { useMedialaneClient } from "./use-medialane-client.js";
 import { QUERY_PREFIX, queryKeys } from "./query-keys.js";
+import { isNotFound } from "./not-found.js";
 
 const EMPTY_TOKENS: ApiToken[] = [];
 
-const INDEXING_POLL_MS = 10_000;
-const INDEXING_WINDOW_MS = 60_000;
-
-function isNotIndexedYet(error: unknown): boolean {
-  return Boolean(
-    error && typeof error === "object" && (error as { status?: unknown }).status === 404,
-  );
-}
-
 export function useToken( contract: string | null, tokenId: string | null, initial?: ApiToken | null) {
   const client = useMedialaneClient();
-  const [startedAt] = useState(() => Date.now());
 
   const { data, error, isLoading, mutate } = useSWR(
     contract && tokenId ? queryKeys.token(contract, tokenId) : null,
     () => client.api.tokens.get(contract!, tokenId!),
-    {
-      shouldRetryOnError: false,
-      fallbackData: initial ?? undefined,
-      refreshInterval: (latest) =>
-        latest || initial || Date.now() - startedAt > INDEXING_WINDOW_MS ? 0 : INDEXING_POLL_MS,
-    }
+    { fallbackData: initial ?? undefined, shouldRetryOnError: (err) => !isNotFound(err) }
   );
 
   const token = data ?? null;
-  const withinWindow = Date.now() - startedAt <= INDEXING_WINDOW_MS;
+  const notFound = !token && isNotFound(error);
 
   return {
     token,
-    isLoading: isLoading && !token,
-    isIndexing: !token && isNotIndexedYet(error) && withinWindow,
-    error: isNotIndexedYet(error) ? undefined : error,
+    isLoading: !token && !notFound && (isLoading || !!error),
+    notFound,
+    error: notFound ? undefined : error,
     mutate,
   };
 }

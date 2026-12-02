@@ -1,18 +1,18 @@
 "use client";
 
 import { SectionHeading } from "./section-heading.js";
-import type { ReactNode } from "react";
-import { Download, Layers } from "lucide-react";
+import { Layers } from "lucide-react";
 import { useCollectionsByOwner } from "../utils/use-collections.js";
 import { CollectionCard, CollectionCardSkeleton } from "./collection-card.js";
 import { EmptyOrError } from "./empty-or-error.js";
 import { useMedialaneApp } from "./medialane-app.js";
 import { CollectionTypeChoices, NewCollectionMenu } from "./new-collection-menu.js";
 import { useT } from "../i18n/provider.js";
+import { AddToMedialane } from "./add-to-medialane.js";
 
 const GRID = "grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4";
 
-export function PortfolioCollections({ claimPanel }: { claimPanel: ReactNode }) {
+export function PortfolioCollections() {
   const t = useT();
   const { walletAddress } = useMedialaneApp();
   const { collections, isLoading, error, mutate } = useCollectionsByOwner(walletAddress ?? null);
@@ -50,15 +50,8 @@ export function PortfolioCollections({ claimPanel }: { claimPanel: ReactNode }) 
         </div>
       </EmptyOrError>
 
-      <div className="pt-6 border-t border-border space-y-4">
-        <div className="flex items-center gap-2">
-          <Download className="h-4 w-4 text-muted-foreground" />
-          <h3 className="text-sm font-semibold">{t("Claim a collection")}</h3>
-        </div>
-        <p className="text-xs text-muted-foreground -mt-2">
-          {t("Link a Starknet collection to your profile.")}
-        </p>
-        {claimPanel}
+      <div className="pt-6 border-t border-border">
+        <AddToMedialane />
       </div>
     </div>
   );

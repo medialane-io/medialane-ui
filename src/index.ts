@@ -592,6 +592,8 @@ export { useToken, useTokenBalance, useTokenHistory, useTokensByOwner, useOwnedT
 export { checkIsOwner } from "./utils/ownership.js";
 export { AssetOwnersPanel } from "./components/asset-owners-panel.js";
 export { AssetUnavailable } from "./components/asset-unavailable.js";
+export { AddToMedialane, type AddToMedialaneProps } from "./components/add-to-medialane.js";
+export { ClaimCoinPanel } from "./components/claim-coin-panel.js";
 export { AssetProvenanceTab } from "./components/asset-provenance-tab.js";
 export { ASSET_ACCENTS, type AssetAccent, type AssetAccentName } from "./utils/asset-accents.js";
 
@@ -633,4 +635,3 @@ export { approveRemix, type RemixCollection, type RemixApprovalInput } from "./u
 export { useMarketActions } from "./components/marketplace/market-actions.js";
 export { useAssetMarketActions } from "./components/marketplace/asset-market-actions.js";
 export { useListingActions, useOfferActions, useReceivedOfferActions, useCounterOfferActions, useAssetActions } from "./components/marketplace/portfolio-actions.js";
-export { ClaimCollectionPanel } from "./components/claim/claim-collection-panel.js";

@@ -31,7 +31,7 @@ export function ServiceFormShell({ icon, title, subtitle, headerAccessory, backS
             {aboveForm}
             {children}
           </div>
-          <div className="space-y-4 lg:col-span-4 lg:sticky lg:top-24">{aside}</div>
+          <div className="space-y-4 lg:col-span-4">{aside}</div>
         </div>
       ) : (
         <div className="space-y-8">

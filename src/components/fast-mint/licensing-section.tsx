@@ -2,12 +2,11 @@
 
 import { useState } from "react";
 import type { UseFormReturn } from "react-hook-form";
-import { ChevronDown, ShieldCheck } from "lucide-react";
+import { ShieldCheck } from "lucide-react";
 import { Input } from "../input.js";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../select.js";
-import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "../collapsible.js";
+import { CollapsibleSection } from "../collapsible-section.js";
 import { LICENSE_TYPES, GEOGRAPHIC_SCOPES, AI_POLICIES, DERIVATIVES_OPTIONS } from "../../data/ip.js";
-import { cn } from "../../utils/cn.js";
 import type { FormValues } from "./form.js";
 import { useT } from "../../i18n/provider.js";
 import { ToggleGroup } from "../create-form-primitives.js";
@@ -27,20 +26,7 @@ export function LicensingSection({ form }: { form: UseFormReturn<FormValues> }) 
   };
 
   return (
-      <Collapsible open={open} onOpenChange={setOpen}>
-        <div className="panel overflow-hidden">
-          <CollapsibleTrigger asChild>
-            <button type="button" className="w-full flex items-center justify-between px-4 py-3.5 hover:bg-muted/30 transition-colors">
-              <span className="flex items-center gap-2">
-                <ShieldCheck className="h-4 w-4 text-primary" />
-                <span className="text-sm font-semibold">{t("License terms")}</span>
-                <span className="text-xs text-muted-foreground font-normal">{t("Optional · Berne Convention")}</span>
-              </span>
-              <ChevronDown className={cn("h-4 w-4 text-muted-foreground transition-transform", open && "rotate-180")} />
-            </button>
-          </CollapsibleTrigger>
-          <CollapsibleContent>
-            <div className="px-4 pb-4 space-y-4 border-t border-border/60 pt-4">
+      <CollapsibleSection open={open} onOpenChange={setOpen} icon={<ShieldCheck className="h-4 w-4 text-primary" />} label={t("License terms")}>
               <div className="space-y-1.5">
                 <label className="text-xs font-medium text-muted-foreground">{t("License")}</label>
                 <Select value={form.watch("licenseType")} onValueChange={handleLicenseChange}>
@@ -80,9 +66,6 @@ export function LicensingSection({ form }: { form: UseFormReturn<FormValues> }) 
                   className="max-w-[120px]"
                 />
               </div>
-            </div>
-          </CollapsibleContent>
-        </div>
-      </Collapsible>
+      </CollapsibleSection>
   );
 }

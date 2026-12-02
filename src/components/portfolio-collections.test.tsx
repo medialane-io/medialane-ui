@@ -13,16 +13,16 @@ function renderPage() {
   return render(
     <SWRConfig value={{ provider: () => new Map() }}>
       <MedialaneAppProvider value={value}>
-        <PortfolioCollections claimPanel={<p>claim panel</p>} />
+        <PortfolioCollections />
       </MedialaneAppProvider>
     </SWRConfig>,
   );
 }
 
-test("with no collections it offers both types and the claim panel the app passes in", async () => {
+test("with no collections it offers both types and the add to Medialane panel", async () => {
   const view = renderPage();
   await waitFor(() => expect(view.getByText("No collections yet")).toBeTruthy());
   expect(view.getByText("NFT Collection")).toBeTruthy();
   expect(view.getByText("Limited Edition NFT Collection")).toBeTruthy();
-  expect(view.getByText("claim panel")).toBeTruthy();
+  expect(view.getByText("Add to Medialane")).toBeTruthy();
 });

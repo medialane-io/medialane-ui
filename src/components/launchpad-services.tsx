@@ -37,7 +37,7 @@ export const LAUNCHPAD_ROUTE_OVERRIDES: ServiceOverrides = {
   "creator-coins": { href: "/launchpad/coin/create" },
   "claim-memecoin": { href: "/launchpad/memecoin" },
   "claim-username": { href: "/claim/username" },
-  "claim-collection": { href: "/claim/collection" },
+  "add-collection": { href: "/claim/collection" },
   "claim-collection-name": { href: "/claim/collection-name" },
   "ip-tickets": { href: "/launchpad/tickets" },
   "ip-club": { href: "/launchpad/club" },
@@ -86,7 +86,7 @@ export const SERVICE_HUES: Record<string, ServiceHue> = {
   "ip-tickets": { text: "text-brand-orange", solid: "bg-brand-orange", border: "border-brand-orange/30", tint: "bg-brand-orange/10" },
   "remix-asset": { text: "text-brand-maeve", solid: "bg-brand-maeve", border: "border-brand-maeve/30", tint: "bg-brand-maeve/10" },
   "claim-username": { text: "text-brand-purple", solid: "bg-brand-purple", border: "border-brand-purple/30", tint: "bg-brand-purple/10" },
-  "claim-collection": { text: "text-brand-blue", solid: "bg-brand-blue", border: "border-brand-blue/30", tint: "bg-brand-blue/10" },
+  "add-collection": { text: "text-brand-blue", solid: "bg-brand-blue", border: "border-brand-blue/30", tint: "bg-brand-blue/10" },
   "claim-collection-name": { text: "text-brand-rose", solid: "bg-brand-rose", border: "border-brand-rose/30", tint: "bg-brand-rose/10" },
 };
 

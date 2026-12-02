@@ -22,7 +22,7 @@ export interface UnderlineTabsProps {
 export function UnderlineTabs({ tabs, value, onValueChange, trailing, children }: UnderlineTabsProps) {
   return (
     <TabsPrimitive.Root value={value} onValueChange={onValueChange}>
-      <div className="sticky top-0 z-20 mt-4 flex items-center gap-2 bg-background/95 px-6 backdrop-blur-sm">
+      <div className="mt-4 flex items-center gap-2 px-6">
         <TabsPrimitive.List className="flex min-w-0 flex-1 items-center gap-0.5 overflow-x-auto scrollbar-none">
           {tabs.map(({ id, label, icon: Icon, count }) => (
             <TabsPrimitive.Trigger
