@@ -1620,7 +1620,6 @@ const pt: Catalog = {
   "Creating your NFT…": "Criando seu NFT…",
   "Creating your remix…": "Criando seu remix…",
   "Creating your tickets…": "Criando seus ingressos…",
-  "Each NFT you create in it has its own license terms.": "Cada NFT criado nela tem seus próprios termos de licença.",
   "Each ticket you create in it is saved permanently as yours.": "Cada ingresso criado nela fica salvo para sempre como seu.",
   "Every NFT in the collection in one place.": "Todos os NFTs da coleção em um só lugar.",
   "Everything you create in one place.": "Tudo o que você cria em um só lugar.",

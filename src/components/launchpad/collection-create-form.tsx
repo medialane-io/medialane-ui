@@ -144,7 +144,7 @@ export function CollectionCreateForm({ preset, aside }: CollectionCreateFormProp
           name={name || t(preset.success.fallbackName)}
           image={upload.preview}
           title={t(preset.success.title)}
-          description={t(preset.success.description)}
+          description={preset.success.description && t(preset.success.description)}
           actions={[actions.primary, actions.secondary, { label: t(preset.success.againLabel), onClick: handleAgain }]}
         >
           <RewardEarned actionType={t(preset.success.reward)} />
