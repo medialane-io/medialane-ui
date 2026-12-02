@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.414.0] — 2026-12-02
+
+### Changed
+
+- Collection filters dialog: no footer button (choices apply as they are picked; the close icon closes it), and the "Filters" heading is not bold.
+
 ## [0.413.0] — 2026-12-02
 
 ### Changed

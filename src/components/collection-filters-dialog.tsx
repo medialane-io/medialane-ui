@@ -7,7 +7,6 @@ import { Dialog, DialogContent, DialogTitle } from "./dialog.js";
 import { useCollectionFilters, CollectionFiltersTrigger, CollectionFiltersBody } from "./collection-filters.js";
 import type { ApiToken, CollectionTokensSort } from "@medialane/sdk";
 import { useT } from "../i18n/provider.js";
-import { ActionButton } from "./action-button.js";
 
 export interface CollectionFiltersDialogProps {
   tokens: ApiToken[];
@@ -49,7 +48,7 @@ export function CollectionFiltersDialog({
         <DialogContent className="w-full max-w-sm p-0 overflow-hidden gap-0 flex flex-col max-h-[85svh]">
 
           <div className="flex items-center justify-between pr-10 pl-5 py-4 border-b border-border/60 shrink-0">
-            <DialogTitle className="text-base font-bold flex items-center gap-2">
+            <DialogTitle className="text-base font-normal flex items-center gap-2">
               <SlidersHorizontal className="h-4 w-4" />
               {t("Filters")}
               {totalActiveCount > 0 && (
@@ -75,13 +74,6 @@ export function CollectionFiltersDialog({
             onToggleValue={toggleValue}
           />
 
-          <div className="px-5 pt-3 pb-5 border-t border-border/60 shrink-0">
-            <ActionButton solid onClick={() => setOpen(false)} className="w-full">
-              {totalActiveCount > 0
-                ? `Show results (${totalActiveCount} filter${totalActiveCount > 1 ? "s" : ""})`
-                : t("Close")}
-            </ActionButton>
-          </div>
 
         </DialogContent>
       </Dialog>
