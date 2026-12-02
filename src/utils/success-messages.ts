@@ -2,43 +2,39 @@ import { plainT, type T } from "../i18n/make-t.js";
 
 export interface SuccessMessage {
   title: string;
-  description: string;
+  description?: string;
 }
 
-type Named = { name: string };
-type Priced = Named & { price: string };
+type Described = Required<SuccessMessage>;
+
 
 export const successMessages = {
-  listed: ({ name, price }: Priced, t: T = plainT): SuccessMessage => ({
+  listed: ({ price }: { price: string }, t: T = plainT): SuccessMessage => ({
     title: t("Listing created"),
-    description: t("{name} is listed for {price}.", { name, price }),
+    description: price,
   }),
-  offered: ({ name, price }: Priced, t: T = plainT): SuccessMessage => ({
+  offered: ({ price }: { price: string }, t: T = plainT): SuccessMessage => ({
     title: t("Offer created"),
-    description: t("Your offer of {price} on {name} is recorded onchain.", { name, price }),
+    description: price,
   }),
-  accepted: ({ name, price }: Priced, t: T = plainT): SuccessMessage => ({
+  accepted: ({ price }: { price: string }, t: T = plainT): SuccessMessage => ({
     title: t("Sale completed"),
-    description: t("{name} sold for {price}.", { name, price }),
+    description: price,
   }),
-  countered: ({ name, price }: Priced, t: T = plainT): SuccessMessage => ({
+  countered: ({ price }: { price: string }, t: T = plainT): SuccessMessage => ({
     title: t("Counter-offer created"),
-    description: t("Your counter of {price} on {name} is recorded onchain.", { name, price }),
+    description: price,
   }),
-  archived: ({ name }: Named, t: T = plainT): SuccessMessage => ({
+  archived: (t: T = plainT): SuccessMessage => ({
     title: t("Asset archived"),
-    description: t("{name} is permanently archived onchain.", { name }),
   }),
-  transferred: ({ name, to }: Named & { to: string }, t: T = plainT): SuccessMessage => ({
+  transferred: ({ to }: { to: string }, t: T = plainT): SuccessMessage => ({
     title: t("Transfer completed"),
-    description: t("{name} is owned by {to}.", { name, to }),
+    description: t("To {to}", { to }),
   }),
-  purchased: ({ name, quantity }: Named & { quantity: number }, t: T = plainT): SuccessMessage => ({
+  purchased: ({ quantity }: { quantity: number }, t: T = plainT): SuccessMessage => ({
     title: t("Purchase completed"),
-    description:
-      quantity > 1
-        ? t("{quantity} copies of {name} are yours.", { quantity, name })
-        : t("{name} is yours.", { name }),
+    description: quantity > 1 ? t("{quantity} copies", { quantity }) : undefined,
   }),
   commented: (t: T = plainT): SuccessMessage => ({
     title: t("Comment published"),
@@ -64,15 +60,15 @@ export const successMessages = {
     title: t("Proposal withdrawn"),
     description: t("The proposal is closed onchain."),
   }),
-  ownershipTransferred: ({ name, to }: Named & { to: string }, t: T = plainT): SuccessMessage => ({
+  ownershipTransferred: ({ to }: { to: string }, t: T = plainT): SuccessMessage => ({
     title: t("Ownership transferred"),
-    description: t("{to} is the owner of {name}.", { to, name }),
+    description: t("To {to}", { to }),
   }),
-  certificateIssued: (t: T = plainT): SuccessMessage => ({
+  certificateIssued: (t: T = plainT): Described => ({
     title: t("Certificate issued"),
     description: t("The certificate is recorded onchain in the participant's wallet."),
   }),
-  participantsPublished: ({ count }: { count: number }, t: T = plainT): SuccessMessage => ({
+  participantsPublished: ({ count }: { count: number }, t: T = plainT): Described => ({
     title: t("Participants published"),
     description: t.plural(
       "The list of {count} participant is recorded onchain.",
@@ -80,11 +76,11 @@ export const successMessages = {
       count,
     ),
   }),
-  walletActivated: (t: T = plainT): SuccessMessage => ({
+  walletActivated: (t: T = plainT): Described => ({
     title: t("Wallet activated"),
     description: t("Your wallet is recorded onchain and can receive and send assets."),
   }),
-  sent: ({ amount, symbol, to }: { amount: string; symbol: string; to: string }, t: T = plainT): SuccessMessage => ({
+  sent: ({ amount, symbol, to }: { amount: string; symbol: string; to: string }, t: T = plainT): Described => ({
     title: t("Transfer completed"),
     description: t("{amount} {symbol} sent to {to}.", { amount, symbol, to }),
   }),

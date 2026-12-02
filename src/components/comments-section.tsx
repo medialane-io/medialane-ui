@@ -1,10 +1,9 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { ExternalLink, Flag, Loader2, MessageCircle, Send, Zap } from "lucide-react";
+import { ExternalLink, Flag, Loader2, MessageCircle, Send } from "lucide-react";
 import { normalizeAddress, profileHref, STARKNET_NFTCOMMENTS_CONTRACT } from "@medialane/sdk";
 import { AddressDisplay } from "./address-display.js";
-import { Button } from "./button.js";
 import Link from "./link.js";
 import { useMedialaneApp, type ReportTarget } from "./medialane-app.js";
 import { ReportDialog } from "./report-dialog.js";
@@ -22,7 +21,6 @@ import { useComments } from "../utils/use-comments.js";
 import { useTransaction } from "../utils/use-transaction.js";
 import { useT } from "../i18n/provider.js";
 import { BRAND_COLOR } from "../data/brand.js";
-import { IconTile } from "./icon-tile.js";
 
 const MAX_LEN = 1000;
 const AVATAR_COLORS = (["blue", "purple", "rose", "orange", "maeve"] as const).map((color) => BRAND_COLOR[color]);
@@ -97,10 +95,6 @@ export function CommentsSection({ contract, tokenId, className }: CommentsSectio
       });
   };
 
-  const handleStartConversation = () => {
-    if (hasWallet) composeRef.current?.focus();
-  };
-
   return (
     <div className={cn("flex flex-col h-[480px] overflow-hidden", className)}>
 
@@ -122,24 +116,9 @@ export function CommentsSection({ contract, tokenId, className }: CommentsSectio
             ))}
           </div>
         ) : comments.length === 0 ? (
-          <div className="flex flex-col items-center justify-center h-full gap-4 text-center px-4">
-            <IconTile size="lg">
-              <MessageCircle />
-            </IconTile>
-            <div>
-              <p className="text-sm font-semibold">{t("Nothing here yet")}</p>
-              <p className="text-xs text-muted-foreground mt-1 leading-relaxed max-w-[220px]">
-                {t("Comments are recorded onchain.")}
-              </p>
-            </div>
-            <Button
-              size="sm"
-              onClick={handleStartConversation}
-              className="rounded-full text-white px-5"
-              style={{ background: "hsl(var(--brand-blue))" }}
-            >
-              {t("Write the first comment")}
-            </Button>
+          <div className="flex h-full flex-col items-center justify-center gap-2 px-4 text-center text-muted-foreground">
+            <MessageCircle className="h-5 w-5" />
+            <p className="text-xs">{t("Comments are recorded onchain.")}</p>
           </div>
         ) : (
           <div className="space-y-5">
@@ -238,30 +217,10 @@ export function CommentsSection({ contract, tokenId, className }: CommentsSectio
         ) : (
           <div className="px-3 pt-2 pb-3 space-y-2">
 
-            <div className="flex items-center gap-1.5">
-              <Zap className="h-3 w-3" style={{ color: "hsl(var(--brand-blue))" }} />
-              <span className="text-2xs font-semibold" style={{ color: "hsl(var(--brand-blue))" }}>
-                {t("Mint your message onchain")}
-              </span>
-            </div>
-
-            <div
-              className="rounded-xl border bg-background/60 transition-all focus-within:ring-2"
-              style={{
-                borderColor: "hsl(var(--border))",
-              }}
-              onFocusCapture={(e) => {
-                (e.currentTarget as HTMLDivElement).style.borderColor = "hsl(var(--brand-blue) / 0.6)";
-                (e.currentTarget as HTMLDivElement).style.boxShadow = "0 0 0 3px hsl(var(--brand-blue) / 0.12)";
-              }}
-              onBlurCapture={(e) => {
-                (e.currentTarget as HTMLDivElement).style.borderColor = "hsl(var(--border))";
-                (e.currentTarget as HTMLDivElement).style.boxShadow = "";
-              }}
-            >
+            <div className="rounded-xl border border-border bg-background/60 transition-colors focus-within:border-primary/60">
               <Textarea
                 ref={composeRef}
-                placeholder={t("Say something onchain… it's permanent.")}
+                placeholder={t("Write a comment")}
                 value={text}
                 onChange={handleTextInput}
                 onKeyDown={handleKeyDown}
@@ -270,7 +229,7 @@ export function CommentsSection({ contract, tokenId, className }: CommentsSectio
                 disabled={isProcessing}
               />
               <div className="flex items-center justify-between px-3 pb-2.5">
-                <span className="text-2xs text-muted-foreground/40 flex items-center gap-1">
+                <span className="text-2xs text-muted-foreground flex items-center gap-1">
                   {t("Enter ↵ to post")}
                 </span>
                 <div className="flex items-center gap-2">
@@ -282,11 +241,10 @@ export function CommentsSection({ contract, tokenId, className }: CommentsSectio
                   <button
                     onClick={post}
                     disabled={!canSubmit || isProcessing}
-                    className="flex items-center gap-1.5 h-7 px-3 text-xs font-semibold rounded-full text-white transition-all hover:opacity-90 active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed"
-                    style={{ background: "hsl(var(--brand-blue))" }}
+                    className="flex items-center gap-1.5 h-7 px-3 text-xs font-medium rounded-full bg-primary text-primary-foreground transition-colors hover:bg-primary/90 disabled:opacity-40 disabled:cursor-not-allowed"
                   >
                     {isProcessing ? <Loader2 className="h-3 w-3 animate-spin" /> : <Send className="h-3 w-3" />}
-                    {t("Post onchain")}
+                    {t("Post")}
                   </button>
                 </div>
               </div>

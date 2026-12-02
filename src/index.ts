@@ -5,6 +5,7 @@ export { profileIdentity, type ProfileIdentity, type ProfileIdentitySource } fro
 export { ipfsToHttp, DEFAULT_GATEWAY as PINATA_PUBLIC_GATEWAY } from "./utils/ipfs.js";
 export { gatewayChain, gatewayFallbackSrc, installIpfsGatewayFallback, PUBLIC_IMAGE_GATEWAYS } from "./utils/ipfs-gateway-fallback.js";
 export { IpfsGatewayFallback } from "./components/ipfs-gateway-fallback.js";
+export { FloatingCommentsButton } from "./components/floating-comments-button.js";
 export {
   uploadFileToIpfs,
   FILE_UPLOAD_FAILED,
@@ -594,7 +595,6 @@ export { AssetUnavailable } from "./components/asset-unavailable.js";
 export { AddToMedialane, type AddToMedialaneProps } from "./components/add-to-medialane.js";
 export { ClaimCoinPanel } from "./components/claim-coin-panel.js";
 export { AssetProvenanceTab } from "./components/asset-provenance-tab.js";
-export { ASSET_ACCENTS, type AssetAccent, type AssetAccentName } from "./utils/asset-accents.js";
 
 export { appBackendUrl, appApiKey, createAppClient, medialaneConfig } from "./utils/app-client.js";
 export { DURATION_OPTIONS, useDurationOptions } from "./utils/duration-options.js";

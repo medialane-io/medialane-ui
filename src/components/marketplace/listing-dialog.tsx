@@ -110,7 +110,7 @@ export function ListingDialog({
         asset={{ name, image: tokenImage }}
         txHash={txHash}
         error={error}
-        success={successMessages.listed({ name, price: listedPrice }, t)}
+        success={successMessages.listed({ price: listedPrice }, t)}
         successActions={[{ label: t("Done"), onClick: () => { onOpenChange(false); onSuccess?.(); } }]}
         successChildren={<RewardEarned actionType="list_asset" />}
         errorTitle={t("Listing failed")}
