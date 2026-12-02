@@ -1,6 +1,6 @@
 "use client";
 
-import { assetHref, collectionHref, type ApiCollection, type ApiOrdersQuery } from "@medialane/sdk";
+import type { ApiCollection, ApiOrdersQuery } from "@medialane/sdk";
 import type { ReactNode } from "react";
 import { Sparkles, Tag, TrendingUp } from "lucide-react";
 import Link from "./link.js";
@@ -136,9 +136,9 @@ export function HomePage({ useMarketActions = useDefaultMarketActions, initialFe
   const { orders: tickerOrders } = useOrders({ status: "ACTIVE", sort: "recent", limit: 14 });
   return (
     <div className="pb-20">
-      <CollectionShowcase collections={featured} isLoading={featuredLoading} getHref={(c) => collectionHref("STARKNET", c.contractAddress)} />
+      <CollectionShowcase collections={featured} isLoading={featuredLoading} />
       <PageContainer className="box-border max-w-full pt-6 pb-0">
-        <ActivityTicker orders={tickerOrders} minItems={3} getHref={(o) => assetHref("STARKNET", o.nftContract, o.nftTokenId)} />
+        <ActivityTicker orders={tickerOrders} minItems={3} />
       </PageContainer>
       <PageContainer className="mt-16 box-border max-w-full space-y-10 pt-0 pb-0 sm:space-y-16 lg:space-y-20">
         <NewListings market={market} />

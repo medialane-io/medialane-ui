@@ -5,7 +5,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Sparkles } from "lucide-react";
 import { PageState } from "../page-state.js";
-import { assetHref, normalizeAddress, profileHref } from "@medialane/sdk";
+import { assetHref, collectionHref, normalizeAddress, profileHref } from "@medialane/sdk";
 import { mintedTokenIdFromReceipt } from "@medialane/sdk/starknet";
 import Link from "../link.js";
 import { Button } from "../button.js";
@@ -64,7 +64,7 @@ export function EditionMint({ contract: rawContract, aside }: { contract: string
   }, [walletAddress, form]);
 
   useEffect(() => {
-    const suggested = `https://medialane.io/collections/${collectionAddress}`;
+    const suggested = `https://medialane.io${collectionHref("STARKNET", collectionAddress)}`;
     const current = form.getValues("external_url");
     if (!current || current === autoExternalUrl) {
       form.setValue("external_url", suggested, { shouldDirty: false });

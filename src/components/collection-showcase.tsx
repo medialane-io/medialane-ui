@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { m, useReducedMotion } from "framer-motion";
-import type { ApiCollection } from "@medialane/sdk";
+import { collectionHref, type ApiCollection, type Chain } from "@medialane/sdk";
 import Link from "./link.js";
 import Image from "./image.js";
 import { Skeleton } from "./skeleton.js";
@@ -14,7 +14,6 @@ import { useFormat } from "../i18n/use-format.js";
 export interface CollectionShowcaseProps {
   collections: ApiCollection[];
   isLoading: boolean;
-  getHref: (collection: ApiCollection) => string;
 }
 
 const AUTOPLAY_MS = 6000;
@@ -35,7 +34,7 @@ function ShowcaseSkeleton() {
   );
 }
 
-export function CollectionShowcase({ collections, isLoading, getHref }: CollectionShowcaseProps) {
+export function CollectionShowcase({ collections, isLoading }: CollectionShowcaseProps) {
   const intl = useFormat();
   const t = useT();
   const resolveImage = useImageUrl();
@@ -133,7 +132,7 @@ export function CollectionShowcase({ collections, isLoading, getHref }: Collecti
               transition={transition}
             >
               <Link
-                href={getHref(collection)}
+                href={collectionHref(collection.chain as Chain, collection.contractAddress)}
                 aria-label={name}
                 draggable={false}
                 onClick={(event) => { if (dragged.current) event.preventDefault(); }}

@@ -8,7 +8,7 @@ import { cn } from "../utils/cn.js";
 import { formatDisplayPrice } from "../utils/format.js";
 import { MotionCard } from "./motion-primitives.js";
 import { CurrencyIcon } from "./currency-icon.js";
-import type { ApiCollection } from "@medialane/sdk";
+import { collectionHref, type ApiCollection, type Chain } from "@medialane/sdk";
 import { useImageUrl } from "../utils/use-image-url.js";
 import { useT } from "../i18n/provider.js";
 import { useFormat } from "../i18n/use-format.js";
@@ -26,13 +26,11 @@ function parseFloorPrice(floor: string | null | undefined): { amount: string; sy
 export interface CollectionCardProps {
   collection: ApiCollection;
 
-  href?: string;
-
   settingsHref?: string;
   className?: string;
 }
 
-export function CollectionCard({ collection, href, settingsHref, className }: CollectionCardProps) {
+export function CollectionCard({ collection, settingsHref, className }: CollectionCardProps) {
   const intl = useFormat();
   const t = useT();
   const resolveImage = useImageUrl();
@@ -56,7 +54,7 @@ export function CollectionCard({ collection, href, settingsHref, className }: Co
         </Link>
       )}
 
-      <Link href={href ?? `/collections/${collection.contractAddress}`} className="block relative h-full">
+      <Link href={collectionHref(collection.chain as Chain, collection.contractAddress)} className="block relative h-full">
         <div className="relative aspect-square w-full overflow-hidden bg-foreground/[0.04]">
           {showImage ? (
             <Image

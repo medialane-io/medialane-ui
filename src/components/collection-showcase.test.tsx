@@ -9,13 +9,12 @@ const { CollectionShowcase } = await import("./collection-showcase.js");
 afterEach(() => cleanup());
 
 const collection = (address: string, name: string, totalSupply: number | null = 3) =>
-  ({ contractAddress: address, name, image: `ipfs://${name}`, totalSupply }) as unknown as ApiCollection;
+  ({ chain: "STARKNET", contractAddress: address, name, image: `ipfs://${name}`, totalSupply }) as unknown as ApiCollection;
 
 const COLLECTIONS = [collection("0x1", "TAO", 2), collection("0x2", "Harmonia"), collection("0x3", "Open Canvas")];
-const getHref = (c: ApiCollection) => `/collections/${c.contractAddress}`;
 
 test("every featured collection is a card with its name and item count, all linking to the collection", () => {
-  const view = render(<CollectionShowcase collections={COLLECTIONS} isLoading={false} getHref={getHref} />);
+  const view = render(<CollectionShowcase collections={COLLECTIONS} isLoading={false} />);
 
   expect(view.getByRole("heading", { level: 2, name: "TAO" })).toBeTruthy();
   expect(view.getByText("2 items")).toBeTruthy();
@@ -26,13 +25,13 @@ test("every featured collection is a card with its name and item count, all link
     expect(links.length).toBeGreaterThan(0);
   }
   const hrefs = view.getAllByRole("link").map((a) => a.getAttribute("href"));
-  expect(hrefs).toContain("/collections/0x1");
-  expect(hrefs).toContain("/collections/0x2");
-  expect(hrefs).toContain("/collections/0x3");
+  expect(hrefs).toContain("/collections/starknet/0x1");
+  expect(hrefs).toContain("/collections/starknet/0x2");
+  expect(hrefs).toContain("/collections/starknet/0x3");
 });
 
 test("the dots bring another collection to the front", () => {
-  const view = render(<CollectionShowcase collections={COLLECTIONS} isLoading={false} getHref={getHref} />);
+  const view = render(<CollectionShowcase collections={COLLECTIONS} isLoading={false} />);
 
   fireEvent.click(view.getByRole("button", { name: "Show Harmonia" }));
 
@@ -42,7 +41,7 @@ test("the dots bring another collection to the front", () => {
 });
 
 test("every halo stays mounted when the collection changes, so the background crossfades instead of emptying", () => {
-  const view = render(<CollectionShowcase collections={COLLECTIONS} isLoading={false} getHref={getHref} />);
+  const view = render(<CollectionShowcase collections={COLLECTIONS} isLoading={false} />);
   expect(view.container.querySelectorAll(".blur-3xl")).toHaveLength(3);
 
   fireEvent.click(view.getByRole("button", { name: "Show Harmonia" }));
@@ -51,7 +50,7 @@ test("every halo stays mounted when the collection changes, so the background cr
 });
 
 test("the arrow keys move between collections while the cards have focus, wrapping around", () => {
-  const view = render(<CollectionShowcase collections={COLLECTIONS} isLoading={false} getHref={getHref} />);
+  const view = render(<CollectionShowcase collections={COLLECTIONS} isLoading={false} />);
   const stage = view.getByRole("group", { name: "Featured collections" });
 
   fireEvent.keyDown(stage, { key: "ArrowRight" });
@@ -63,16 +62,16 @@ test("the arrow keys move between collections while the cards have focus, wrappi
 });
 
 test("a single collection shows no dots", () => {
-  const view = render(<CollectionShowcase collections={[COLLECTIONS[0]!]} isLoading={false} getHref={getHref} />);
+  const view = render(<CollectionShowcase collections={[COLLECTIONS[0]!]} isLoading={false} />);
   expect(view.queryAllByRole("button").length).toBe(0);
 });
 
 test("without featured collections it shows nothing", () => {
-  const view = render(<CollectionShowcase collections={[]} isLoading={false} getHref={getHref} />);
+  const view = render(<CollectionShowcase collections={[]} isLoading={false} />);
   expect(view.container.innerHTML).toBe("");
 });
 
 test("while loading it shows a skeleton without any heading", () => {
-  const view = render(<CollectionShowcase collections={[]} isLoading getHref={getHref} />);
+  const view = render(<CollectionShowcase collections={[]} isLoading />);
   expect(view.queryByRole("heading")).toBeNull();
 });
