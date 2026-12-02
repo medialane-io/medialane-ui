@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.417.0] — 2026-12-02
+
+### Changed
+
+- The drop page reads the drop from chain when it opens and again when Mint is pressed; the 15-second refresh is removed. The mint opens only if the fresh read still allows it.
+
+### Removed
+
+- `CreationRecord`, `useFullTokenData` and the creation record on the asset provenance tab. `AssetProvenanceTab` takes no `originalCreator` or `registeredAt` props.
+
 ## [0.416.0] — 2026-12-02
 
 ### Changed

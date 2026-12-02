@@ -38,7 +38,6 @@ import { useCollection, useNearbyCollectionTokens } from "../utils/use-collectio
 import { useTokenListings } from "../utils/use-orders.js";
 import { useTokenRemixes } from "../utils/use-remix-offers.js";
 import { useComments } from "../utils/use-comments.js";
-import { useFullTokenData } from "../utils/use-full-token-data.js";
 import { useAssetMarketState } from "../utils/asset-market-state.js";
 import { assetAttributes } from "../utils/asset-attributes.js";
 import { externalLink } from "../utils/external-link.js";
@@ -168,7 +167,6 @@ function AssetPageView({
   const { tokens: collectionTokens } = useNearbyCollectionTokens(contract, tokenId);
   const { total: commentTotal } = useComments(contract, tokenId);
   const { total: remixCount } = useTokenRemixes(contract, tokenId);
-  const { data: fullTokenData } = useFullTokenData(contract, tokenId);
   const { amount: walletBalance } = useTokenBalance(contract, tokenId, walletAddress);
   const market = useAssetMarketState({ token, collection, listings, history: history as ApiActivity[], walletAddress, walletBalance });
 
@@ -456,8 +454,6 @@ function AssetPageView({
               contract={contract}
               tokenId={tokenId}
               remixCount={remixCount}
-              originalCreator={fullTokenData?.originalCreator}
-              registeredAt={fullTokenData?.registeredAt}
             />
           </TabsContent>
         </Tabs>

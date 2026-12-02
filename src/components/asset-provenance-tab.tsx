@@ -3,7 +3,6 @@
 import dynamic from "next/dynamic";
 import { CurrencyIcon } from "./currency-icon.js";
 import { RemixesTab } from "./remixes-tab.js";
-import { CreationRecord } from "./creation-record.js";
 import { formatDisplayPrice } from "../utils/format.js";
 import { timeAgo } from "../utils/time.js";
 import { EXPLORER_URL } from "../utils/explorer-url.js";
@@ -42,8 +41,6 @@ interface AssetProvenanceTabProps {
   contract: string;
   tokenId: string;
   remixCount: number;
-  originalCreator?: string;
-  registeredAt?: number;
 }
 
 export function AssetProvenanceTab({
@@ -51,8 +48,6 @@ export function AssetProvenanceTab({
   contract,
   tokenId,
   remixCount,
-  originalCreator,
-  registeredAt,
 }: AssetProvenanceTabProps) {
   const intl = useFormat();
   const t = useT();
@@ -92,10 +87,6 @@ export function AssetProvenanceTab({
           {t("Contract")} <ExternalLink className="h-3 w-3" />
         </a>
       </Panel>
-
-      {originalCreator && registeredAt ? (
-        <CreationRecord originalCreator={originalCreator} registeredAt={registeredAt} />
-      ) : null}
 
       {history.length > 0 && (
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
