@@ -593,6 +593,7 @@ export { checkIsOwner } from "./utils/ownership.js";
 export { AssetOwnersPanel } from "./components/asset-owners-panel.js";
 export { AssetUnavailable } from "./components/asset-unavailable.js";
 export { AddToMedialane, type AddToMedialaneProps } from "./components/add-to-medialane.js";
+export { ClaimCoinPanel } from "./components/claim-coin-panel.js";
 export { AssetProvenanceTab } from "./components/asset-provenance-tab.js";
 export { ASSET_ACCENTS, type AssetAccent, type AssetAccentName } from "./utils/asset-accents.js";
 

@@ -12,7 +12,7 @@
 - The "Optional" and "Optional · Berne Convention" notes beside the License terms and More details headings on the mint forms.
 - The asset page's indexing wait: no repeated checks and no "Preparing this asset". `useToken` no longer returns `isIndexing`; `AssetUnavailable` takes no props and shows "Asset not found".
 
-- `ClaimCollectionPanel` and the `claimCollection` page aside. `PortfolioCollections` takes no props and shows `AddToMedialane`.
+- `ClaimCollectionPanel` and the `claimCollection` page aside. `PortfolioCollections` takes no props and shows `AddToMedialane`. Coin claims use the new `ClaimCoinPanel` (onchain ownership check; a refused check shows the reason).
 - Sticky positioning everywhere: collection tabs, underline tabs, launchpad filter bar, asset and mint side columns.
 
 ### Changed
