@@ -202,7 +202,7 @@ export function CollectionPage({ contract, slots }: CollectionPageProps) {
   const intl = useFormat();
   const t = useT();
   const { walletAddress } = useMedialaneApp();
-  const { collection, isLoading: collectionLoading, notFound, mutate: refreshCollection } = useCollection(contract);
+  const { collection, isLoading: collectionLoading, notFound } = useCollection(contract);
   const { profile } = useCollectionProfile(contract);
   const { useGatedContent: useGated = useGatedContent, useMarketActions = useDefaultMarketActions } = slots;
   const gatedState = useGated(profile?.hasGatedContent ? contract : undefined);
@@ -238,7 +238,7 @@ export function CollectionPage({ contract, slots }: CollectionPageProps) {
   );
   const loadingGrid = <div className={GRID}>{Array.from({ length: 8 }).map((_, i) => <ListingCardSkeleton key={i} />)}</div>;
 
-  if (notFound) return <PageContainer className="py-24"><AddToMedialane contract={contract} onIndexed={() => void refreshCollection()} /></PageContainer>;
+  if (notFound) return <PageContainer className="py-24"><AddToMedialane contract={contract} /></PageContainer>;
 
   return (
     <div className="relative z-0 min-h-screen">

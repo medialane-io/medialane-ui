@@ -45,7 +45,7 @@ export function useCollections(
 export function useCollection( contract: string | null, initial?: ApiCollection | null) {
   const client = useMedialaneClient();
 
-  const { data, error, isLoading, mutate } = useSWR(
+  const { data, error, isLoading } = useSWR(
     contract ? queryKeys.collection(contract) : null,
     () => client.api.collections.get(contract!),
     { fallbackData: initial ?? undefined, shouldRetryOnError: (err) => !isNotFound(err) }
@@ -58,7 +58,6 @@ export function useCollection( contract: string | null, initial?: ApiCollection 
     isLoading: !collection && !notFound && (isLoading || !!error),
     notFound,
     error: notFound ? undefined : error,
-    mutate,
   };
 }
 
