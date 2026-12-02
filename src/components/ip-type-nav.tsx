@@ -19,7 +19,7 @@ export function IpTypeNav() {
           <Link
             key={slug}
             href={`/${slug}`}
-            className="panel group flex flex-col items-center gap-2.5 p-4 hover:bg-card/80 transition-all hover:shadow-md hover:shadow-black/10"
+            className="panel group flex flex-col items-center gap-2.5 p-4 hover:bg-card/80 transition-all"
           >
             <IconTile>
               <Icon />

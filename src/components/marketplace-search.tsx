@@ -86,7 +86,7 @@ export function MarketplaceSearch() {
       {open && hasResults && (
         <div
           onMouseDown={(e) => e.preventDefault()}
-          className="absolute top-full left-0 right-0 mt-1 bg-popover border border-border rounded-xl shadow-lg z-50 overflow-hidden"
+          className="absolute top-full left-0 right-0 mt-1 bg-popover border border-border rounded-xl z-50 overflow-hidden"
         >
           {(results.tokens?.length ?? 0) > 0 && (
             <div>

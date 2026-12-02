@@ -39,7 +39,7 @@ export function MedialaneLogoFull({
     <div className="flex items-center space-x-2">
       <Link
         href={href}
-        className={`transition-opacity hover:opacity-80 drop-shadow-md ${className ?? ""}`}
+        className={`transition-opacity hover:opacity-80 ${className ?? ""}`}
       >
         {resolvedTheme === "dark" ? (
           <Image

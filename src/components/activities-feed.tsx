@@ -91,7 +91,7 @@ export function ActivitiesFeed() {
               className={cn(
                 "flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-full transition-all font-medium",
                 isActive
-                  ? "bg-primary/15 text-primary shadow-sm"
+                  ? "bg-primary/15 text-primary"
                   : "text-muted-foreground hover:text-foreground hover:bg-muted/50 bg-background/40"
               )}
             >

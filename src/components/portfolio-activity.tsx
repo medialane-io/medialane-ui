@@ -47,7 +47,7 @@ export function PortfolioActivity({ address }: PortfolioActivityProps) {
               className={cn(
                 "flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-full transition-all font-medium",
                 isActive
-                  ? "bg-primary text-primary-foreground shadow-sm"
+                  ? "bg-primary text-primary-foreground"
                   : "bg-muted text-muted-foreground hover:bg-muted/70 hover:text-foreground"
               )}
             >
