@@ -234,6 +234,8 @@ const pt: Catalog = {
   "Write a comment": "Escreva um comentário",
   "{quantity} copies": "{quantity} cópias",
   "Post": "Publicar",
+  "Onchain comments": "Comentários onchain",
+  "Open on-chain comments": "Abrir comentários onchain",
   "Comments": "Comentários",
   "Comments are recorded onchain.": "Os comentários ficam registrados onchain.",
   "Commercial": "Comercial",

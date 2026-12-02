@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.415.0] — 2026-12-02
+
+### Changed
+
+- The floating comments button is back on the asset page (without a shadow); the comment icon in the asset icon row is removed. `AssetUtilityIcons` no longer takes comment props.
+
 ## [0.414.0] — 2026-12-02
 
 ### Changed

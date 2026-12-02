@@ -10,6 +10,7 @@ import { AssetHeaderBlock, AssetMediaColumn, AssetOwnerRow } from "./asset-top-s
 import { AssetPublication } from "./asset-publication.js";
 import { AssetRelatedList, AssetVideo, VIDEO_EMBED_TRAITS, videoEmbed } from "./asset-video.js";
 import { AssetAudio, AUDIO_EMBED_TRAITS, audioEmbed } from "./asset-audio.js";
+import { FloatingCommentsButton } from "./floating-comments-button.js";
 import { AssetUtilityIcons } from "./asset-utility-icons.js";
 import { AssetMarketplacePanel } from "./asset-marketplace-panel.js";
 import { AssetOwnersPanel } from "./asset-owners-panel.js";
@@ -290,8 +291,6 @@ function AssetPageView({
           contractExplorerHref={`${EXPLORER_URL}/contract/${token.contractAddress}`}
           shareTitle={name}
           onReportClick={() => setReportOpen(true)}
-          commentTotal={commentTotal}
-          onCommentsClick={() => setCommentOpen(true)}
         />
       </div>
     </div>
@@ -318,8 +317,6 @@ function AssetPageView({
                 contractExplorerHref={`${EXPLORER_URL}/contract/${token.contractAddress}`}
                 shareTitle={name}
                 onReportClick={() => setReportOpen(true)}
-          commentTotal={commentTotal}
-          onCommentsClick={() => setCommentOpen(true)}
               />
             }
           />
@@ -356,8 +353,6 @@ function AssetPageView({
                 contractExplorerHref={`${EXPLORER_URL}/contract/${token.contractAddress}`}
                 shareTitle={name}
                 onReportClick={() => setReportOpen(true)}
-          commentTotal={commentTotal}
-          onCommentsClick={() => setCommentOpen(true)}
               />
             }
           />
@@ -468,6 +463,7 @@ function AssetPageView({
         </Tabs>
       </PageContainer>
 
+      <FloatingCommentsButton onClick={() => setCommentOpen(true)} commentTotal={commentTotal} />
       <AssetCommentsDialog
         open={commentOpen}
         onOpenChange={setCommentOpen}
