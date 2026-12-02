@@ -22,7 +22,7 @@ describe("the launchpad sections", () => {
     expect(["creator-coins", "claim-memecoin"].map(groupOf)).toEqual(Array(2).fill("coins"));
     expect(["pop-protocol", "ip-tickets", "ip-club"].map(groupOf)).toEqual(Array(3).fill("membership"));
     expect(groupOf("ip-sponsorship")).toBe("licensing");
-    expect(["claim-username", "claim-collection"].map(groupOf)).toEqual(Array(2).fill("claims"));
+    expect(["claim-username", "add-collection"].map(groupOf)).toEqual(Array(2).fill("claims"));
   });
 
   test("every service belongs to a listed section", () => {
@@ -51,13 +51,13 @@ describe("the service names", () => {
       "create-collection", "create-1155", "collection-drop",
       "creator-coins", "claim-memecoin",
       "pop-protocol", "ip-tickets", "ip-club", "ip-sponsorship",
-      "claim-username", "claim-collection", "claim-collection-name",
+      "claim-username", "add-collection", "claim-collection-name",
     ].map(nameOf)).toEqual([
       "Single NFT", "Limited Edition NFT", "NFT Remix",
       "NFT Collection", "Limited Edition NFT Collection", "NFT Drop",
       "Coin", "Existing Memecoin",
       "POP Protocol", "IP Tickets", "IP Club", "IP Sponsorship",
-      "Username", "Existing Collection", "Collection Address",
+      "Username", "Add to Medialane", "Collection Address",
     ]);
   });
 

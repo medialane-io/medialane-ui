@@ -88,14 +88,6 @@ const ASIDES = {
     ],
     steps: [msg("Choose the NFT and set the terms"), msg("The other side responds"), msg("License and payment settle together")],
   },
-  claimCollection: {
-    included: [
-      { icon: LayoutGrid, title: msg("A page for your collection"), desc: msg("Edit its name and cover.") },
-      { icon: UserCircle, title: msg("On your profile"), desc: msg("Shown with your NFTs.") },
-      { icon: ShieldCheck, title: msg("Stays where it is"), desc: msg("Assets remain in the collection contract.") },
-    ],
-    steps: [msg("Paste the contract address"), msg("Ownership check on Starknet"), msg("Live on your profile")],
-  },
   claimCollectionName: {
     included: [
       { icon: Link2, title: msg("A short web address"), desc: msg("Like medialane.io/collection/your-name.") },

@@ -634,4 +634,3 @@ export { approveRemix, type RemixCollection, type RemixApprovalInput } from "./u
 export { useMarketActions } from "./components/marketplace/market-actions.js";
 export { useAssetMarketActions } from "./components/marketplace/asset-market-actions.js";
 export { useListingActions, useOfferActions, useReceivedOfferActions, useCounterOfferActions, useAssetActions } from "./components/marketplace/portfolio-actions.js";
-export { ClaimCollectionPanel } from "./components/claim/claim-collection-panel.js";

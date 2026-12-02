@@ -57,7 +57,7 @@ export function AssetMediaColumn({
   );
 
   return (
-    <div ref={ref} className="w-full lg:sticky lg:top-16">
+    <div ref={ref} className="w-full">
       {showLive ? (
         <div className="w-full overflow-hidden rounded-2xl aspect-square">
           <iframe

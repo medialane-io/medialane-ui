@@ -18,6 +18,7 @@ import { Textarea } from "../textarea.js";
 import { Skeleton } from "../skeleton.js";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../select.js";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "../collapsible.js";
+import { CollapsibleSection } from "../collapsible-section.js";
 import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from "../form.js";
 import { ToggleGroup } from "../create-form-primitives.js";
 import { ClaimRouteShell } from "../claim-route-shell.js";
@@ -229,19 +230,7 @@ export function TierMintForm({ contract: rawContract, preset }: TierMintFormProp
               </FormItem>
             )} />
 
-            <Collapsible open={licensingOpen} onOpenChange={setLicensingOpen}>
-              <div className="sm:overflow-hidden sm:rounded-xl sm:border sm:border-border">
-                <CollapsibleTrigger asChild>
-                  <button type="button" className="w-full flex items-center justify-between px-0 py-3 sm:px-5 sm:py-4 hover:bg-muted/30 transition-colors">
-                    <div className="flex items-center gap-2">
-                      <ShieldCheck className="h-4 w-4 text-primary" />
-                      <span className="text-sm font-semibold">{t("License terms")}</span>
-                    </div>
-                    <ChevronDown className={cn("h-4 w-4 text-muted-foreground transition-transform", licensingOpen && "rotate-180")} />
-                  </button>
-                </CollapsibleTrigger>
-                <CollapsibleContent>
-                  <div className="px-0 pb-4 sm:px-5 sm:pb-5 space-y-4 border-t border-border/60 pt-4">
+            <CollapsibleSection open={licensingOpen} onOpenChange={setLicensingOpen} icon={<ShieldCheck className="h-4 w-4 text-primary" />} label={t("License terms")}>
                     <FormField control={form.control} name="licenseType" render={({ field }) => (
                       <FormItem>
                         <FormLabel>{t("License")}</FormLabel>
@@ -289,10 +278,7 @@ export function TierMintForm({ contract: rawContract, preset }: TierMintFormProp
                         )} />
                       </CollapsibleContent>
                     </Collapsible>
-                  </div>
-                </CollapsibleContent>
-              </div>
-            </Collapsible>
+            </CollapsibleSection>
 
             <div className="grid grid-cols-2 gap-4">
               <FormField control={form.control} name="maxSupply" render={({ field }) => (

@@ -349,7 +349,7 @@ export function RemixMint({ contract, tokenId }: { contract: string; tokenId: st
             </ActionButton>
           </div>
 
-          <div className="space-y-4 lg:sticky lg:top-16">
+          <div className="space-y-4">
             <div className="panel overflow-hidden">
               <div className="relative aspect-square w-full bg-muted">
                 {originalImage && <Image src={originalImage} alt={originalName} fill unoptimized className="object-cover" />}

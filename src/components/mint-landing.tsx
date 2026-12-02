@@ -131,7 +131,7 @@ export function MintLanding({ copy, mint }: { copy: MintLandingCopy; mint: React
                 {copy.intro && <p className="text-sm text-muted-foreground leading-relaxed">{copy.intro}</p>}
               </div>
 
-              <div className="lg:sticky lg:top-24">
+              <div>
                 <EventCard image={copy.image} />
               </div>
 
