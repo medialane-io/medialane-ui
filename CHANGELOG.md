@@ -5,10 +5,12 @@
 ### Removed
 
 - The license line on the collection success screen ("Collection created") for NFT and Limited Edition NFT collections. `CollectionCreatePreset.success.description` is optional.
+- The license line on the Single NFT success screen ("NFT created").
 
 ### Changed
 
 - `XpEarned` reads "Computed from onchain activity" in place of "Counts toward your score soon".
+- `TransactionSuccess` shows every action after the first as a button with a border.
 
 ## [0.411.0] — 2026-12-02
 

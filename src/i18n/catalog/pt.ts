@@ -1634,7 +1634,6 @@ const pt: Catalog = {
   "Launch NFT Drops and POPs": "Lançar drops de NFT e POPs",
   "Launch a new collection your audience can get directly from you, for free or at your price.": "Lance uma coleção nova que seu público pega direto com você, de graça ou pelo seu preço.",
   "Launch an NFT Drop or POP": "Lance um drop de NFT ou um POP",
-  "License terms are recorded with the NFT.": "Os termos de licença ficam registrados no NFT.",
   "Licenses issued on your NFTs": "Licenças emitidas sobre seus NFTs",
   "Licenses issued on your NFTs appear here": "As licenças emitidas sobre seus NFTs aparecem aqui",
   "Limited Edition NFT": "NFT de edição limitada",
