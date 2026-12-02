@@ -135,10 +135,10 @@ export interface AssetPageProps {
 }
 
 export function AssetPage({ contract, tokenId, initialToken, initialCollection, useMarketActions = useAssetMarketActions }: AssetPageProps) {
-  const { token, isLoading, mutate } = useToken(contract, tokenId, initialToken);
-  const { collection, isLoading: collectionLoading, notFound: collectionMissing, mutate: refreshCollection } = useCollection(contract, initialCollection);
+  const { token, isLoading } = useToken(contract, tokenId, initialToken);
+  const { collection, isLoading: collectionLoading, notFound: collectionMissing } = useCollection(contract, initialCollection);
   if (isLoading || collectionLoading) return <AssetPageSkeleton />;
-  if (!token && collectionMissing) return <PageContainer className="py-24"><AddToMedialane contract={contract} onIndexed={() => { void refreshCollection(); void mutate(); }} /></PageContainer>;
+  if (!token && collectionMissing) return <PageContainer className="py-24"><AddToMedialane contract={contract} /></PageContainer>;
   if (!token) return <AssetUnavailable />;
   const kind = detectAssetKind(collection?.service, collection?.standard ?? token.standard);
   return <AssetPageView contract={contract} tokenId={tokenId} token={token} collection={collection ?? null} kind={kind} useMarketActions={useMarketActions} />;

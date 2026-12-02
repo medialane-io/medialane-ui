@@ -16,17 +16,15 @@ const notFound = async () => {
   throw Object.assign(new Error("Not found"), { status: 404 });
 };
 
-const renderAsset = (opts: { collection: (() => Promise<ApiCollection>) | null; requestAdd?: (c: string) => Promise<{ status: string }> }) => {
+const renderAsset = (opts: { collection: (() => Promise<ApiCollection>) | null; requestAdd?: (p: { message: string }) => Promise<void> }) => {
   const requests: string[] = [];
   const signIns: number[] = [];
   const client = {
     api: new Proxy(
       {
         tokens: { get: notFound },
-        collections: {
-          get: opts.collection ?? notFound,
-          requestAdd: opts.requestAdd ?? (async (c: string) => (requests.push(c), { status: "REQUESTED" })),
-        },
+        collections: { get: opts.collection ?? notFound },
+        account: { contactSupport: opts.requestAdd ?? (async ({ message }: { message: string }) => { requests.push(message); }) },
       } as Record<string, unknown>,
       { get: (target, key: string) => target[key] ?? (async () => ({ data: [], meta: { total: 0 } })) },
     ),
@@ -48,13 +46,13 @@ const renderAsset = (opts: { collection: (() => Promise<ApiCollection>) | null; 
   return { ...view, requests, signIns };
 };
 
-test("an asset whose collection is not on Medialane offers to add it, and a request asks for sign-in first", async () => {
+test("an asset whose collection is not on Medialane offers to add it, and the request goes to support after sign-in", async () => {
   const { findByText, getByRole, requests, signIns } = renderAsset({ collection: null });
   await findByText("Add to Medialane");
   fireEvent.click(getByRole("button", { name: "Request" }));
   await findByText("Requested");
   expect(signIns).toEqual([1]);
-  expect(requests).toEqual(["0xc0"]);
+  expect(requests).toEqual(["Add to Medialane: 0xc0"]);
 });
 
 test("a failed request can be sent again", async () => {

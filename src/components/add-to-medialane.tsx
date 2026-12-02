@@ -14,11 +14,10 @@ const isAddress = (value: string) => /^0x[0-9a-fA-F]{1,64}$/.test(value.trim());
 
 export interface AddToMedialaneProps {
   contract?: string;
-  onIndexed?: () => void;
   className?: string;
 }
 
-export function AddToMedialane({ contract, onIndexed, className }: AddToMedialaneProps) {
+export function AddToMedialane({ contract, className }: AddToMedialaneProps) {
   const t = useT();
   const { getClient, ensureSignedIn } = useMedialaneApp();
   const [address, setAddress] = useState("");
@@ -29,8 +28,7 @@ export function AddToMedialane({ contract, onIndexed, className }: AddToMedialan
     setState("sending");
     try {
       await ensureSignedIn?.();
-      const { status } = await getClient().api.collections.requestAdd(target);
-      if (status === "INDEXED") onIndexed?.();
+      await getClient().api.account.contactSupport({ message: `Add to Medialane: ${target}` });
       setState("requested");
     } catch {
       setState("failed");

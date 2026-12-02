@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.413.0] — 2026-12-02
+
+### Changed
+
+- `AddToMedialane` sends the request as a support message (`account.contactSupport`); it no longer takes `onIndexed`.
+
 ## [0.412.0] — 2026-12-02
 
 ### Added
