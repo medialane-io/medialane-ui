@@ -185,7 +185,6 @@ export function SingleEditionMint({ aside }: { aside?: ReactNode }) {
           name={form.getValues("name") || t("Your NFT")}
           image={upload.preview}
           title={t("NFT created")}
-          description={t("License terms are recorded with the NFT.")}
           actions={[
             ...(mintedHref ? [{ href: mintedHref, label: t("View NFT") }] : []),
             { href: "/portfolio/assets", label: t("View portfolio") },

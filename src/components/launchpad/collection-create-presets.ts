@@ -14,7 +14,7 @@ export interface CollectionCreatePreset {
   signedOut: { title: string; description: string };
   shell: { title: string };
   dialog: { title: string; workingLabel: string; firstStepLabel: string };
-  success: { title: string; description: string; fallbackName: string; reward: string; againLabel: string };
+  success: { title: string; description?: string; fallbackName: string; reward: string; againLabel: string };
   cardFallbackSymbol: string;
   copy: {
     imageHeading: string;
@@ -86,7 +86,7 @@ export const EDITIONS_PRESET: CollectionCreatePreset = {
   signedOut: { title: msg("Secure your account to create a collection"), description: msg("Create a collection for your Limited Edition NFTs.") },
   shell: { title: msg("Create Limited Edition NFT Collection") },
   dialog: { title: msg("Create Limited Edition NFT Collection"), workingLabel: msg("Creating your collection…"), firstStepLabel: msg("Saving details") },
-  success: { title: msg("Collection created"), description: msg("Each NFT you create in it has its own license terms."), fallbackName: msg("Your collection"), reward: msg("create_collection"), againLabel: msg("Create another") },
+  success: { title: msg("Collection created"), fallbackName: msg("Your collection"), reward: msg("create_collection"), againLabel: msg("Create another") },
   cardFallbackSymbol: msg("Limited Edition NFT"),
   copy: {
     imageHeading: msg("Cover image"),
@@ -112,7 +112,7 @@ export const SINGLE_PRESET: CollectionCreatePreset = {
   signedOut: { title: msg("Secure your account to create a collection"), description: msg("Create a collection for your NFTs.") },
   shell: { title: msg("Create NFT Collection") },
   dialog: { title: msg("Create NFT Collection"), workingLabel: msg("Creating your collection…"), firstStepLabel: msg("Saving details") },
-  success: { title: msg("Collection created"), description: msg("Each NFT you create in it has its own license terms."), fallbackName: msg("Your collection"), reward: msg("create_collection"), againLabel: msg("Create another") },
+  success: { title: msg("Collection created"), fallbackName: msg("Your collection"), reward: msg("create_collection"), againLabel: msg("Create another") },
   cardFallbackSymbol: msg("Collection"),
   copy: {
     imageHeading: msg("Cover image"),
