@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.411.0] — 2026-12-02
+
+### Changed
+
+- Collection cards, the collection showcase, the activity ticker and the remix banner link to `/collections/<chain>/<contract>` and `/asset/<chain>/<contract>/<tokenId>`, built with `collectionHref` and `assetHref` from the item's `chain`. Under a language prefix these links now resolve (`/pt/collections/starknet/0x…`).
+- The edition mint's suggested external link includes the chain.
+- `AssetHeaderBlock` takes `parent: { chain, contract, tokenId }` in place of `parentContract` and `parentTokenId`. `ParentAttributionBanner` takes `chain`.
+
+### Removed
+
+- `CollectionCard.href`, `CollectionShowcase.getHref`, `ActivityTicker.getHref`, `DiscoverHero.getTickerHref` and the unused `DiscoverCollectionsStrip.getHref`. Each link comes from the item itself.
+
 ## [0.410.0] — 2026-12-01
 
 ### Added

@@ -5,7 +5,7 @@ import Link from "./link.js";
 import { CurrencyIcon } from "./currency-icon.js";
 import { formatDisplayPrice } from "../utils/format.js";
 import { cn } from "../utils/cn.js";
-import type { ApiOrder } from "@medialane/sdk";
+import { assetHref, type ApiOrder, type Chain } from "@medialane/sdk";
 import { useImageUrl } from "../utils/use-image-url.js";
 
 export interface ActivityTickerProps {
@@ -13,17 +13,16 @@ export interface ActivityTickerProps {
 
   minItems?: number;
   className?: string;
-  getHref?: (order: ApiOrder) => string;
 }
 
-function ActivityPill({ listing, getHref }: { listing: ApiOrder; getHref: (order: ApiOrder) => string }) {
+function ActivityPill({ listing }: { listing: ApiOrder }) {
   const resolveImage = useImageUrl();
   const [imgError, setImgError] = useState(false);
   const image = listing.token?.image && !imgError ? resolveImage(listing.token.image) : null;
 
   return (
     <Link
-      href={getHref(listing)}
+      href={assetHref(listing.chain as Chain, listing.nftContract, listing.nftTokenId)}
       className="panel flex-shrink-0 flex items-center gap-2 px-3 py-2 hover:bg-muted/60 active:scale-[0.98] transition-all duration-150 group"
     >
       <div className="h-8 w-8 rounded-2xl overflow-hidden bg-muted shrink-0">
@@ -54,7 +53,7 @@ function ActivityPill({ listing, getHref }: { listing: ApiOrder; getHref: (order
   );
 }
 
-export function ActivityTicker({ orders, minItems = 3, className, getHref = (o) => `/asset/${o.nftContract}/${o.nftTokenId}` }: ActivityTickerProps) {
+export function ActivityTicker({ orders, minItems = 3, className }: ActivityTickerProps) {
   if (orders.length < minItems) return null;
 
   return (
@@ -67,7 +66,7 @@ export function ActivityTicker({ orders, minItems = 3, className, getHref = (o) 
           onMouseLeave={(e) => (e.currentTarget.style.animationPlayState = "running")}
         >
           {[...orders, ...orders].map((listing, i) => (
-            <ActivityPill key={`${listing.orderHash}-${i}`} listing={listing} getHref={getHref} />
+            <ActivityPill key={`${listing.orderHash}-${i}`} listing={listing} />
           ))}
         </div>
       </div>

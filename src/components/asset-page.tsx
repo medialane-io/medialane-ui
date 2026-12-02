@@ -408,8 +408,7 @@ function AssetPageView({
             <AssetHeaderBlock
               name={name}
               description={token.metadata?.description}
-              parentContract={parentContract}
-              parentTokenId={parentTokenId}
+              parent={parentContract && parentTokenId ? { chain: token.chain as Chain, contract: parentContract, tokenId: parentTokenId } : null}
               badges={kind === "pop" ? (
                 <span className="inline-flex items-center gap-1 text-2xs font-semibold px-2.5 py-1 rounded-full bg-brand-purple/15 text-brand-purple dark:bg-brand-purple/25">
                   <Award className="h-3 w-3" />

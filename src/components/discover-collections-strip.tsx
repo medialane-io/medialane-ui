@@ -11,7 +11,6 @@ export interface DiscoverCollectionsStripProps {
   collections: ApiCollection[];
   isLoading: boolean;
 
-  getHref?: (collection: ApiCollection) => string;
   allCollectionsHref?: string;
 
   sectionLabel?: string;

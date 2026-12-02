@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { useIntersectionActive } from "../utils/use-intersection-active.js";
 import { cn } from "../utils/cn.js";
 import { AddressDisplay } from "./address-display.js";
+import type { Chain } from "@medialane/sdk";
 import { ParentAttributionBanner } from "./parent-attribution-banner.js";
 import { IpTypeBadge } from "./ip-type-badge.js";
 import { ExpandableText } from "./expandable-text.js";
@@ -96,8 +97,7 @@ interface AssetHeaderBlockProps {
   badges?: React.ReactNode;
   utilities?: React.ReactNode;
   description?: string | null;
-  parentContract?: string | null;
-  parentTokenId?: string | null;
+  parent?: { chain: Chain; contract: string; tokenId: string } | null;
 }
 
 export function AssetHeaderBlock({
@@ -105,8 +105,7 @@ export function AssetHeaderBlock({
   badges,
   utilities,
   description,
-  parentContract,
-  parentTokenId,
+  parent,
 }: AssetHeaderBlockProps) {
   return (
     <div className="min-w-0 flex-1">
@@ -118,12 +117,13 @@ export function AssetHeaderBlock({
           {utilities}
         </div>
       ) : null}
-      {parentContract && parentTokenId ? (
+      {parent ? (
         <div className="mb-3">
           <ParentAttributionBanner
-            parentContract={parentContract}
-            parentTokenId={parentTokenId}
-            parentName={`Token #${parentTokenId}`}
+            chain={parent.chain}
+            parentContract={parent.contract}
+            parentTokenId={parent.tokenId}
+            parentName={`Token #${parent.tokenId}`}
           />
         </div>
       ) : null}

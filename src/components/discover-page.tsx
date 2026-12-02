@@ -1,6 +1,5 @@
 "use client";
 
-import { assetHref, collectionHref } from "@medialane/sdk";
 import { Sparkles } from "lucide-react";
 import { PageContainer } from "./page-container.js";
 import { DiscoverHero } from "./discover-hero.js";
@@ -40,14 +39,12 @@ export function DiscoverPage({ useMarketActions = useDefaultMarketActions, heroH
           stats={stats ?? null}
           orders={tickerOrders}
           headlineText={heroHeadline}
-          getTickerHref={(o) => assetHref("STARKNET", o.nftContract, o.nftTokenId)}
         />
         <div className="space-y-14 sm:space-y-20">
           {(featuredLoading || featured.length > 0) && (
             <DiscoverCollectionsStrip
               collections={featured}
               isLoading={featuredLoading}
-              getHref={(c) => collectionHref("STARKNET", c.contractAddress)}
               allCollectionsHref="/collections"
               title={t("Featured")}
               icon={<Sparkles />}
@@ -56,7 +53,6 @@ export function DiscoverPage({ useMarketActions = useDefaultMarketActions, heroH
           <DiscoverCollectionsStrip
             collections={collections}
             isLoading={collectionsLoading}
-            getHref={(c) => collectionHref("STARKNET", c.contractAddress)}
             allCollectionsHref="/collections"
           />
         </div>

@@ -1,21 +1,23 @@
 "use client";
 
+import { assetHref, type Chain } from "@medialane/sdk";
 import Link from "./link.js";
 import { GitBranch, ExternalLink } from "lucide-react";
 import { useT } from "../i18n/provider.js";
 import { panelTint } from "./panel.js";
 
 export interface ParentBannerProps {
+  chain: Chain;
   parentContract: string;
   parentTokenId: string;
   parentName?: string;
 }
 
-export function ParentAttributionBanner({ parentContract, parentTokenId, parentName }: ParentBannerProps) {
+export function ParentAttributionBanner({ chain, parentContract, parentTokenId, parentName }: ParentBannerProps) {
   const t = useT();
   return (
     <Link
-      href={`/asset/${parentContract}/${parentTokenId}`}
+      href={assetHref(chain, parentContract, parentTokenId)}
       className="panel flex items-center gap-2.5 px-3 py-2 text-sm hover:bg-background/40 transition-colors group"
       style={panelTint("blue")}
     >

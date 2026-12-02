@@ -10,14 +10,12 @@ export interface DiscoverHeroProps {
   stats: { collections: number; tokens: number; sales: number } | null;
   orders: ApiOrder[];
   headlineText?: string;
-  getTickerHref?: (order: ApiOrder) => string;
 }
 
 export function DiscoverHero({
   stats,
   orders,
   headlineText = "Create and explore",
-  getTickerHref,
 }: DiscoverHeroProps) {
   const t = useT();
   return (
@@ -32,7 +30,7 @@ export function DiscoverHero({
           />
         )}
       </PageHeader>
-      <ActivityTicker orders={orders} getHref={getTickerHref} />
+      <ActivityTicker orders={orders} />
     </div>
   );
 }

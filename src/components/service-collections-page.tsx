@@ -2,7 +2,6 @@
 
 import { SectionHeading } from "./section-heading.js";
 import { Plus, Ticket, Users } from "lucide-react";
-import { collectionHref } from "@medialane/sdk";
 import Link from "./link.js";
 import { Button } from "./button.js";
 import { Skeleton } from "./skeleton.js";
@@ -93,7 +92,7 @@ export function ServiceCollectionsPage({ kind }: { kind: keyof typeof KINDS }) {
           <Stagger className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
             {collections.map((col) => (
               <StaggerItem key={col.contractAddress}>
-                <CollectionCard collection={col} href={collectionHref("STARKNET", col.contractAddress)} />
+                <CollectionCard collection={col} />
               </StaggerItem>
             ))}
           </Stagger>
