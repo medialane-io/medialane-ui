@@ -41,7 +41,6 @@ import { useFullTokenData } from "../utils/use-full-token-data.js";
 import { useAssetMarketState } from "../utils/asset-market-state.js";
 import { assetAttributes } from "../utils/asset-attributes.js";
 import { externalLink } from "../utils/external-link.js";
-import { ASSET_ACCENTS } from "../utils/asset-accents.js";
 import { isLivingRenderCollection } from "../data/living-render-collections.js";
 import { EXPLORER_URL } from "../utils/explorer-url.js";
 import { profileHref } from "@medialane/sdk";
@@ -74,18 +73,17 @@ export interface AssetMarketActions {
 
 interface KindConfig {
   namePrefix: string;
-  accents: (typeof ASSET_ACCENTS)[keyof typeof ASSET_ACCENTS];
   market: boolean;
   remix: boolean;
   Panel?: ComponentType<AssetTypePanelProps>;
 }
 
 const KINDS: Record<AssetKind, KindConfig> = {
-  standard: { namePrefix: "Token", accents: ASSET_ACCENTS.standard, market: true, remix: true },
-  edition: { namePrefix: "Edition", accents: ASSET_ACCENTS.edition, market: true, remix: false },
-  ticket: { namePrefix: "Ticket", accents: ASSET_ACCENTS.ticket, market: true, remix: false, Panel: TicketPanel },
-  membership: { namePrefix: "Membership", accents: ASSET_ACCENTS.membership, market: true, remix: false, Panel: MembershipPanel },
-  pop: { namePrefix: "POP", accents: ASSET_ACCENTS.standard, market: false, remix: false },
+  standard: { namePrefix: "Token", market: true, remix: true },
+  edition: { namePrefix: "Edition", market: true, remix: false },
+  ticket: { namePrefix: "Ticket", market: true, remix: false, Panel: TicketPanel },
+  membership: { namePrefix: "Membership", market: true, remix: false, Panel: MembershipPanel },
+  pop: { namePrefix: "POP", market: false, remix: false },
 };
 
 const PUBLICATION_TYPES = new Set(["publications", "posts"]);
@@ -475,10 +473,7 @@ function AssetPageView({
         onOpenChange={setCommentOpen}
         contract={contract}
         tokenId={tokenId}
-        name={name}
-        imageUrl={image}
         commentTotal={commentTotal}
-        {...config.accents}
       />
       <ReportDialog open={reportOpen} onOpenChange={setReportOpen} target={{ type: "TOKEN", contract: token.contractAddress, tokenId: token.tokenId, name }} />
       {actions.dialogs}

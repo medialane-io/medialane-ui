@@ -114,7 +114,7 @@ export function TransferCollectionOwnership({ collectionId, currentOwner, collec
       <TransactionDialog tx={tx} title={t("Transfer ownership")} workingLabel={t("Transferring ownership…")} firstStepLabel={t("Prepare transfer")}>
         <TransactionSuccess
           name={collectionName ?? "Collection"}
-          {...successMessages.ownershipTransferred({ name: collectionName ?? "the collection", to: shortenAddress(trimmed) }, t)}
+          {...successMessages.ownershipTransferred({ to: shortenAddress(trimmed) }, t)}
           txHash={tx.txHash}
           actions={[{ label: t("Done"), onClick: tx.reset }]}
         />

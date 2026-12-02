@@ -111,7 +111,7 @@ export function PurchaseDialog({ order, open, onOpenChange, onSuccess }: Purchas
         asset={{ name: assetName, image: assetImage }}
         txHash={txHash}
         error={error}
-        success={successMessages.purchased({ name: order.token?.name ?? "the asset", quantity: is1155 ? quantity : 1 }, t)}
+        success={successMessages.purchased({ quantity: is1155 ? quantity : 1 }, t)}
         successActions={[
           {
             label: t("View asset"),

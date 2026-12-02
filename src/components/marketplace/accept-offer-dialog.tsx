@@ -126,7 +126,7 @@ export function AcceptOfferDialog({ hook, tokenName, tokenImage, onCancelListing
           asset={{ name, image }}
           txHash={txHash}
           error={error}
-          success={successMessages.accepted({ name, price: priceLabel }, t)}
+          success={successMessages.accepted({ price: priceLabel }, t)}
           successChildren={<RewardEarned actionType="offer_accepted_seller" />}
           errorTitle={t("Offer acceptance failed")}
           errorDescription={t("The asset is still listed.")}

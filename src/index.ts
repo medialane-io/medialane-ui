@@ -594,7 +594,6 @@ export { AssetUnavailable } from "./components/asset-unavailable.js";
 export { AddToMedialane, type AddToMedialaneProps } from "./components/add-to-medialane.js";
 export { ClaimCoinPanel } from "./components/claim-coin-panel.js";
 export { AssetProvenanceTab } from "./components/asset-provenance-tab.js";
-export { ASSET_ACCENTS, type AssetAccent, type AssetAccentName } from "./utils/asset-accents.js";
 
 export { appBackendUrl, appApiKey, createAppClient, medialaneConfig } from "./utils/app-client.js";
 export { DURATION_OPTIONS, useDurationOptions } from "./utils/duration-options.js";

@@ -106,7 +106,7 @@ export function CounterOfferDialog({
         asset={{ name, image: tokenImage }}
         txHash={txHash}
         error={error}
-        success={successMessages.countered({ name, price: `${pendingValues?.price} ${currencySymbol}` }, t)}
+        success={successMessages.countered({ price: `${pendingValues?.price} ${currencySymbol}` }, t)}
         errorTitle={t("Counter-offer failed")}
         errorDescription={t("The counter-offer did not complete.")}
         onRetry={reset}

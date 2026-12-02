@@ -53,14 +53,14 @@ test("a visitor without a wallet is asked to connect, not to write", async () =>
   await waitFor(() => expect(view.getByText("Great work")).toBeTruthy());
   fireEvent.click(view.getByText("Connect with email to comment"));
   expect(connects()).toBe(1);
-  expect(view.queryByPlaceholderText("Say something onchain… it's permanent.")).toBeNull();
+  expect(view.queryByPlaceholderText("Write a comment")).toBeNull();
 });
 
 test("a comment is posted onchain with its text trimmed", async () => {
   const { view, intents } = setup(ME);
   await waitFor(() => expect(view.getByText("Great work")).toBeTruthy());
-  fireEvent.change(view.getByPlaceholderText("Say something onchain… it's permanent."), { target: { value: "  Thank you  " } });
-  fireEvent.click(view.getByText("Post onchain"));
+  fireEvent.change(view.getByPlaceholderText("Write a comment"), { target: { value: "  Thank you  " } });
+  fireEvent.click(view.getByText("Post"));
   await waitFor(() => expect(view.getByText("Comment published")).toBeTruthy());
   expect(intents[0]).toEqual({ kind: "comment", params: { author: ME, nftContract: C, tokenId: "1", text: "Thank you" } });
 });

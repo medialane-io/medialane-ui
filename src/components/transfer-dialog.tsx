@@ -135,7 +135,7 @@ export function TransferDialog({
           asset={{ name: displayName, image: tokenImage }}
           txHash={txHash}
           error={error}
-          success={successMessages.transferred({ name: displayName, to: recipientShort }, t)}
+          success={successMessages.transferred({ to: recipientShort }, t)}
           successActions={[{ label: t("Done"), onClick: () => { close(); onSuccess?.(); } }]}
           errorTitle={t("Transfer failed")}
           errorDescription={t("The transfer did not complete.")}
