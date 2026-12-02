@@ -24,6 +24,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "./tabs.js";
 import { useMedialaneApp } from "./medialane-app.js";
 import { ReportDialog } from "./report-dialog.js";
 import { useCollection, useCollectionTokens } from "../utils/use-collections.js";
+import { AddToMedialane } from "./add-to-medialane.js";
 import { useOrders } from "../utils/use-orders.js";
 import { useCollectionProfile } from "../utils/use-profiles.js";
 import { useUsdPrices, usdPriceFor } from "../utils/use-usd-prices.js";
@@ -200,7 +201,7 @@ export function CollectionPage({ contract, slots }: CollectionPageProps) {
   const intl = useFormat();
   const t = useT();
   const { walletAddress } = useMedialaneApp();
-  const { collection, isLoading: collectionLoading } = useCollection(contract);
+  const { collection, isLoading: collectionLoading, notFound, mutate: refreshCollection } = useCollection(contract);
   const { profile } = useCollectionProfile(contract);
   const { useGatedContent: useGated = useGatedContent, useMarketActions = useDefaultMarketActions } = slots;
   const gatedState = useGated(profile?.hasGatedContent ? contract : undefined);
@@ -235,6 +236,8 @@ export function CollectionPage({ contract, slots }: CollectionPageProps) {
     </div>
   );
   const loadingGrid = <div className={GRID}>{Array.from({ length: 8 }).map((_, i) => <ListingCardSkeleton key={i} />)}</div>;
+
+  if (notFound) return <AddToMedialane contract={contract} onIndexed={() => void refreshCollection()} />;
 
   return (
     <div className="relative z-0 min-h-screen">

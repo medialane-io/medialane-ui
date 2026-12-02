@@ -32,10 +32,10 @@ const slots: CollectionPageSlots = {
   ServiceAction: () => <div>app service action</div>,
 };
 
-const renderPage = (c: ApiCollection, tokens: ApiToken[], walletAddress: string | null) => {
+const renderPage = (c: ApiCollection | null, tokens: ApiToken[], walletAddress: string | null) => {
   const client = {
     api: new Proxy(
-      { collections: { get: async () => c, tokens: async () => ({ data: tokens, meta: { total: tokens.length } }), findProfile: async () => null } } as Record<string, unknown>,
+      { collections: { get: async () => { if (!c) throw Object.assign(new Error("Not found"), { status: 404 }); return c; }, tokens: async () => ({ data: tokens, meta: { total: tokens.length } }), findProfile: async () => null } } as Record<string, unknown>,
       { get: (target, key: string) => target[key] ?? (async () => ({ data: [], meta: { total: 0 } })) },
     ),
   };
@@ -118,4 +118,10 @@ test("items of other collections carry no Soulbound badge", async () => {
   const { getByText, queryByText } = renderPage(collection(), [token("1")], null);
   await waitFor(() => expect(getByText("Hero 1")).toBeTruthy());
   expect(queryByText("Soulbound")).toBeNull();
+});
+
+test("a collection that is not on Medialane offers to add it instead of loading forever", async () => {
+  const { findByText, queryByText } = renderPage(null, [], null);
+  await findByText("Add to Medialane");
+  expect(queryByText("Assets")).toBeNull();
 });

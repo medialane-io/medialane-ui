@@ -4,6 +4,7 @@ import useSWR from "swr";
 import { useMedialaneClient } from "./use-medialane-client.js";
 import type { ApiCollection, ApiResponse, CollectionTokensSort } from "@medialane/sdk";
 import { queryKeys } from "./query-keys.js";
+import { isNotFound } from "./not-found.js";
 
 export type CollectionSort = "recent" | "supply" | "floor" | "volume" | "name";
 
@@ -44,13 +45,21 @@ export function useCollections(
 export function useCollection( contract: string | null, initial?: ApiCollection | null) {
   const client = useMedialaneClient();
 
-  const { data, error, isLoading } = useSWR(
+  const { data, error, isLoading, mutate } = useSWR(
     contract ? queryKeys.collection(contract) : null,
     () => client.api.collections.get(contract!),
-    { fallbackData: initial ?? undefined }
+    { fallbackData: initial ?? undefined, shouldRetryOnError: (err) => !isNotFound(err) }
   );
 
-  return { collection: data ?? null, isLoading: isLoading && !data, error };
+  const collection = data ?? null;
+  const notFound = !collection && isNotFound(error);
+  return {
+    collection,
+    isLoading: !collection && !notFound && (isLoading || !!error),
+    notFound,
+    error: notFound ? undefined : error,
+    mutate,
+  };
 }
 
 export function useCollectionsByOwner( owner: string | null) {

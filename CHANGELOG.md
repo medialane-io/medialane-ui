@@ -1,10 +1,20 @@
 # Changelog
 
-## [0.411.2] — 2026-12-02
+## [0.412.0] — 2026-12-02
+
+### Added
+
+- `AddToMedialane`: shown on the collection page when the collection is not indexed, and on the asset page when neither the token nor its collection is indexed. Its button sends `collections.requestAdd` after `ensureSignedIn`; an already indexed collection reloads the page.
+- `useToken` and `useCollection` return `notFound` (404 from the backend). Other errors are retried and keep the loading state.
 
 ### Removed
 
 - The "Optional" and "Optional · Berne Convention" notes beside the License terms and More details headings on the mint forms.
+- The asset page's indexing wait: no repeated checks and no "Preparing this asset". `useToken` no longer returns `isIndexing`; `AssetUnavailable` takes no props and shows "Asset not found".
+
+### Changed
+
+- Requires `@medialane/sdk` 0.246.0 or later.
 
 ## [0.411.1] — 2026-12-02
 
