@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.416.0] — 2026-12-02
+
+### Changed
+
+- `MedialaneLogoFull` has no hover fade.
+
 ## [0.415.0] — 2026-12-02
 
 ### Changed
