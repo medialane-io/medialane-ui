@@ -21,7 +21,6 @@ import { AssetUnavailable } from "./asset-unavailable.js";
 import { AddToMedialane } from "./add-to-medialane.js";
 import { HiddenContentBanner } from "./hidden-content-banner.js";
 import { DropTokenLink } from "./drop/drop-token-link.js";
-import { FloatingCommentsButton } from "./floating-comments-button.js";
 import { AssetCommentsDialog } from "./asset-comments-dialog.js";
 import { ArchivedAssetNotice } from "./archived-asset-notice.js";
 import { PopBurnButton } from "./pop-burn-button.js";
@@ -293,6 +292,8 @@ function AssetPageView({
           contractExplorerHref={`${EXPLORER_URL}/contract/${token.contractAddress}`}
           shareTitle={name}
           onReportClick={() => setReportOpen(true)}
+          commentTotal={commentTotal}
+          onCommentsClick={() => setCommentOpen(true)}
         />
       </div>
     </div>
@@ -319,6 +320,8 @@ function AssetPageView({
                 contractExplorerHref={`${EXPLORER_URL}/contract/${token.contractAddress}`}
                 shareTitle={name}
                 onReportClick={() => setReportOpen(true)}
+          commentTotal={commentTotal}
+          onCommentsClick={() => setCommentOpen(true)}
               />
             }
           />
@@ -355,6 +358,8 @@ function AssetPageView({
                 contractExplorerHref={`${EXPLORER_URL}/contract/${token.contractAddress}`}
                 shareTitle={name}
                 onReportClick={() => setReportOpen(true)}
+          commentTotal={commentTotal}
+          onCommentsClick={() => setCommentOpen(true)}
               />
             }
           />
@@ -465,7 +470,6 @@ function AssetPageView({
         </Tabs>
       </PageContainer>
 
-      <FloatingCommentsButton onClick={() => setCommentOpen(true)} commentTotal={commentTotal} />
       <AssetCommentsDialog
         open={commentOpen}
         onOpenChange={setCommentOpen}

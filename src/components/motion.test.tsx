@@ -10,7 +10,6 @@ const FRAMER_USERS = [
   "./motion-primitives.tsx",
   "./launchpad-services.tsx",
   "./collection-showcase.tsx",
-  "./floating-comments-button.tsx",
   "./nav-command-dialog.tsx",
   "./nav-account-panel.tsx",
   "./media-wallet/media-wallet-panel.tsx",

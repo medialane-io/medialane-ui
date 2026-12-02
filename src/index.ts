@@ -66,7 +66,6 @@ export { CollectionFiltersDialog, type CollectionFiltersDialogProps } from "./co
 export { GatedContentHero, GatedContentPanel, type GatedContent, type GatedContentState } from "./components/gated-content.js";
 export { MakeOfferPicker } from "./components/make-offer-picker.js";
 export { ListingCardMenu } from "./components/listing-card-menu.js";
-export { FloatingCommentsButton } from "./components/floating-comments-button.js";
 export { PageBackdrop } from "./components/media-header.js";
 export { useComments, type UseCommentsResult } from "./utils/use-comments.js";
 export { useFullTokenData } from "./utils/use-full-token-data.js";

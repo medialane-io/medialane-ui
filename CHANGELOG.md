@@ -6,6 +6,11 @@
 
 - Collection filters dialog: no footer button (choices apply as they are picked; the close icon closes it), and the "Filters" heading is not bold.
 - No shadows in any component (`shadow-*`, `drop-shadow*`): tabs, switch, checkbox, search results, transaction success, showcase and mint images, cards and the comments button.
+- Asset comments open from a comment icon (with the count) in the asset icon row, next to explorer, share and report. `AssetUtilityIcons` takes `commentTotal` and `onCommentsClick`.
+
+### Removed
+
+- `FloatingCommentsButton`: nothing on the asset page is fixed to the screen.
 
 ## [0.413.0] — 2026-12-02
 
