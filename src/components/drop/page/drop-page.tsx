@@ -15,7 +15,7 @@ import { DropActivityList } from "./drop-activity.js";
 import { DropManage } from "./drop-manage.js";
 import { DropMintDialog } from "./drop-mint-dialog.js";
 import { useCollectionTokens } from "../../../utils/use-collections.js";
-import { useDrop, useDropChain, useDropFee, useDropFile, useDropMints } from "../../../utils/use-drops.js";
+import { useDrop, useDropChain, useDropFee, useDropFile, useDropMints, type DropChainState } from "../../../utils/use-drops.js";
 import { useNow } from "../../../utils/drop/use-now.js";
 import { actionBoxView } from "../../../utils/drop/view.js";
 import { claimProofFor } from "../../../utils/drop/claim-proof.js";
@@ -63,17 +63,22 @@ export function DropPage(props: { contract: string; initialTab?: string; portfol
 
   const onchain = chain.drop;
   const priced = feeBps === null ? null : onchain;
-  const mint = dropMintState({ drop: priced, wallet: walletAddress, claimed: chain.claimed, proof, balance: chain.balance, feeBps: feeBps ?? 0, now });
+  const mintStateOf = (state: DropChainState) =>
+    dropMintState({ drop: feeBps === null ? null : state.drop, wallet: walletAddress, claimed: state.claimed, proof, balance: state.balance, feeBps: feeBps ?? 0, now });
+  const mint = mintStateOf(chain);
   const view = priced ? actionBoxView({ drop: priced, mint, quantity, feeBps: feeBps!, now, locale }) : null;
   const isOrganizer = !!walletAddress && !!onchain && BigInt(walletAddress) === BigInt(onchain.organizer);
   const art = resolveImage(indexed?.image ?? collectionFile?.image ?? firstToken?.image);
   const name = indexed?.name ?? "Drop";
   const deps = async () => ({ client: getClient(), signer: await app.getSigner() });
 
-  const onAction = () => {
+  const onAction = async () => {
     if (!view) return;
     if (view.button.action === "sign-in") app.onRequireWallet();
-    if (view.button.action === "mint") setMinting(true);
+    if (view.button.action === "mint") {
+      const fresh = (await chain.mutate().catch(() => undefined)) ?? chain;
+      if (mintStateOf(fresh).state === "ready") setMinting(true);
+    }
   };
 
   return (

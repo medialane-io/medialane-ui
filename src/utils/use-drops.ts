@@ -71,7 +71,6 @@ export function useDropChain(
   const { data, mutate, error } = useSWR(
     contract ? ["drop-chain", contract, wallet] : null,
     () => readDropState(client, contract!, wallet),
-    { revalidateOnFocus: true, refreshInterval: 15_000 },
   );
   return { ...(data ?? { drop: null, claimed: null, balance: null }), error, mutate };
 }
