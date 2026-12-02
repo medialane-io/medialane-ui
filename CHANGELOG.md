@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.411.2] — 2026-12-02
+
+### Removed
+
+- The "Optional" and "Optional · Berne Convention" notes beside the License terms and More details headings on the mint forms.
+
 ## [0.411.1] — 2026-12-02
 
 ### Removed

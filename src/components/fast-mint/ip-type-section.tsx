@@ -29,7 +29,6 @@ export function IpTypeSection({
             <span className="flex items-center gap-2">
               <Layers className="h-4 w-4 text-primary" />
               <span className="text-sm font-semibold">{t("More details")}</span>
-              <span className="text-xs text-muted-foreground font-normal">{t("Optional")}</span>
             </span>
             <ChevronDown className={cn("h-4 w-4 text-muted-foreground transition-transform", open && "rotate-180")} />
           </button>

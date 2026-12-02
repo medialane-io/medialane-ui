@@ -706,8 +706,6 @@ const pt: Catalog = {
   "Open source software license permitting reuse with attribution.": "Licença de software de código aberto que permite reutilização com atribuição.",
   "Open to everyone": "Aberto a todos",
   "Open to everyone.": "Aberto a todos.",
-  "Optional": "Opcional",
-  "Optional · Berne Convention": "Opcional · Convenção de Berna",
   "Order type": "Tipo de ordem",
   "Original": "Original",
   "Original creator": "Criador original",

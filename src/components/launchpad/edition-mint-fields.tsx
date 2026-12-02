@@ -124,7 +124,6 @@ export function EditionMintFields({
           onOpenChange={setLicensingOpen}
           icon={<ShieldCheck className="h-4 w-4 text-primary" />}
           label={t("License terms")}
-          hint={t("Optional · Berne Convention")}
         >
                 <FormField control={form.control} name="licenseType" render={({ field }) => (
                   <FormItem>
@@ -223,7 +222,6 @@ export function EditionMintFields({
           onOpenChange={setIpTypeOpen}
           icon={<Layers className="h-4 w-4 text-primary" />}
           label={t("More details")}
-          hint={t("Optional")}
         >
                 <FormField control={form.control} name="ipType" render={({ field }) => (
                   <FormItem>

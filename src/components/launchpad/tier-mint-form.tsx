@@ -236,7 +236,6 @@ export function TierMintForm({ contract: rawContract, preset }: TierMintFormProp
                     <div className="flex items-center gap-2">
                       <ShieldCheck className="h-4 w-4 text-primary" />
                       <span className="text-sm font-semibold">{t("License terms")}</span>
-                      <span className="text-xs text-muted-foreground font-normal">{t("Optional · Berne Convention")}</span>
                     </div>
                     <ChevronDown className={cn("h-4 w-4 text-muted-foreground transition-transform", licensingOpen && "rotate-180")} />
                   </button>

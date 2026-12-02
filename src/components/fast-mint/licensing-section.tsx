@@ -34,7 +34,6 @@ export function LicensingSection({ form }: { form: UseFormReturn<FormValues> }) 
               <span className="flex items-center gap-2">
                 <ShieldCheck className="h-4 w-4 text-primary" />
                 <span className="text-sm font-semibold">{t("License terms")}</span>
-                <span className="text-xs text-muted-foreground font-normal">{t("Optional · Berne Convention")}</span>
               </span>
               <ChevronDown className={cn("h-4 w-4 text-muted-foreground transition-transform", open && "rotate-180")} />
             </button>
