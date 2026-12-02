@@ -230,6 +230,8 @@ const pt: Catalog = {
   "Coming soon": "Em breve",
   "Comment": "Comentar",
   "Comment published": "Comentário publicado",
+  "Onchain comments": "Comentários onchain",
+  "Open on-chain comments": "Abrir comentários onchain",
   "Comments": "Comentários",
   "Comments are recorded onchain.": "Os comentários ficam registrados onchain.",
   "Commercial": "Comercial",

@@ -5,6 +5,7 @@ export { profileIdentity, type ProfileIdentity, type ProfileIdentitySource } fro
 export { ipfsToHttp, DEFAULT_GATEWAY as PINATA_PUBLIC_GATEWAY } from "./utils/ipfs.js";
 export { gatewayChain, gatewayFallbackSrc, installIpfsGatewayFallback, PUBLIC_IMAGE_GATEWAYS } from "./utils/ipfs-gateway-fallback.js";
 export { IpfsGatewayFallback } from "./components/ipfs-gateway-fallback.js";
+export { FloatingCommentsButton } from "./components/floating-comments-button.js";
 export {
   uploadFileToIpfs,
   FILE_UPLOAD_FAILED,
