@@ -6,6 +6,10 @@
 
 - The license line on the collection success screen ("Collection created") for NFT and Limited Edition NFT collections. `CollectionCreatePreset.success.description` is optional.
 
+### Changed
+
+- `XpEarned` reads "Score comes from onchain activity" in place of "Counts toward your score soon".
+
 ## [0.411.0] — 2026-12-02
 
 ### Changed

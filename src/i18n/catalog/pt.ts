@@ -263,7 +263,7 @@ const pt: Catalog = {
   "Counter-offer created": "Contraoferta criada",
   "Counter-offers": "Contraofertas",
   "Counter-offers appear here.": "As contraofertas aparecem aqui.",
-  "Counts toward your score soon": "Passa a contar na sua pontuação em breve",
+  "Score comes from onchain activity": "A pontuação vem da atividade onchain",
   "Course": "Curso",
   "Cover image": "Imagem de capa",
   "Create": "Criar",

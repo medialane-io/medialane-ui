@@ -26,7 +26,7 @@ export function XpEarned({ xp, label, color = "#8b5cf6", totalXp, levelXp, nextL
         >{t("+{xp} XP", { xp })}</span>
         <div className="min-w-0">
           <p className="truncate text-sm font-semibold">{label}</p>
-          {!showProgress && <p className="text-xs text-muted-foreground">{t("Counts toward your score soon")}</p>}
+          {!showProgress && <p className="text-xs text-muted-foreground">{t("Score comes from onchain activity")}</p>}
         </div>
       </div>
       {showProgress && (
