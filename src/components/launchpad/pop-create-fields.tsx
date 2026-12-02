@@ -213,7 +213,7 @@ export function PopCreateFields({
           >
             <span
               className={cn(
-                "pointer-events-none block h-5 w-5 rounded-full bg-white shadow-sm transition-transform",
+                "pointer-events-none block h-5 w-5 rounded-full bg-white transition-transform",
                 isPublic ? "translate-x-5" : "translate-x-0"
               )}
             />

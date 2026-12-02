@@ -60,7 +60,7 @@ const FUND_ICONS = [FileCheck, Coins, Users];
 function EventCard({ image }: { image: MintLandingCopy["image"] }) {
   const [errored, setErrored] = useState(false);
   return (
-    <div className="relative rounded-2xl overflow-hidden shadow-2xl shadow-black/20 aspect-square w-full">
+    <div className="relative rounded-2xl overflow-hidden aspect-square w-full">
       {errored ? (
         <div className="w-full h-full bg-muted flex flex-col items-center justify-center gap-3">
           <div className="h-16 w-16 rounded-2xl bg-primary/10 flex items-center justify-center">

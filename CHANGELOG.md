@@ -5,6 +5,7 @@
 ### Changed
 
 - Collection filters dialog: no footer button (choices apply as they are picked; the close icon closes it), and the "Filters" heading is not bold.
+- No shadows in any component (`shadow-*`, `drop-shadow*`): tabs, switch, checkbox, search results, transaction success, showcase and mint images, cards and the comments button.
 
 ## [0.413.0] — 2026-12-02
 
