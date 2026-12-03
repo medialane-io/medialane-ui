@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.418.0] — 2026-12-03
+
+### Removed
+
+- `ExportKeySection` no longer shows its own "Recovery key" heading and description. The page places it in a section with its own heading.
+
 ## [0.417.0] — 2026-12-02
 
 ### Changed
