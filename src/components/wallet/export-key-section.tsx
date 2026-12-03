@@ -53,13 +53,6 @@ export function ExportKeySection({ loadSealed, unlock, actions }: ExportKeySecti
 
   return (
     <div className="flex flex-col gap-3">
-      <div>
-        <p className="text-sm font-semibold">{t("Recovery key")}</p>
-        <p className="mt-1 text-xs text-muted-foreground leading-relaxed">
-          {t("Used to sign in on a new phone or browser.")}
-        </p>
-      </div>
-
       {recoveryKey ? (
         <>
           <Alert>
