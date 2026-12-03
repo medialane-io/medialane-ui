@@ -11,6 +11,8 @@ export interface AddressDisplayProps {
   className?: string;
 
   chars?: number;
+  /** Show the whole address instead of a shortened one. */
+  full?: boolean;
   showCopy?: boolean;
 }
 
@@ -18,6 +20,7 @@ export function AddressDisplay({
   address,
   className,
   chars = 4,
+  full = false,
   showCopy = true,
 }: AddressDisplayProps) {
   const t = useT();
@@ -35,7 +38,7 @@ export function AddressDisplay({
       title={address}
       aria-label={address}
     >
-      {shortenAddress(address, chars)}
+      {full ? address : shortenAddress(address, chars)}
       {showCopy && (
         <button
           onClick={handleCopy}
