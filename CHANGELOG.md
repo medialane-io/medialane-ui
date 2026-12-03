@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.419.0] — 2026-12-03
+
+### Added
+
+- `AddressDisplay` takes `full` to show the whole address.
+- `Button` variant `destructive-outline`: an outlined red button for actions that replace or remove something.
+
+### Changed
+
+- Explorer links read "View on explorer" instead of naming Voyager. The wallet activity link shows the arrow as an icon.
+
 ## [0.418.0] — 2026-12-03
 
 ### Removed

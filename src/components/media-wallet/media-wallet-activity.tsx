@@ -2,6 +2,7 @@
 
 import { describeError } from "../../utils/describe-error.js";
 import { useCallback, useEffect, useState } from "react";
+import { ArrowUpRight } from "lucide-react";
 import Image from "../image.js";
 import type { ApiWalletActivity, ApiActivity } from "@medialane/sdk";
 import { getTokenBySymbol } from "@medialane/sdk";
@@ -166,9 +167,10 @@ function ActivityDetailModal({ a, onClose }: { a: ApiWalletActivity; onClose: ()
           href={explorerTxUrl(explorerUrl, a.txHash)}
           target="_blank"
           rel="noopener noreferrer"
-          className="text-center text-xs font-medium text-muted-foreground underline underline-offset-2"
+          className="inline-flex items-center justify-center gap-1 text-xs font-medium text-muted-foreground underline underline-offset-2"
         >
-          {t("View on Voyager ↗")}
+          {t("View on explorer")}
+          <ArrowUpRight className="h-3 w-3" aria-hidden />
         </a>
       </div>
     </ActionModal>

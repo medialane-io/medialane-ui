@@ -203,8 +203,8 @@ export function ActivityRow({
             target="_blank"
             rel="noopener noreferrer"
             className="inline-flex items-center justify-center h-6 w-6 rounded-xl hover:bg-muted transition-colors opacity-50 sm:opacity-0 sm:group-hover:opacity-100 shrink-0"
-            aria-label={t("View transaction on Voyager")}
-            title={t("View on Voyager")}
+            aria-label={t("View transaction on explorer")}
+            title={t("View on explorer")}
           >
             <ExternalLink className="h-3 w-3 text-muted-foreground" aria-hidden />
           </a>
