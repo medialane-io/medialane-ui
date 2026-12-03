@@ -28,5 +28,6 @@ test("shows the thirteen features as a carousel of cards under the section title
   expect(descriptions.length).toBe(13);
   expect(descriptions.every((text) => text && text.length > 0)).toBe(true);
   expect(descriptions[0]).toBe("99% to creators/owners + 1% fee goes to the Creator Fund Airdrop.");
+  expect(descriptions[3]).toBe("You choose what you share.");
   expect(view.container.querySelectorAll("a").length).toBe(0);
 });

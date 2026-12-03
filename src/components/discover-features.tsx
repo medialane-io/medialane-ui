@@ -35,7 +35,7 @@ const FEATURES: ReadonlyArray<{ icon: LucideIcon; title: string; description: st
   { icon: HandCoins, title: msg("Creator-first economy"), description: msg("99% to creators/owners + 1% fee goes to the Creator Fund Airdrop.") },
   { icon: Globe, title: msg("Censorship resistance"), description: msg("Assets and ownership live onchain on decentralized networks.") },
   { icon: ShieldCheck, title: msg("Stark cryptography"), description: msg("All transactions are secured onchain by mathematical proofs.") },
-  { icon: EyeOff, title: msg("Privacy by design"), description: msg("Medialane is designed for user privacy and sovereignty.") },
+  { icon: EyeOff, title: msg("Privacy by design"), description: msg("You choose what you share.") },
   { icon: ScanEye, title: msg("Zero knowledge"), description: msg("Information can be proven valid without revealing the data behind it.") },
   { icon: Percent, title: msg("Zero-fee protocols"), description: msg("The smart contracts charge zero fees for interaction.") },
   { icon: Lock, title: msg("Immutable contracts"), description: msg("All smart contracts are fully open source and immutable.") },
