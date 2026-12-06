@@ -3,7 +3,7 @@ import type { NearIntentsStarknetQuoteRequest } from "../../utils/near-intents-s
 
 mock.module("next/image", () => ({ default: () => <span /> }));
 
-const { cleanup, fireEvent, render, waitFor } = await import("@testing-library/react");
+const { cleanup, fireEvent, render } = await import("@testing-library/react");
 const { SWRConfig } = await import("swr");
 const { NearIntentsReceive } = await import("./near-intents-receive.js");
 
