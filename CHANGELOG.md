@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.421.0] — 2026-12-06
+
+### Added
+
+- "Receive with NEAR Intents" in "Fund your account": send USDC, USDT, ETH or BTC from another network and receive STRK. Set `starknetFunding.nearIntentsStarknetApi` to the app's NEAR Intents route.
+- `CurrencyIcon` shows BTC.
+
 ## [0.419.0] — 2026-12-03
 
 ### Added

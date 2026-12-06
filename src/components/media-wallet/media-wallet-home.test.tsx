@@ -132,6 +132,15 @@ test("without providers, Fund your account offers only Receive from Starknet wal
   expect(queryByText("Add money with MoonPay")).toBeNull();
   expect(queryByText("Add money with Ramp")).toBeNull();
   expect(queryByText("Ramp with Layerswap")).toBeNull();
+  expect(queryByText("Receive with NEAR Intents")).toBeNull();
+});
+
+test("Receive with NEAR Intents opens in the panel, and Back returns to the options", async () => {
+  const { findByText, getByLabelText, getByText } = renderFundAccount(app({ starknetFunding: { nearIntentsStarknetApi: "/api/near-intents/starknet" } }));
+  fireEvent.click(await findByText("Receive with NEAR Intents"));
+  expect(getByLabelText("Refund address")).toBeTruthy();
+  fireEvent.click(getByLabelText("Back"));
+  expect(getByText("Receive from Starknet wallet")).toBeTruthy();
 });
 
 test("Receive from Starknet wallet shows the address, and Back returns to the options", async () => {

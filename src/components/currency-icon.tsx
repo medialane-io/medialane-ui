@@ -9,6 +9,7 @@ const CURRENCY_ICON_PATHS: Record<string, string> = {
   ETH: "/eth.svg",
   STRK: "/strk.svg",
   WBTC: "/btc.svg",
+  BTC: "/btc.svg",
 };
 
 export function hasCurrencyIcon(symbol: string | null | undefined): boolean {
