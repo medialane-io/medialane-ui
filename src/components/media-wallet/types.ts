@@ -56,6 +56,8 @@ export interface StarknetFundingOptions {
   rampStarknet?: RampStarknetConfig | null;
   /** "Ramp with Layerswap": needs no key. */
   layerswapStarknet?: boolean;
+  /** "Receive with NEAR Intents": the app's route that asks NEAR Intents for prices, addresses and status. */
+  nearIntentsStarknetApi?: string | null;
 }
 
 export const MediaWalletAppContext = createContext<MediaWalletAppProps | null>(null);

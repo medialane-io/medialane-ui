@@ -159,6 +159,14 @@ export type { AppWalletConfig } from "./utils/app-wallet.js";
 export { rampStarknetUrl } from "./utils/ramp-starknet.js";
 export type { RampStarknetAsset, RampStarknetConfig } from "./utils/ramp-starknet.js";
 export { layerswapStarknetUrl } from "./utils/layerswap-starknet.js";
+export { NEAR_INTENTS_STARKNET_COINS } from "./utils/near-intents-starknet.js";
+export type {
+  NearIntentsStarknetCoin,
+  NearIntentsStarknetProblem,
+  NearIntentsStarknetQuote,
+  NearIntentsStarknetQuoteRequest,
+  NearIntentsStarknetStatus,
+} from "./utils/near-intents-starknet.js";
 export { detectPasskeySupport } from "./utils/passkey-support.js";
 export type { PasskeySupport } from "./utils/passkey-support.js";
 export { describeWalletFailure, isPasskeyCancelled, passkeyUnsupportedReason } from "./utils/wallet-failure.js";

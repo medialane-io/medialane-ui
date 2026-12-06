@@ -1,22 +1,14 @@
 "use client";
 
-import { useState } from "react";
 import Image from "../image.js";
 import { AddressQr } from "./address-qr.js";
-import { CopyIcon } from "./copy-icon.js";
+import { CopyAddress } from "./copy-address.js";
 import { useT } from "../../i18n/provider.js";
 
 /** "Receive from Starknet wallet": the account's Starknet address to copy, share or scan. */
 export function ReceiveCard({ address }: { address: string }) {
   const t = useT();
-  const [copied, setCopied] = useState(false);
   const canShare = typeof navigator !== "undefined" && !!navigator.share;
-
-  const copy = () => {
-    navigator.clipboard?.writeText(address).catch(() => {});
-    setCopied(true);
-    setTimeout(() => setCopied(false), 1500);
-  };
 
   const share = () => {
     navigator.share?.({ text: address }).catch(() => {});
@@ -26,17 +18,7 @@ export function ReceiveCard({ address }: { address: string }) {
     <div className="flex flex-col gap-4">
       <p className="text-center text-sm text-muted-foreground">{t("Receive assets with your address:")}</p>
 
-      <button
-        onClick={copy}
-        className="flex items-center justify-center gap-2 rounded-2xl bg-foreground/[0.06] px-4 py-3.5 text-center transition-colors active:bg-foreground/[0.1]"
-      >
-        <span className="break-all font-mono text-sm font-medium">{address}</span>
-        {copied ? (
-          <span className="shrink-0 text-xs font-semibold text-muted-foreground">{t("Copied ✓")}</span>
-        ) : (
-          <CopyIcon className="shrink-0 opacity-50" />
-        )}
-      </button>
+      <CopyAddress address={address} />
 
       {canShare && (
         <button
