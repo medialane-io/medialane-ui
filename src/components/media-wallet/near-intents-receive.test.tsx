@@ -40,7 +40,8 @@ afterEach(() => {
 const renderForm = () =>
   render(
     <SWRConfig value={{ provider: () => new Map(), errorRetryInterval: 10 }}>
-      <NearIntentsReceive api="/api/near-intents/starknet" address={ADDRESS} onBack={() => {}} />
+      <div id="media-wallet-canvas" />
+      <NearIntentsReceive api="/api/near-intents/starknet" address={ADDRESS} onBack={() => {}} onClose={() => {}} />
     </SWRConfig>,
   );
 
