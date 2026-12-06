@@ -4,7 +4,8 @@
 
 ### Changed
 
-- "Receive with NEAR Intents": the refund address hint reads "Use your personal wallet on Base. Any USDC refund goes there."
+- "Receive with NEAR Intents" is now "Ramp funds with NEAR Intents".
+- "Ramp funds with NEAR Intents": the refund address hint reads "Use your personal wallet on Base. Any USDC refund goes there."
 
 ## [0.422.0] — 2026-12-06
 

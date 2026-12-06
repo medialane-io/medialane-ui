@@ -40,7 +40,7 @@ export function FundAccountPanel({ address, onClose, onSend }: { address: string
   const nearIntentsApi = starknetFunding?.nearIntentsStarknetApi;
   if (view === "near-intents-receive" && nearIntentsApi) {
     return (
-      <ActionModal title={t("Receive with NEAR Intents")} onClose={onClose}>
+      <ActionModal title={t("Ramp funds with NEAR Intents")} onClose={onClose}>
         <NearIntentsReceive api={nearIntentsApi} address={address} onBack={() => setView("options")} />
       </ActionModal>
     );
@@ -68,7 +68,7 @@ export function FundAccountPanel({ address, onClose, onSend }: { address: string
           onClick={() => setView("starknet-receive")}
         />
         {nearIntentsApi && (
-          <FundingRow label={t("Receive with NEAR Intents")} icon={<Shuffle className="h-5 w-5" />} onClick={() => setView("near-intents-receive")} />
+          <FundingRow label={t("Ramp funds with NEAR Intents")} icon={<Shuffle className="h-5 w-5" />} onClick={() => setView("near-intents-receive")} />
         )}
         {ramp && <FundingRow label={t("Add money with Ramp")} icon={<CreditCard className="h-5 w-5" />} href={ramp} />}
         {moonPay && <FundingRow label={t("Add money with MoonPay")} icon={<CreditCard className="h-5 w-5" />} href={moonPay} />}

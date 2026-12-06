@@ -36,7 +36,7 @@ interface Deposit {
 }
 
 /**
- * "Receive with NEAR Intents": send a coin from another network and receive
+ * "Ramp funds with NEAR Intents": send a coin from another network and receive
  * STRK in the Starknet account `address`. `api` is the app's NEAR Intents route.
  */
 export function NearIntentsReceive({ api, address, onBack }: { api: string; address: string; onBack: () => void }) {

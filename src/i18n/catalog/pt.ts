@@ -101,7 +101,7 @@ const pt: Catalog = {
   "Converting to STRK…": "Convertendo para STRK…",
   "NEAR Intents can't do this transfer right now. Try another amount or coin.": "O NEAR Intents não pode fazer esta transferência agora. Tente outro valor ou moeda.",
   "Not a valid address on {network}.": "Não é um endereço válido na rede {network}.",
-  "Receive with NEAR Intents": "Receber com NEAR Intents",
+  "Ramp funds with NEAR Intents": "Ramp de fundos com NEAR Intents",
   "Choose Starknet as the network and copy the address.": "Escolha a rede Starknet e copie o endereço.",
   "Choose Starknet as the network.": "Escolha a rede Starknet.",
   "How to transfer crypto to your wallet account": "Como transferir cripto para sua carteira",
