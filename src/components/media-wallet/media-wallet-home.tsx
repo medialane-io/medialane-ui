@@ -82,8 +82,7 @@ export function MediaWalletHome({
   const totalUsd = WALLET_TOKENS.reduce((sum, t) => sum + usd(t.symbol), 0);
   const heldTokens = WALLET_TOKENS.filter((t) => (balances[t.symbol].rawBalance ?? 0n) > 0n);
 
-  const strkBalance = balances.STRK.rawBalance;
-  const funded = strkBalance != null && strkBalance > 0n;
+  const funded = heldTokens.length > 0;
   const canSend = isDeployed === true && funded;
 
   const goLaunch = () => {

@@ -8,12 +8,14 @@ const { cleanup, fireEvent, render, waitFor } = await import("@testing-library/r
 const { MediaWalletHome } = await import("./media-wallet-home.js");
 const { MediaWalletAppContext } = await import("./types.js");
 const { MedialaneAppProvider } = await import("../medialane-app.js");
+import { getTokenBySymbol } from "@medialane/sdk";
 import type { MediaWalletAppProps } from "./types.js";
 import type { MedialaneApp } from "../medialane-app.js";
 
 afterEach(() => {
   cleanup();
   ownedTokens = [];
+  heldToken = null;
 });
 
 const app = (over: Partial<MediaWalletAppProps>): MediaWalletAppProps =>
@@ -27,11 +29,14 @@ const app = (over: Partial<MediaWalletAppProps>): MediaWalletAppProps =>
   }) as unknown as MediaWalletAppProps;
 
 let ownedTokens: unknown[] = [];
+let heldToken: string | null = null;
 
 const medialaneApp = {
   getClient: () => ({
     api: { tokens: { ownedBy: async () => ({ data: ownedTokens }) } },
-    provider: { callContract: async () => ["0x0", "0x0"] },
+    provider: {
+      callContract: async ({ contractAddress }: { contractAddress: string }) => [contractAddress === heldToken ? "0x4c4b40" : "0x0", "0x0"],
+    },
   }),
   getSigner: () => { throw new Error("unused"); },
   walletAddress: null,
@@ -151,4 +156,12 @@ test("Receive from Starknet wallet shows the address, and Back returns to the op
   fireEvent.click(getByLabelText("Back"));
   expect(queryByText(ADDRESS)).toBeNull();
   expect(getByText("Receive from Starknet wallet")).toBeTruthy();
+});
+
+test("an account that holds only USDC can send it", async () => {
+  heldToken = getTokenBySymbol("USDC")!.address;
+  const { findByText } = renderHome(
+    app({ useWalletSession: () => ({ address: "0x36a8000000000000000000000000000000000040f4", hasWallet: true, isDeployed: true, signer: null }) } as never),
+  );
+  expect((await findByText("Send")).closest("button")?.disabled).toBe(false);
 });
