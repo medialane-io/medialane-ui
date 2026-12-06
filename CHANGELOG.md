@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.422.0] — 2026-12-06
+
+### Added
+
+- Two guides in "Fund your account", with steps for money in and out: "Send or receive from your exchange (Binance, Kraken)" and "How to transfer crypto to your wallet account".
+
+### Fixed
+
+- The wallet home shows Send and Receive for an account that holds any of its tokens, not only STRK.
+
 ## [0.421.0] — 2026-12-06
 
 ### Added
