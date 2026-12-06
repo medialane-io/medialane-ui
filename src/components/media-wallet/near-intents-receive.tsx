@@ -2,13 +2,14 @@
 
 import { useEffect, useId, useState } from "react";
 import useSWR from "swr";
-import { ChevronDown } from "lucide-react";
+import { ChevronDown, Clock } from "lucide-react";
 import { ActionButton } from "../action-button.js";
 import { CurrencyIcon } from "../currency-icon.js";
+import { ActionModal } from "./action-modal.js";
 import { AddressQr } from "./address-qr.js";
-import { BackButton } from "./back-button.js";
 import { CopyAddress } from "./copy-address.js";
-import { FundingRow } from "./funding-row.js";
+import { FundingNote } from "./funding-note.js";
+import { FundingRow, FundingRows } from "./funding-row.js";
 import { useT } from "../../i18n/provider.js";
 import { useFormat } from "../../i18n/use-format.js";
 import { useDebouncedValue } from "../../utils/use-debounced-value.js";
@@ -39,7 +40,12 @@ interface Deposit {
  * "Ramp funds with NEAR Intents": send a coin from another network and receive
  * STRK in the Starknet account `address`. `api` is the app's NEAR Intents route.
  */
-export function NearIntentsReceive({ api, address, onBack }: { api: string; address: string; onBack: () => void }) {
+export function NearIntentsReceive({ api, address, onBack, onClose }: {
+  api: string;
+  address: string;
+  onBack: () => void;
+  onClose: () => void;
+}) {
   const t = useT();
   const id = useId();
   const [coin, setCoin] = useState<NearIntentsStarknetCoin>(NEAR_INTENTS_STARKNET_COINS[0]);
@@ -60,33 +66,36 @@ export function NearIntentsReceive({ api, address, onBack }: { api: string; addr
     { shouldRetryOnError: false, revalidateOnFocus: false },
   );
 
+  const title = t("Ramp funds with NEAR Intents");
+
   if (deposit) {
     return (
-      <div className="flex flex-col gap-3">
-        <BackButton onBack={onBack} />
+      <ActionModal title={title} onBack={onBack} onClose={onClose}>
         <NearIntentsDeposit api={api} deposit={deposit} onRestart={() => setDeposit(null)} />
-      </div>
+      </ActionModal>
     );
   }
 
   if (choosingCoin) {
     return (
-      <div className="flex max-h-[60vh] flex-col gap-2 overflow-y-auto">
-        <BackButton onBack={() => setChoosingCoin(false)} />
-        {NEAR_INTENTS_STARKNET_COINS.map((option) => (
-          <FundingRow
-            key={option.id}
-            label={t("{symbol} on {network}", { symbol: option.symbol, network: option.network })}
-            icon={<CurrencyIcon symbol={option.symbol} size={20} />}
-            onClick={() => {
-              if (option.network !== coin.network) setRefundTo("");
-              setCoin(option);
-              setCreateError(null);
-              setChoosingCoin(false);
-            }}
-          />
-        ))}
-      </div>
+      <ActionModal title={t("You send")} onBack={() => setChoosingCoin(false)} onClose={onClose}>
+        <FundingRows>
+          {NEAR_INTENTS_STARKNET_COINS.map((option) => (
+            <FundingRow
+              key={option.id}
+              label={t("{symbol} on {network}", { symbol: option.symbol, network: option.network })}
+              icon={<CurrencyIcon symbol={option.symbol} size={32} />}
+              tone="none"
+              onClick={() => {
+                if (option.network !== coin.network) setRefundTo("");
+                setCoin(option);
+                setCreateError(null);
+                setChoosingCoin(false);
+              }}
+            />
+          ))}
+        </FundingRows>
+      </ActionModal>
     );
   }
 
@@ -108,78 +117,79 @@ export function NearIntentsReceive({ api, address, onBack }: { api: string; addr
   };
 
   return (
-    <div className="flex flex-col gap-4">
-      <BackButton onBack={onBack} />
-      <p className="text-sm text-muted-foreground">{t("Send crypto from another network. It arrives as STRK.")}</p>
+    <ActionModal title={title} onBack={onBack} onClose={onClose}>
+      <div className="flex flex-col gap-4">
+        <p className="text-sm text-muted-foreground">{t("Send crypto from another network. It arrives as STRK.")}</p>
 
-      <div className="flex flex-col gap-1.5">
-        <label htmlFor={`${id}-amount`} className="px-1 text-xs font-semibold text-muted-foreground">{t("You send")}</label>
-        <input
-          id={`${id}-amount`}
-          value={amount}
-          onChange={(e) => {
-            setAmount(normalizeCoinAmount(e.target.value));
-            setCreateError(null);
-          }}
-          placeholder="0.00"
-          inputMode="decimal"
-          autoComplete="off"
-          className={INPUT}
-        />
-        <button
-          onClick={() => setChoosingCoin(true)}
-          className="flex items-center gap-2 rounded-2xl bg-foreground/[0.06] px-4 py-3 text-sm font-semibold transition-colors hover:bg-foreground/[0.1]"
-        >
-          <CurrencyIcon symbol={coin.symbol} size={18} />
-          <span className="flex-1 text-left">{t("{symbol} on {network}", { symbol: coin.symbol, network: coin.network })}</span>
-          <ChevronDown className="h-4 w-4 opacity-50" />
-        </button>
-        {problem?.problem === "amount-too-low" && (
-          <p className="px-1 text-xs text-destructive">
-            {problem.minimum
-              ? t("Send at least {minimum} {symbol}.", { minimum: problem.minimum, symbol: coin.symbol })
-              : t("This amount is too small.")}
-          </p>
+        <div className="flex flex-col gap-1.5">
+          <label htmlFor={`${id}-amount`} className="px-1 text-xs font-semibold text-muted-foreground">{t("You send")}</label>
+          <input
+            id={`${id}-amount`}
+            value={amount}
+            onChange={(e) => {
+              setAmount(normalizeCoinAmount(e.target.value));
+              setCreateError(null);
+            }}
+            placeholder="0.00"
+            inputMode="decimal"
+            autoComplete="off"
+            className={INPUT}
+          />
+          <button
+            onClick={() => setChoosingCoin(true)}
+            className="flex items-center gap-2 rounded-2xl bg-foreground/[0.06] px-4 py-3 text-sm font-semibold transition-colors hover:bg-foreground/[0.1]"
+          >
+            <CurrencyIcon symbol={coin.symbol} size={18} />
+            <span className="flex-1 text-left">{t("{symbol} on {network}", { symbol: coin.symbol, network: coin.network })}</span>
+            <ChevronDown className="h-4 w-4 opacity-50" />
+          </button>
+          {problem?.problem === "amount-too-low" && (
+            <p className="px-1 text-xs text-destructive">
+              {problem.minimum
+                ? t("Send at least {minimum} {symbol}.", { minimum: problem.minimum, symbol: coin.symbol })
+                : t("This amount is too small.")}
+            </p>
+          )}
+        </div>
+
+        <div className="flex flex-col gap-1.5">
+          <label htmlFor={`${id}-refund`} className="px-1 text-xs font-semibold text-muted-foreground">{t("Refund address")}</label>
+          <input
+            id={`${id}-refund`}
+            value={refundTo}
+            onChange={(e) => {
+              setRefundTo(e.target.value);
+              setCreateError(null);
+            }}
+            spellCheck={false}
+            autoComplete="off"
+            className={`${INPUT} font-mono`}
+          />
+          {problem?.problem === "refund-address" ? (
+            <p className="px-1 text-xs text-destructive">{t("Not a valid address on {network}.", { network: coin.network })}</p>
+          ) : (
+            <p className="px-1 text-xs text-muted-foreground">
+              {t("Use your personal wallet on {network}. Any {symbol} refund goes there.", { network: coin.network, symbol: coin.symbol })}
+            </p>
+          )}
+        </div>
+
+        <div className="flex items-center justify-between gap-3 rounded-2xl bg-brand-blue/[0.06] px-4 py-3 text-sm dark:bg-brand-blue/20">
+          <span className="shrink-0 text-muted-foreground">{t("You receive")}</span>
+          <span className="text-right font-semibold tabular-nums">
+            {price.data ? <StrkAmount quote={price.data} /> : filled && !problem ? "…" : "—"}
+          </span>
+        </div>
+
+        {problem?.problem === "unavailable" && (
+          <p className="px-1 text-xs text-destructive">{t("NEAR Intents can't do this transfer right now. Try another amount or coin.")}</p>
         )}
+
+        <ActionButton solid big onClick={create} disabled={!price.data || creating} className="w-full">
+          {t("Continue")}
+        </ActionButton>
       </div>
-
-      <div className="flex flex-col gap-1.5">
-        <label htmlFor={`${id}-refund`} className="px-1 text-xs font-semibold text-muted-foreground">{t("Refund address")}</label>
-        <input
-          id={`${id}-refund`}
-          value={refundTo}
-          onChange={(e) => {
-            setRefundTo(e.target.value);
-            setCreateError(null);
-          }}
-          spellCheck={false}
-          autoComplete="off"
-          className={`${INPUT} font-mono`}
-        />
-        {problem?.problem === "refund-address" ? (
-          <p className="px-1 text-xs text-destructive">{t("Not a valid address on {network}.", { network: coin.network })}</p>
-        ) : (
-          <p className="px-1 text-xs text-muted-foreground">
-            {t("Use your personal wallet on {network}. Any {symbol} refund goes there.", { network: coin.network, symbol: coin.symbol })}
-          </p>
-        )}
-      </div>
-
-      <div className="flex items-center justify-between gap-3 rounded-2xl bg-foreground/[0.05] px-4 py-3 text-sm">
-        <span className="shrink-0 text-muted-foreground">{t("You receive")}</span>
-        <span className="text-right font-semibold tabular-nums">
-          {price.data ? <StrkAmount quote={price.data} /> : filled && !problem ? "…" : "—"}
-        </span>
-      </div>
-
-      {problem?.problem === "unavailable" && (
-        <p className="px-1 text-xs text-destructive">{t("NEAR Intents can't do this transfer right now. Try another amount or coin.")}</p>
-      )}
-
-      <ActionButton big onClick={create} disabled={!price.data || creating} className="w-full">
-        {t("Continue")}
-      </ActionButton>
-    </div>
+    </ActionModal>
   );
 }
 
@@ -214,7 +224,7 @@ function NearIntentsDeposit({ api, deposit, onRestart }: { api: string; deposit:
   }, [sendBy]);
 
   const restart = (
-    <ActionButton big onClick={onRestart} className="w-full">
+    <ActionButton solid big onClick={onRestart} className="w-full">
       {t("Start again")}
     </ActionButton>
   );
@@ -260,12 +270,12 @@ function NearIntentsDeposit({ api, deposit, onRestart }: { api: string; deposit:
       </p>
       <CopyAddress address={depositAddress} />
       <AddressQr value={depositAddress} size={160} />
-      <p className="text-center text-sm font-semibold text-brand-orange">
+      <FundingNote tone="orange" icon={<Clock className="h-5 w-5 text-brand-orange" />}>
         {t("Use {network} only. Send before {time}.", {
           network: coin.network,
           time: format.dateTime(sendBy, { hour: "numeric", minute: "2-digit" }),
         })}
-      </p>
+      </FundingNote>
       <div className="flex flex-col gap-1 text-center text-xs text-muted-foreground">
         <p>
           {t("You receive")} <StrkAmount quote={quote} />

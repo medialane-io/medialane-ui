@@ -121,7 +121,6 @@ const pt: Catalog = {
   "Send to {exchange}": "Enviar para a {exchange}",
   "To get cash, sell it in {exchange} and withdraw to your bank, where available.": "Para receber em dinheiro, venda na {exchange} e saque para seu banco, onde disponível.",
   "Transfer crypto": "Transferir cripto",
-  "Use Starknet only. Funds sent on another network may be lost.": "Use somente a rede Starknet. Fundos enviados por outra rede podem ser perdidos.",
   "Your exchange": "Sua corretora",
   "Refund address": "Endereço de reembolso",
   "Request any Starknet NFT collection on Medialane.": "Solicite qualquer coleção de NFT da Starknet na Medialane.",

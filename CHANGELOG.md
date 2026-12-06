@@ -4,6 +4,8 @@
 
 ### Changed
 
+- "Fund your account", its guides and NEAR Intents use the command menu's rows and brand tiles, numbered steps, soft brand notes and solid main buttons. "How to fund your account" is a row like the others.
+- `ActionModal` takes `onBack` to show a back arrow beside the title, and moving between panels no longer flickers.
 - "Receive with NEAR Intents" is now "Ramp funds with NEAR Intents".
 - "Ramp funds with NEAR Intents": the refund address hint reads "Use your personal wallet on Base. Any USDC refund goes there."
 

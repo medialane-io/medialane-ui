@@ -3,14 +3,17 @@
 import { useState, type ReactNode } from "react";
 import { ArrowDown, ArrowUp } from "lucide-react";
 import { ActionButton } from "../action-button.js";
-import { BackButton } from "./back-button.js";
+import { IconTile } from "../icon-tile.js";
+import { ActionModal } from "./action-modal.js";
 import { CopyAddress } from "./copy-address.js";
-import { FundingRow } from "./funding-row.js";
+import { StarknetOnlyNote } from "./funding-note.js";
+import { FundingRow, FundingRows } from "./funding-row.js";
 import { useT } from "../../i18n/provider.js";
 
 export interface FundingGuideProps {
   address: string;
   onBack: () => void;
+  onClose: () => void;
   /** Opens the wallet's Send screen. Leave out when the account can't send. */
   onSend?: () => void;
 }
@@ -55,7 +58,7 @@ export function ExchangeGuide(props: FundingGuideProps) {
     },
   ]);
 
-  return <GuideList guides={guides} {...props} />;
+  return <GuideList title={t("Your exchange")} guides={guides} {...props} />;
 }
 
 /** "How to transfer crypto to your wallet account": the steps from and to another wallet. */
@@ -63,6 +66,7 @@ export function TransferGuide(props: FundingGuideProps) {
   const t = useT();
   return (
     <GuideList
+      title={t("Transfer crypto")}
       guides={[
         {
           label: t("Receive from another wallet"),
@@ -99,47 +103,37 @@ function AddressStep({ address }: { address: string }) {
   );
 }
 
-function GuideList({ guides, onBack, onSend }: FundingGuideProps & { guides: Guide[] }) {
+function GuideList({ title, guides, onBack, onClose, onSend }: FundingGuideProps & { title: string; guides: Guide[] }) {
   const t = useT();
   const [open, setOpen] = useState<number | null>(null);
   const guide = open === null ? null : guides[open];
 
-  if (!guide) {
-    return (
-      <div className="flex flex-col gap-3">
-        <BackButton onBack={onBack} />
-        <div className="flex flex-col gap-2">
-          {guides.map(({ label, direction }, index) => (
-            <FundingRow
-              key={label}
-              label={label}
-              icon={direction === "in" ? <ArrowDown className="h-5 w-5" /> : <ArrowUp className="h-5 w-5" />}
-              onClick={() => setOpen(index)}
-            />
-          ))}
-        </div>
-      </div>
-    );
-  }
-
   return (
-    <div className="flex flex-col gap-4">
-      <BackButton onBack={() => setOpen(null)} />
-      <h3 className="text-sm font-semibold">{guide.label}</h3>
-      <ol className="flex flex-col gap-3 text-sm leading-relaxed text-muted-foreground">
-        {guide.steps.map((step, index) => (
-          <li key={index} className="flex gap-3">
-            <span className="font-semibold tabular-nums text-foreground">{index + 1}</span>
-            <div className="min-w-0 flex-1">{step}</div>
-          </li>
-        ))}
-      </ol>
-      <p className="text-xs font-semibold text-brand-orange">{t("Use Starknet only. Funds sent on another network may be lost.")}</p>
-      {guide.direction === "out" && onSend && (
-        <ActionButton big onClick={onSend} className="w-full">
-          {t("Send")}
-        </ActionButton>
+    <ActionModal title={guide?.label ?? title} onBack={guide ? () => setOpen(null) : onBack} onClose={onClose}>
+      {guide ? (
+        <div className="flex flex-col gap-5">
+          <ol className="flex flex-col gap-3.5">
+            {guide.steps.map((step, index) => (
+              <li key={index} className="flex gap-3">
+                <IconTile size="sm" className="h-7 w-7 tabular-nums">{index + 1}</IconTile>
+                <div className="min-w-0 flex-1 pt-1 text-sm leading-snug text-foreground/90">{step}</div>
+              </li>
+            ))}
+          </ol>
+          <StarknetOnlyNote />
+          {guide.direction === "out" && onSend && (
+            <ActionButton solid big onClick={onSend} className="w-full">
+              {t("Send")}
+            </ActionButton>
+          )}
+        </div>
+      ) : (
+        <FundingRows>
+          {guides.map(({ label, direction }, index) => (
+            <FundingRow key={label} label={label} icon={direction === "in" ? <ArrowDown /> : <ArrowUp />} onClick={() => setOpen(index)} />
+          ))}
+        </FundingRows>
       )}
-    </div>
+    </ActionModal>
   );
 }
