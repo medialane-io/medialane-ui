@@ -158,8 +158,8 @@ test("after the time to send by, the address is no longer shown, even if the pho
   const view = await toDeposit();
   expect(view.getByText(DEPOSIT)).toBeTruthy();
   setSystemTime(Date.parse(sendBy));
-  await waitFor(() => expect(view.queryByText(DEPOSIT)).toBeNull(), { timeout: 3000 });
-  expect(view.getByText("This address has expired. Don't send to it.")).toBeTruthy();
+  await view.findByText("This address has expired. Don't send to it.", {}, { timeout: 3000 });
+  expect(view.queryByText(DEPOSIT)).toBeNull();
   fireEvent.click(view.getByText("Start again"));
   expect(view.getByLabelText("You send")).toBeTruthy();
 });
