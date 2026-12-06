@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, expect, mock, test } from "bun:test";
+import { afterEach, beforeEach, expect, mock, setSystemTime, test } from "bun:test";
 import type { NearIntentsStarknetQuoteRequest } from "../../utils/near-intents-starknet.js";
 
 mock.module("next/image", () => ({ default: () => <span /> }));
@@ -32,6 +32,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+  setSystemTime();
   cleanup();
   globalThis.fetch = realFetch;
 });
@@ -153,15 +154,26 @@ test("the address goes away once the money arrives or comes back", async () => {
   }
 });
 
-test("after the time to send by, the address is no longer shown", async () => {
-  sendBy = new Date(Date.now() + 300).toISOString();
+test("after the time to send by, the address is no longer shown, even if the phone slept until then", async () => {
+  const view = await toDeposit();
+  expect(view.getByText(DEPOSIT)).toBeTruthy();
+  setSystemTime(Date.parse(sendBy));
+  await waitFor(() => expect(view.queryByText(DEPOSIT)).toBeNull(), { timeout: 3000 });
+  expect(view.getByText("This address has expired. Don't send to it.")).toBeTruthy();
+  fireEvent.click(view.getByText("Start again"));
+  expect(view.getByLabelText("You send")).toBeTruthy();
+});
+
+test("an address that has already expired is never shown", async () => {
+  sendBy = new Date(Date.now() - 1000).toISOString();
   const view = renderForm();
   fill(view);
   await view.findByText(/768\.67 STRK/);
   fireEvent.click(view.getByText("Continue"));
-  await view.findByText(DEPOSIT);
-  await waitFor(() => expect(view.queryByText(DEPOSIT)).toBeNull());
-  expect(view.getByText("This address has expired. Don't send to it.")).toBeTruthy();
-  fireEvent.click(view.getByText("Start again"));
-  expect(view.getByLabelText("You send")).toBeTruthy();
+  const shown: boolean[] = [];
+  const observer = new MutationObserver(() => shown.push(view.queryByText(DEPOSIT) !== null));
+  observer.observe(view.container, { childList: true, subtree: true });
+  await view.findByText("This address has expired. Don't send to it.");
+  observer.disconnect();
+  expect(shown).not.toContain(true);
 });

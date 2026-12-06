@@ -206,10 +206,11 @@ function NearIntentsDeposit({ api, deposit, onRestart }: { api: string; deposit:
     { refreshInterval: (latest) => (latest === "done" || latest === "refunded" || latest === "failed" ? 0 : STATUS_REFRESH_MS) },
   );
 
-  const [expired, setExpired] = useState(false);
+  // Reads the clock instead of one long timer, which stops while a phone sleeps.
+  const [expired, setExpired] = useState(() => Date.now() >= Date.parse(sendBy));
   useEffect(() => {
-    const timer = setTimeout(() => setExpired(true), Math.max(0, Date.parse(sendBy) - Date.now()));
-    return () => clearTimeout(timer);
+    const timer = setInterval(() => setExpired(Date.now() >= Date.parse(sendBy)), 1000);
+    return () => clearInterval(timer);
   }, [sendBy]);
 
   const restart = (
