@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.423.0] — 2026-12-06
+
+### Changed
+
+- "Receive with NEAR Intents": the refund address hint reads "Use your personal wallet on Base. Any USDC refund goes there."
+
 ## [0.422.0] — 2026-12-06
 
 ### Added

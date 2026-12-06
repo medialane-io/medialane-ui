@@ -271,7 +271,7 @@ const pt: Catalog = {
   "You can close this. Your STRK arrives on its own.": "Você pode fechar esta janela. Seu STRK chega automaticamente.",
   "You receive": "Você recebe",
   "You send": "Você envia",
-  "Your own wallet on {network}, not an exchange. Your {symbol} goes back there if it can't be converted.": "Sua própria carteira na rede {network}, não uma corretora. Seu {symbol} volta para lá se não puder ser convertido.",
+  "Use your personal wallet on {network}. Any {symbol} refund goes there.": "Use sua carteira pessoal na rede {network}. Qualquer reembolso em {symbol} vai para lá.",
   "Your STRK is in your account.": "Seu STRK está na sua conta.",
   "Your {symbol} was sent back to your refund address.": "Seu {symbol} foi devolvido ao seu endereço de reembolso.",
   "{quantity} copies": "{quantity} cópias",

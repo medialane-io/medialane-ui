@@ -160,7 +160,7 @@ export function NearIntentsReceive({ api, address, onBack }: { api: string; addr
           <p className="px-1 text-xs text-destructive">{t("Not a valid address on {network}.", { network: coin.network })}</p>
         ) : (
           <p className="px-1 text-xs text-muted-foreground">
-            {t("Your own wallet on {network}, not an exchange. Your {symbol} goes back there if it can't be converted.", { network: coin.network, symbol: coin.symbol })}
+            {t("Use your personal wallet on {network}. Any {symbol} refund goes there.", { network: coin.network, symbol: coin.symbol })}
           </p>
         )}
       </div>
