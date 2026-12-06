@@ -164,7 +164,13 @@ export function MediaWalletHome({
         </Link>
       )}
 
-      {panel === "fund-account" && address && <FundAccountPanel address={address} onClose={() => setPanel(null)} />}
+      {panel === "fund-account" && address && (
+        <FundAccountPanel
+          address={address}
+          onClose={() => setPanel(null)}
+          onSend={canSend ? () => onNavigate({ name: "send" }) : undefined}
+        />
+      )}
 
       {heldTokens.length > 0 && (
         <section>

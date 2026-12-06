@@ -158,6 +158,17 @@ test("Receive from Starknet wallet shows the address, and Back returns to the op
   expect(getByText("Receive from Starknet wallet")).toBeTruthy();
 });
 
+test("the exchange and transfer guides open in the panel, and Back returns to the options", async () => {
+  const { findByText, getByText, getByLabelText } = renderFundAccount(app({}));
+  fireEvent.click(await findByText("Send or receive from your exchange (Binance, Kraken)"));
+  expect(getByText("Receive from Binance")).toBeTruthy();
+  fireEvent.click(getByLabelText("Back"));
+  fireEvent.click(getByText("How to transfer crypto to your wallet account"));
+  expect(getByText("Receive from another wallet")).toBeTruthy();
+  fireEvent.click(getByLabelText("Back"));
+  expect(getByText("Receive from Starknet wallet")).toBeTruthy();
+});
+
 test("an account that holds only USDC can send it", async () => {
   heldToken = getTokenBySymbol("USDC")!.address;
   const { findByText } = renderHome(
