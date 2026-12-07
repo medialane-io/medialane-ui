@@ -802,7 +802,7 @@ const pt: Catalog = {
   "Point values can change over time.": "Os valores de pontos podem mudar com o tempo.",
   "Portfolio": "Portfólio",
   "Posting your comment…": "Publicando seu comentário…",
-  "Posts": "Publicações",
+  "Posts": "Posts",
   "Prepare": "Preparar",
   "Prepare claim": "Preparando a coleta",
   "Prepare comment": "Preparar comentário",

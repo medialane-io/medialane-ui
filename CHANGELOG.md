@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.424.0] — 2026-12-07
+
+### Changed
+
+- "Browse by type" shows all nine types on one line on desktop and as an even 3×3 grid on smaller screens.
+
+### Fixed
+
+- In Portuguese, "Posts" reads "Posts", so it no longer has the same name as "Publicações".
+
 ## [0.423.0] — 2026-12-06
 
 ### Changed

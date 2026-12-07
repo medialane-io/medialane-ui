@@ -14,12 +14,12 @@ export function IpTypeNav() {
     <section className="space-y-4">
       <SectionHeading icon={<LayoutGrid />} title={t("Browse by type")} href="/nft" linkLabel={msg("View all")} />
 
-      <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-3">
+      <div className="grid grid-cols-3 lg:grid-cols-9 gap-3">
         {IP_TYPE_CONFIG.map(({ slug, label, icon: Icon }) => (
           <Link
             key={slug}
             href={`/${slug}`}
-            className="panel group flex flex-col items-center gap-2.5 p-4 hover:bg-card/80 transition-all"
+            className="panel group flex flex-col items-center gap-2.5 px-2 py-4 hover:bg-card/80 transition-all"
           >
             <IconTile>
               <Icon />
