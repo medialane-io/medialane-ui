@@ -16,10 +16,10 @@ import { ResultThumbnail } from "./result-thumbnail.js";
 import { profileIdentity } from "../utils/profile-identity.js";
 import { useSearch } from "../utils/use-search.js";
 import { useT } from "../i18n/provider.js";
+import { CARD_GRID } from "./card-classes.js";
 
 const INPUT_DEBOUNCE_MS = 350;
 const RESULT_LIMIT = 50;
-const GRID = "grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3 sm:gap-4";
 const ROWS = "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2";
 
 function ResultLink({ href, label, description, thumbnail }: { href: string; label: string; description?: string | null; thumbnail: React.ReactNode }) {
@@ -110,7 +110,7 @@ export function SearchPage() {
       )}
 
       {isLoading && (
-        <div className={GRID}>
+        <div className={CARD_GRID}>
           {Array.from({ length: 10 }).map((_, i) => <Skeleton key={i} className="aspect-square w-full rounded-xl" />)}
         </div>
       )}
@@ -156,7 +156,7 @@ export function SearchPage() {
           )}
           {tokens.length > 0 && (
             <Section title={t("Assets")} count={tokens.length}>
-              <div className={GRID}>
+              <div className={CARD_GRID}>
                 {tokens.map((t) => (
                   <AssetCard
                     key={`${t.contractAddress}-${t.tokenId}`}

@@ -23,6 +23,7 @@ import { useT } from "../i18n/provider.js";
 import { useFormat } from "../i18n/use-format.js";
 import { IconTile } from "./icon-tile.js";
 import { useMarketActions as useDefaultMarketActions } from "./marketplace/market-actions.js";
+import { CARD_GRID } from "./card-classes.js";
 
 const PAGE_SIZE = 24;
 
@@ -303,7 +304,7 @@ export function IpTypePage({ slug, useMarketActions = useDefaultMarketActions }:
       </Dialog>
 
       {isInitialLoading ? (
-        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
+        <div className={CARD_GRID}>
           {Array.from({ length: PAGE_SIZE }).map((_, i) => (
             <TokenCardSkeleton key={i} />
           ))}
@@ -331,7 +332,7 @@ export function IpTypePage({ slug, useMarketActions = useDefaultMarketActions }:
         </div>
       ) : (
         <div className="space-y-6">
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
+          <div className={CARD_GRID}>
             {displayed.map((token) => {
               const listing = token.activeOrders?.find((o) => o.offer.itemType === "ERC721" || o.offer.itemType === "ERC1155");
               const isOwner = !!walletAddress && !!token.owner && isSameAddress(token.owner, walletAddress);

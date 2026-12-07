@@ -14,6 +14,7 @@ import { useUsdPrices, usdValueFor } from "../utils/use-usd-prices.js";
 import { emptyMessages } from "../utils/empty-messages.js";
 import { useT } from "../i18n/provider.js";
 import { useMarketActions as useDefaultMarketActions } from "./marketplace/market-actions.js";
+import { CARD_GRID } from "./card-classes.js";
 
 const PAGE_SIZE = 15;
 const BACKEND_PAGE_SIZE = 50;
@@ -125,7 +126,7 @@ function ListingsGridView({ sort = "recent", currency, orderType = "", minPrice,
 
   if (isInitialLoading || (filteredOrders.length === 0 && hasBackendMore)) {
     return (
-      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4">
+      <div className={CARD_GRID}>
         {Array.from({ length: PAGE_SIZE }).map((_, i) => (
           <ListingCardSkeleton key={i} />
         ))}
@@ -151,7 +152,7 @@ function ListingsGridView({ sort = "recent", currency, orderType = "", minPrice,
   return (
     <>
       <div className="space-y-6">
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4">
+        <div className={CARD_GRID}>
           {displayedOrders.map((order) => (
             <MarketplaceListingCard key={order.orderHash} order={order} onBuy={isOwner(order) ? undefined : onBuy} />
           ))}

@@ -12,6 +12,7 @@ import { useUsdPrices } from "../utils/use-usd-prices.js";
 import { useTokensByOwner } from "../utils/use-tokens.js";
 import { useT } from "../i18n/provider.js";
 import { useAssetActions as useDefaultAssetActions } from "./marketplace/portfolio-actions.js";
+import { CARD_GRID } from "./card-classes.js";
 
 export interface PortfolioAssetActions {
   list: (token: ApiToken) => void;
@@ -24,7 +25,6 @@ export interface PortfolioAssetActions {
 export type UsePortfolioAssetActions = (context: { refresh: () => void }) => PortfolioAssetActions;
 
 const PAGE_SIZE = 20;
-const GRID = "grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4";
 
 function usdFor(token: ApiToken, prices: ReturnType<typeof useUsdPrices>): string | null {
   const order = token.activeOrders?.find((o) => o.offer.itemType === "ERC721" || o.offer.itemType === "ERC1155");
@@ -58,12 +58,12 @@ export function PortfolioAssets({ address, useActions = useDefaultAssetActions }
         emptyCta={{ label: t("Create your first NFT"), href: "/launchpad/single-editions" }}
         emptyIcon={<ImageIcon className="h-7 w-7 text-muted-foreground" />}
         skeletonNode={
-          <div className={GRID}>
+          <div className={CARD_GRID}>
             {Array.from({ length: 10 }).map((_, i) => <TokenCardSkeleton key={i} />)}
           </div>
         }
       >
-        <div className={GRID}>
+        <div className={CARD_GRID}>
           {shown.map((token) => (
             <TokenCard
               key={`${token.contractAddress}-${token.tokenId}`}

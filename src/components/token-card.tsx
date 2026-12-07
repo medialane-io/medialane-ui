@@ -22,7 +22,7 @@ import { tokenProfileLink } from "../utils/token-profile-link.js";
 import { useImageUrl } from "../utils/use-image-url.js";
 import { useT } from "../i18n/provider.js";
 import { ActionButton } from "./action-button.js";
-import { CARD_ICON_BUTTON, CARD_MAIN_BUTTON } from "./card-button-classes.js";
+import { CARD_ICON_BUTTON, CARD_MAIN_BUTTON } from "./card-classes.js";
 
 
 

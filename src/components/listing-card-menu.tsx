@@ -5,7 +5,7 @@ import { ExternalLink, Flag, Layers, MoreHorizontal } from "lucide-react";
 import { assetHref, collectionHref, type ApiOrder } from "@medialane/sdk";
 import Link from "./link.js";
 import { ActionButton } from "./action-button.js";
-import { CARD_ICON_BUTTON } from "./card-button-classes.js";
+import { CARD_ICON_BUTTON } from "./card-classes.js";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "./dropdown-menu.js";
 import { ReportDialog } from "./report-dialog.js";
 import { useT } from "../i18n/provider.js";
@@ -20,7 +20,7 @@ export function ListingCardMenu({ order }: { order: ApiOrder }) {
     <>
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          <ActionButton small className={CARD_ICON_BUTTON} onClick={(e) => e.preventDefault()} aria-label={t("More actions")}>
+          <ActionButton small className={CARD_ICON_BUTTON} aria-label={t("More actions")}>
             <MoreHorizontal className="h-4 w-4" />
           </ActionButton>
         </DropdownMenuTrigger>
@@ -38,7 +38,7 @@ export function ListingCardMenu({ order }: { order: ApiOrder }) {
             </Link>
           </DropdownMenuItem>
           <DropdownMenuSeparator />
-          <DropdownMenuItem className="flex items-center gap-2 text-destructive focus:text-destructive" onClick={(e) => { e.preventDefault(); setReportOpen(true); }}>
+          <DropdownMenuItem className="flex items-center gap-2 text-destructive focus:text-destructive" onClick={() => setReportOpen(true)}>
             <Flag className="h-3.5 w-3.5" />
             {t("Report")}
           </DropdownMenuItem>

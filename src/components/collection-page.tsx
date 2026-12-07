@@ -37,6 +37,7 @@ import { useFormat } from "../i18n/use-format.js";
 import { ActionButton } from "./action-button.js";
 import { useMarketActions as useDefaultMarketActions } from "./marketplace/market-actions.js";
 import { useGatedContent } from "../utils/use-gated-content.js";
+import { CARD_GRID } from "./card-classes.js";
 
 export interface CollectionMarketActions {
   buy: (order: ApiOrder) => void;
@@ -51,7 +52,6 @@ export interface CollectionPageSlots {
 }
 
 const PAGE_SIZE = 24;
-const GRID = "grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3 sm:gap-4";
 
 const MINT_HREFS: Partial<Record<string, (contract: string) => string>> = {
   "mip-erc721": () => "/launchpad/single-editions",
@@ -130,7 +130,7 @@ function CollectionItems({ items, activeListings, mintHref, soulbound }: { items
   }, [allTokens, selectedFilters]);
 
   if (isLoading && allTokens.length === 0) {
-    return <div className={GRID}>{Array.from({ length: 8 }).map((_, i) => <AssetCardSkeleton key={i} />)}</div>;
+    return <div className={CARD_GRID}>{Array.from({ length: 8 }).map((_, i) => <AssetCardSkeleton key={i} />)}</div>;
   }
 
   if (allTokens.length === 0) {
@@ -147,7 +147,7 @@ function CollectionItems({ items, activeListings, mintHref, soulbound }: { items
       {visibleTokens.length === 0 ? (
         <EmptyState title={t("No items match these filters")} body={t("Try removing some filters to see more results.")} />
       ) : (
-        <div className={GRID}>
+        <div className={CARD_GRID}>
           {visibleTokens.map((t) => {
             const listing =
               t.activeOrders?.find((o) => o.offer.itemType === "ERC721" || o.offer.itemType === "ERC1155") ?? listingByTokenId.get(t.tokenId);
@@ -223,7 +223,7 @@ export function CollectionPage({ contract, slots }: CollectionPageProps) {
   const { ServiceAction } = slots;
 
   const listingGrid = (items: ApiOrder[], sort: OrderSort, buyable: boolean) => (
-    <div className={GRID}>
+    <div className={CARD_GRID}>
       {sortOrders(items, sort).map((o) => (
         <ListingCard
           key={o.orderHash}
@@ -235,7 +235,7 @@ export function CollectionPage({ contract, slots }: CollectionPageProps) {
       ))}
     </div>
   );
-  const loadingGrid = <div className={GRID}>{Array.from({ length: 8 }).map((_, i) => <ListingCardSkeleton key={i} />)}</div>;
+  const loadingGrid = <div className={CARD_GRID}>{Array.from({ length: 8 }).map((_, i) => <ListingCardSkeleton key={i} />)}</div>;
 
   if (notFound) return <PageContainer className="py-24"><AddToMedialane contract={contract} /></PageContainer>;
 
@@ -285,7 +285,7 @@ export function CollectionPage({ contract, slots }: CollectionPageProps) {
           </div>
 
           <TabsContent value="assets" className="mt-4">
-            {collection ? <CollectionItems items={items} activeListings={activeListings} mintHref={mintHref} soulbound={detectAssetKind(collection.service, collection.standard) === "pop"} /> : collectionLoading ? <div className={GRID}>{Array.from({ length: 8 }).map((_, i) => <AssetCardSkeleton key={i} />)}</div> : null}
+            {collection ? <CollectionItems items={items} activeListings={activeListings} mintHref={mintHref} soulbound={detectAssetKind(collection.service, collection.standard) === "pop"} /> : collectionLoading ? <div className={CARD_GRID}>{Array.from({ length: 8 }).map((_, i) => <AssetCardSkeleton key={i} />)}</div> : null}
           </TabsContent>
 
           <TabsContent value="market" className="mt-4">

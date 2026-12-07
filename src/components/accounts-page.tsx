@@ -16,8 +16,8 @@ import { shortenAddress } from "../utils/address.js";
 import { cn } from "../utils/cn.js";
 import { useT } from "../i18n/provider.js";
 import { IconTile } from "./icon-tile.js";
+import { CARD_GRID } from "./card-classes.js";
 
-const GRID = "grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3 sm:gap-4";
 const CHIP = "shrink-0 rounded-full px-3.5 py-1.5 text-sm font-medium transition-colors bg-background/40";
 
 export function AccountsPage() {
@@ -82,14 +82,14 @@ export function AccountsPage() {
         </div>
 
         {isLoading ? (
-          <div className={GRID}>
+          <div className={CARD_GRID}>
             {Array.from({ length: 10 }).map((_, i) => (
               <AssetCardSkeleton key={i} />
             ))}
           </div>
         ) : accounts.length > 0 ? (
           <>
-            <Stagger className={GRID}>
+            <Stagger className={CARD_GRID}>
               {accounts.map((account) => (
                 <StaggerItem key={account.address}>
                   <AssetCard

@@ -16,7 +16,6 @@ const cards: Record<string, React.ReactElement> = {
   AssetCard: <AssetCard href="/a" name="Work" image={IMG} />,
   TokenCard: <TokenCard token={{ chain: "STARKNET", contractAddress: "0xc1", tokenId: "7", standard: "ERC721", metadata: { name: "Work", image: IMG }, activeOrders: [] } as unknown as ApiToken} />,
   ListingCard: <ListingCard order={{ orderHash: "o", nftContract: "0xc1", nftTokenId: "7", chain: "STARKNET", offer: { itemType: "ERC721" }, price: { formatted: "1", currency: "STRK" }, token: { name: "Work", image: IMG } } as unknown as ApiOrder} />,
-  ListingCardCompact: <ListingCard compact order={{ orderHash: "o", nftContract: "0xc1", nftTokenId: "7", chain: "STARKNET", offer: { itemType: "ERC721" }, price: { formatted: "1", currency: "STRK" }, token: { name: "Work", image: IMG } } as unknown as ApiOrder} />,
   CollectionCard: <CollectionCard collection={{ chain: "STARKNET", contractAddress: "0xc1", name: "Heroes", image: IMG, standard: "ERC721" } as unknown as ApiCollection} />,
   ActivityCard: <ActivityCard activity={{ type: "mint", chain: "STARKNET", nftContract: "0xc1", nftTokenId: "7", timestamp: "2026-01-01T00:00:00Z", token: { name: "Work", image: IMG } } as unknown as ApiActivity} />,
 };

@@ -33,6 +33,7 @@ export function CurrencyIcon({ symbol, size = 16, className, iconsBasePath = "" 
       alt={symbol ?? ""}
       width={size}
       height={size}
+      style={{ width: size, height: size }}
       className={cn("inline-block shrink-0", className)}
       unoptimized
     />
