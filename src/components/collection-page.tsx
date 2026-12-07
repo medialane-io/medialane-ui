@@ -159,7 +159,6 @@ function CollectionItems({ items, activeListings, mintHref, soulbound }: { items
                 image={t.metadata?.image}
                 animationUrl={t.metadata?.animationUrl}
                 live={isLivingRenderCollection(t.chain as Chain, t.contractAddress)}
-                ipType={t.metadata?.ipType}
                 price={listing ? { ...listing.price, usdValue: usdFor(listing, usdPrices) } : null}
                 fallbackId={t.tokenId}
                 indexing={t.metadataStatus === "PENDING" || t.metadataStatus === "FETCHING"}
