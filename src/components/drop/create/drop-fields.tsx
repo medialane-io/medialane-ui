@@ -6,10 +6,11 @@ import { Label } from "../../label.js";
 import { Textarea } from "../../textarea.js";
 import { ToggleGroup } from "../../create-form-primitives.js";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../../select.js";
-import { AI_POLICIES, DERIVATIVES_OPTIONS, IP_TYPES, LICENSE_TYPES } from "../../../data/ip.js";
+import { AI_POLICIES, DERIVATIVES_OPTIONS, LICENSE_TYPES } from "../../../data/ip.js";
 import type { DropDraft, DropDraftErrors } from "../../../utils/drop/draft.js";
 import { collectorPriceLine, type SaleDraft } from "../../../utils/drop/sale.js";
 import { parseAllowlist } from "../../../utils/drop/allowlist.js";
+import { IpTypeOptions } from "../../ip-type-options.js";
 import { useT } from "../../../i18n/provider.js";
 import type { Phrase } from "../../../i18n/translate.js";
 
@@ -142,7 +143,7 @@ export function LicenseFields({ draft, setDraft }: Omit<FieldsProps, "errors">) 
       <Field label={t("Content type")}>
         <Select value={license.ipType} onValueChange={(v) => set({ ipType: v })}>
           <SelectTrigger><SelectValue /></SelectTrigger>
-          <SelectContent>{IP_TYPES.map((type) => <SelectItem key={type} value={type}>{type}</SelectItem>)}</SelectContent>
+          <IpTypeOptions />
         </Select>
       </Field>
     </>

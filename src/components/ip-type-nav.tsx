@@ -5,14 +5,13 @@ import { LayoutGrid } from "lucide-react";
 import { SectionHeading } from "./section-heading.js";
 import { IP_TYPE_CONFIG } from "./ip-type-badge.js";
 import { useT } from "../i18n/provider.js";
-
-import { msg } from "../i18n/translate.js";
 import { IconTile } from "./icon-tile.js";
+
 export function IpTypeNav() {
   const t = useT();
   return (
     <section className="space-y-4">
-      <SectionHeading icon={<LayoutGrid />} title={t("Browse by type")} href="/nft" linkLabel={msg("View all")} />
+      <SectionHeading icon={<LayoutGrid />} title={t("Browse by type")} />
 
       <div className="grid grid-cols-3 lg:grid-cols-9 gap-3">
         {IP_TYPE_CONFIG.map(({ slug, label, icon: Icon }) => (

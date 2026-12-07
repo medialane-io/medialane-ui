@@ -27,8 +27,7 @@ export function DiscoverPage({ useMarketActions = useDefaultMarketActions, heroH
   const { walletAddress } = useMedialaneApp();
   const market = useMarketActions();
   const { stats } = usePlatformStats();
-  const { orders: tickerOrders } = useOrders({ status: "ACTIVE", sort: "recent", limit: 14 });
-  const { orders: feedOrders, isLoading: feedLoading } = useOrders({ status: "ACTIVE", sort: "recent", limit: 10 });
+  const { orders, isLoading: ordersLoading } = useOrders({ status: "ACTIVE", sort: "recent", limit: 14 });
   const { collections: featured, isLoading: featuredLoading } = useCollections(1, 8, true);
   const { collections, isLoading: collectionsLoading } = useCollections(1, 8);
 
@@ -37,7 +36,7 @@ export function DiscoverPage({ useMarketActions = useDefaultMarketActions, heroH
       <div className="space-y-8 sm:space-y-10">
         <DiscoverHero
           stats={stats ?? null}
-          orders={tickerOrders}
+          orders={orders}
           headlineText={heroHeadline}
         />
         <div className="space-y-14 sm:space-y-20">
@@ -58,8 +57,8 @@ export function DiscoverPage({ useMarketActions = useDefaultMarketActions, heroH
         </div>
       </div>
       <DiscoverActivityStrip
-        orders={feedOrders}
-        isLoading={feedLoading}
+        orders={orders.slice(0, 10)}
+        isLoading={ordersLoading}
         marketplaceHref="/marketplace"
         onBuyOrder={market.buy}
         isOwnOrder={(o) => !!walletAddress && !!o.offerer && isSameAddress(o.offerer, walletAddress)}

@@ -8,10 +8,15 @@
 - Asset cards no longer show the IP type icon. `AssetCard` no longer takes `ipType` or `ipTypeBaseUrl`.
 - Cards with a section below the artwork have a hairline around that section.
 - The IP type page shows only the number of assets, with the filter on the right.
+- "Browse by type" no longer has a "View all" link, which opened only NFT.
+- Each IP type has one icon everywhere, from `IP_TYPE_ICONS`.
+- Discover loads recent listings once instead of twice.
 
 ### Fixed
 
 - In Portuguese, "Posts" reads "Posts", so it no longer has the same name as "Publicações".
+- Asset card buttons fit on phones, tablets and small laptops. "View" shows only on cards without a Buy, Offer or Sell button; the artwork still opens the asset.
+- Content types are translated in the create forms and the marketplace filter.
 
 ## [0.423.0] — 2026-12-06
 

@@ -27,7 +27,7 @@ import { TransactionDialog } from "../transaction-dialog.js";
 import { WalletRequired } from "../wallet-required.js";
 import { useMedialaneApp } from "../medialane-app.js";
 import { RewardEarned } from "../rewards/reward-earned.js";
-import { IP_TYPES, LICENSE_TYPES } from "../../data/ip.js";
+import { LICENSE_TYPES } from "../../data/ip.js";
 import { cn } from "../../utils/cn.js";
 import { pinAssetMetadata, uploadJsonToIpfs } from "../../utils/ipfs-upload.js";
 import { runIntentCalls } from "../../utils/run-intent-calls.js";
@@ -37,6 +37,7 @@ import { useToken, useTokenBalance } from "../../utils/use-tokens.js";
 import { useImageUrl } from "../../utils/use-image-url.js";
 import { useTransaction } from "../../utils/use-transaction.js";
 import { invalidatePortfolioCache } from "../../utils/portfolio-cache.js";
+import { IpTypeOptions } from "../ip-type-options.js";
 import { useT } from "../../i18n/provider.js";
 import { msg } from "../../i18n/translate.js";
 import { ActionButton } from "../action-button.js";
@@ -303,7 +304,7 @@ export function RemixMint({ contract, tokenId }: { contract: string; tokenId: st
             <Section title={t("Content type")} icon={<Info className="h-4 w-4" />}>
               <Select value={ipType} onValueChange={setIpType}>
                 <SelectTrigger><SelectValue /></SelectTrigger>
-                <SelectContent>{IP_TYPES.map((t) => <SelectItem key={t} value={t}>{t}</SelectItem>)}</SelectContent>
+                <IpTypeOptions />
               </Select>
             </Section>
 

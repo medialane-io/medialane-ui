@@ -30,13 +30,13 @@ test("a visitor's card shows Offer and Buy when the app handles them", () => {
 
 const views = (html: string) => (html.match(/View<\/a>/g) ?? []).length;
 
-test("the first button always reads View and is never repeated", () => {
+test("View shows only when the card has no Buy, Offer or Sell button", () => {
   expect(views(renderToStaticMarkup(<TokenCard token={token(false)} />))).toBe(1);
   expect(views(renderToStaticMarkup(<TokenCard token={token(true)} />))).toBe(1);
   expect(views(renderToStaticMarkup(<TokenCard token={token(true)} isOwner />))).toBe(1);
-  expect(views(renderToStaticMarkup(<TokenCard token={token(false)} onOffer={() => {}} />))).toBe(1);
-  expect(views(renderToStaticMarkup(<TokenCard token={token(true)} onBuy={() => {}} />))).toBe(1);
-  expect(views(renderToStaticMarkup(<TokenCard token={token(false)} isOwner onList={() => {}} />))).toBe(1);
+  expect(views(renderToStaticMarkup(<TokenCard token={token(false)} onOffer={() => {}} />))).toBe(0);
+  expect(views(renderToStaticMarkup(<TokenCard token={token(true)} onBuy={() => {}} />))).toBe(0);
+  expect(views(renderToStaticMarkup(<TokenCard token={token(false)} isOwner onList={() => {}} />))).toBe(0);
 });
 
 function openMenu(node: React.ReactElement) {

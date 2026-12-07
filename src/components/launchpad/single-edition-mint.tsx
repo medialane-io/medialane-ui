@@ -35,6 +35,7 @@ import { useCollectionsByOwner } from "../../utils/use-collections.js";
 import { useTransaction } from "../../utils/use-transaction.js";
 import { invalidatePortfolioCache } from "../../utils/portfolio-cache.js";
 import type { MetadataField } from "../ip-type-fields.js";
+import { IpTypeOptions } from "../ip-type-options.js";
 import { useT } from "../../i18n/provider.js";
 import { ActionButton } from "../action-button.js";
 import { msg } from "../../i18n/translate.js";
@@ -320,7 +321,7 @@ export function SingleEditionMint({ aside }: { aside?: ReactNode }) {
                   <FormLabel>{t("Content type")}</FormLabel>
                   <Select onValueChange={field.onChange} value={field.value}>
                     <FormControl><SelectTrigger><SelectValue /></SelectTrigger></FormControl>
-                    <SelectContent>{IP_TYPES.map((t) => <SelectItem key={t} value={t}>{t}</SelectItem>)}</SelectContent>
+                    <IpTypeOptions />
                   </Select>
                 </FormItem>
               )} />

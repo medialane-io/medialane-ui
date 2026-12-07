@@ -1,32 +1,17 @@
 "use client";
 
-import {
-  Music, Palette, Film, Camera, Gem,
-  FileText, BookOpen, File, Building, Layers,
-} from "lucide-react";
 import { cn } from "../utils/cn.js";
 import { useT } from "../i18n/provider.js";
 import { IP_TYPE_DATA, IP_TYPE_DATA_MAP } from "../data/ip-types.js";
 import type { IpTypeData } from "../data/ip-types.js";
+import { IP_TYPE_ICONS } from "../data/ip-type-icons.js";
+import type { IPType } from "../data/ip.js";
 
 export interface IpTypeConfig extends IpTypeData {
   icon: React.ElementType;
 }
 
-export const IP_TYPE_CONFIG: IpTypeConfig[] = IP_TYPE_DATA.map((d) => {
-  const icons: Record<string, React.ElementType> = {
-    audio: Music,
-    video: Film,
-    art: Palette,
-    photography: Camera,
-    nft: Gem,
-    rwa: Building,
-    posts: FileText,
-    publications: BookOpen,
-    documents: File,
-  };
-  return { ...d, icon: icons[d.slug] ?? Layers };
-});
+export const IP_TYPE_CONFIG: IpTypeConfig[] = IP_TYPE_DATA.map((d) => ({ ...d, icon: IP_TYPE_ICONS[d.label as IPType] }));
 
 export const IP_TYPE_MAP = Object.fromEntries(
   IP_TYPE_CONFIG.map((c) => [c.slug, c])
