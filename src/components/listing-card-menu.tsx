@@ -4,7 +4,8 @@ import { useState } from "react";
 import { ExternalLink, Flag, Layers, MoreHorizontal } from "lucide-react";
 import { assetHref, collectionHref, type ApiOrder } from "@medialane/sdk";
 import Link from "./link.js";
-import { Button } from "./button.js";
+import { ActionButton } from "./action-button.js";
+import { CARD_ICON_BUTTON } from "./card-button-classes.js";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "./dropdown-menu.js";
 import { ReportDialog } from "./report-dialog.js";
 import { useT } from "../i18n/provider.js";
@@ -19,9 +20,9 @@ export function ListingCardMenu({ order }: { order: ApiOrder }) {
     <>
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          <Button size="sm" variant="soft" className="h-9 w-9 p-0 shrink-0 rounded-xl" onClick={(e) => e.preventDefault()} aria-label={t("More actions")}>
-            <MoreHorizontal className="h-3.5 w-3.5" />
-          </Button>
+          <ActionButton small className={CARD_ICON_BUTTON} onClick={(e) => e.preventDefault()} aria-label={t("More actions")}>
+            <MoreHorizontal className="h-4 w-4" />
+          </ActionButton>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end" className="w-44">
           <DropdownMenuItem asChild>

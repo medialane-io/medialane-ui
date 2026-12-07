@@ -22,6 +22,7 @@ import { tokenProfileLink } from "../utils/token-profile-link.js";
 import { useImageUrl } from "../utils/use-image-url.js";
 import { useT } from "../i18n/provider.js";
 import { ActionButton } from "./action-button.js";
+import { CARD_ICON_BUTTON, CARD_MAIN_BUTTON } from "./card-button-classes.js";
 
 
 
@@ -132,7 +133,7 @@ export function TokenCard({ token, isOwner = false, onReport, usdValue, ...handl
       <div className="rounded-b-2xl border-x border-b border-border/60 px-3 pb-3 flex items-center gap-1.5">
 
         {!hasPrimaryAction && (
-          <ActionButton small asChild className="flex-1">
+          <ActionButton small asChild className={CARD_MAIN_BUTTON}>
             <Link href={assetHref}>
               <ArrowUpRight className="h-4 w-4" />
               {t("View")}
@@ -142,23 +143,23 @@ export function TokenCard({ token, isOwner = false, onReport, usdValue, ...handl
 
         {isOwner ? (
           !listingOrder && onList ? (
-            <ActionButton small icon={<Tag className="h-4 w-4" />} className="flex-1" onClick={(e) => { e.preventDefault(); e.stopPropagation(); onList(token); }}>
+            <ActionButton small icon={<Tag className="h-4 w-4" />} className={CARD_MAIN_BUTTON} onClick={(e) => { e.preventDefault(); e.stopPropagation(); onList(token); }}>
               {t("Sell")}
             </ActionButton>
           ) : null
         ) : listingOrder && onBuy ? (
-          <ActionButton ring small icon={<Zap className="h-4 w-4" />} className="flex-1" onClick={handleBuy}>
+          <ActionButton ring small icon={<Zap className="h-4 w-4" />} className={CARD_MAIN_BUTTON} onClick={handleBuy}>
             {t("Buy")}
           </ActionButton>
         ) : !listingOrder && onOffer ? (
-          <ActionButton small icon={<HandCoins className="h-4 w-4" />} className="flex-1" onClick={handleOffer}>
+          <ActionButton small icon={<HandCoins className="h-4 w-4" />} className={CARD_MAIN_BUTTON} onClick={handleOffer}>
             {t("Offer")}
           </ActionButton>
         ) : null}
 
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <ActionButton small className="w-10 px-0 shrink-0" aria-label={t("More actions")}>
+            <ActionButton small className={CARD_ICON_BUTTON} aria-label={t("More actions")}>
               <MoreHorizontal className="h-4 w-4" />
             </ActionButton>
           </DropdownMenuTrigger>
