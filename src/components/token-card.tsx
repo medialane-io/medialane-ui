@@ -113,7 +113,7 @@ export function TokenCard({ token, isOwner = false, onReport, usdValue, ...handl
           )}
         </div>
 
-        <div className="px-3 pt-2.5 pb-4 flex-1 space-y-1">
+        <div className="border-x border-border/60 px-3 pt-2.5 pb-4 flex-1 space-y-1">
           <p className="text-base font-bold line-clamp-2 leading-snug">{name}</p>
           {soulbound && <SoulboundBadge />}
           {listingOrder && (
@@ -129,7 +129,7 @@ export function TokenCard({ token, isOwner = false, onReport, usdValue, ...handl
         </div>
       </Link>
 
-      <div className="px-3 pb-3 flex items-center gap-1.5">
+      <div className="rounded-b-2xl border-x border-b border-border/60 px-3 pb-3 flex items-center gap-1.5">
 
         <ActionButton small asChild className={hasPrimaryAction ? "shrink-0" : "flex-1"}>
           <Link href={assetHref}>
@@ -286,13 +286,13 @@ export function TokenCardSkeleton() {
   return (
     <div className="rounded-2xl bg-card overflow-hidden flex flex-col w-full">
       <div className="aspect-square w-full animate-pulse bg-foreground/[0.04]" />
-      <div className="px-3 pt-2.5 pb-4 space-y-1">
+      <div className="border-x border-border/60 px-3 pt-2.5 pb-4 space-y-1">
         <div className="h-5 w-3/4 rounded-xl animate-pulse bg-muted" />
         <div className="flex justify-end">
           <div className="h-5 w-16 rounded-xl animate-pulse bg-muted" />
         </div>
       </div>
-      <div className="px-3 pb-3 flex items-center gap-1.5">
+      <div className="rounded-b-2xl border-x border-b border-border/60 px-3 pb-3 flex items-center gap-1.5">
         <div className="h-10 w-[76px] rounded-xl animate-pulse bg-muted shrink-0" />
         <div className="h-10 flex-1 rounded-xl animate-pulse bg-muted" />
         <div className="h-10 w-10 rounded-xl animate-pulse bg-muted shrink-0" />

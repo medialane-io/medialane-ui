@@ -1304,7 +1304,7 @@ const pt: Catalog = {
   "{totalActiveCount} active": "{totalActiveCount} ativos",
   "{totalSupply} claimed": "{totalSupply} coletados",
   "{totalXp} XP": "{totalXp} XP",
-  "{total} assets · {listedCount} market": "{total} ativos · {listedCount} em mercado",
+  "{count} asset": { one: "{count} ativo", other: "{count} ativos" },
   "{value} XP to Lv.{level} {name}": "{value} XP para o Nv. {level} {name}",
   "{value} XP to {name}": "{value} XP para {name}",
   "{value} minted": "{value} emitidos",
