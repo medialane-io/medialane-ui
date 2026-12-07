@@ -5,7 +5,6 @@ import { Archive, Fingerprint, Loader2 } from "lucide-react";
 import { cn } from "../utils/cn.js";
 import { CurrencyIcon, hasCurrencyIcon } from "./currency-icon.js";
 import { formatCompactPrice } from "../utils/format.js";
-import { IpTypeBadge } from "./ip-type-badge.js";
 import { AnimatedTokenMedia } from "./animated-token-media.js";
 import { useImageUrl } from "../utils/use-image-url.js";
 import { useT } from "../i18n/provider.js";
@@ -31,8 +30,6 @@ export interface AssetCardProps {
 
   subtitle?: string | null;
 
-  ipType?: string | null;
-
   price?: AssetCardPrice | null;
 
   fallbackId?: string | null;
@@ -43,7 +40,6 @@ export interface AssetCardProps {
 
   archived?: boolean;
 
-  ipTypeBaseUrl?: string;
   className?: string;
 }
 
@@ -54,13 +50,11 @@ export function AssetCard({
   animationUrl,
   live = false,
   subtitle,
-  ipType,
   price,
   fallbackId,
   indexing = false,
   soulbound = false,
   archived = false,
-  ipTypeBaseUrl = "",
   className,
 }: AssetCardProps) {
   const t = useT();
@@ -75,17 +69,6 @@ export function AssetCard({
         className
       )}
     >
-      {ipType && (
-        <div className="absolute top-2 right-2 z-10">
-          <IpTypeBadge
-            ipType={ipType}
-            size="sm"
-            baseUrl={ipTypeBaseUrl}
-            className="bg-black/40 backdrop-blur-sm"
-          />
-        </div>
-      )}
-
       <Link href={href} className="block relative aspect-square bg-foreground/[0.04] overflow-hidden">
         <AnimatedTokenMedia
           image={resolved}

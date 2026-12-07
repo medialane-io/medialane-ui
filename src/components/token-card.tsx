@@ -12,7 +12,6 @@ import {
 import { formatDisplayPrice } from "../utils/format.js";
 import { CurrencyIcon } from "./currency-icon.js";
 import { PriceDisplay } from "./price-display.js";
-import { IpTypeBadge } from "./ip-type-badge.js";
 import { SoulboundBadge } from "./soulbound-card.js";
 import { isSoulbound } from "../utils/token-kind.js";
 import { AnimatedTokenMedia } from "./animated-token-media.js";
@@ -55,7 +54,6 @@ export function TokenCard({ token, isOwner = false, onReport, usdValue, ...handl
   const name = token.metadata?.name || `Token #${token.tokenId}`;
   const image = resolveImage(token.metadata?.image, { width: 480 });
   const animationUrl = token.metadata?.animationUrl ?? null;
-  const ipType = token.metadata?.ipType;
 
   const listingOrder = archived
     ? undefined
@@ -84,12 +82,6 @@ export function TokenCard({ token, isOwner = false, onReport, usdValue, ...handl
 
   return (
     <div className="rounded-2xl bg-card overflow-hidden group relative flex flex-col w-full">
-      {ipType && (
-        <div className="absolute top-2 right-2 z-10">
-          <IpTypeBadge ipType={ipType as any} size="sm" />
-        </div>
-      )}
-
       <Link href={assetHref} className="flex flex-col flex-1">
 
         <div className="relative aspect-square bg-foreground/[0.04] overflow-hidden shrink-0">

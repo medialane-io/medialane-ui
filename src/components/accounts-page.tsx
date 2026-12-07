@@ -96,7 +96,6 @@ export function AccountsPage() {
                     href={profileHref({ address: account.address })}
                     name={shortenAddress(account.address, 6)}
                     image={account.image}
-                    ipType={account.ipType}
                     fallbackId={account.address.slice(2, 8)}
                   />
                 </StaggerItem>
