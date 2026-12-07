@@ -2,10 +2,11 @@
 
 import { useState, type MutableRefObject } from "react";
 import { Layers } from "lucide-react";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../select.js";
+import { Select, SelectTrigger, SelectValue } from "../select.js";
 import { CollapsibleSection } from "../collapsible-section.js";
 import { IPTypeFields, type MetadataField } from "../ip-type-fields.js";
-import { IP_TYPES, type IPType } from "../../data/ip.js";
+import type { IPType } from "../../data/ip.js";
+import { IpTypeOptions } from "../ip-type-options.js";
 import { useT } from "../../i18n/provider.js";
 
 export function IpTypeSection({
@@ -26,9 +27,7 @@ export function IpTypeSection({
               <label className="text-xs font-medium text-muted-foreground">{t("Content type")}</label>
               <Select value={ipType} onValueChange={(v) => onIpTypeChange(v as IPType)}>
                 <SelectTrigger><SelectValue /></SelectTrigger>
-                <SelectContent>
-                  {IP_TYPES.map((t) => <SelectItem key={t} value={t}>{t}</SelectItem>)}
-                </SelectContent>
+                <IpTypeOptions />
               </Select>
             </div>
             <IPTypeFields

@@ -131,12 +131,14 @@ export function TokenCard({ token, isOwner = false, onReport, usdValue, ...handl
 
       <div className="rounded-b-2xl border-x border-b border-border/60 px-3 pb-3 flex items-center gap-1.5">
 
-        <ActionButton small asChild className={hasPrimaryAction ? "shrink-0" : "flex-1"}>
-          <Link href={assetHref}>
-            <ArrowUpRight className="h-4 w-4" />
-            {t("View")}
-          </Link>
-        </ActionButton>
+        {!hasPrimaryAction && (
+          <ActionButton small asChild className="flex-1">
+            <Link href={assetHref}>
+              <ArrowUpRight className="h-4 w-4" />
+              {t("View")}
+            </Link>
+          </ActionButton>
+        )}
 
         {isOwner ? (
           !listingOrder && onList ? (
@@ -293,7 +295,6 @@ export function TokenCardSkeleton() {
         </div>
       </div>
       <div className="rounded-b-2xl border-x border-b border-border/60 px-3 pb-3 flex items-center gap-1.5">
-        <div className="h-10 w-[76px] rounded-xl animate-pulse bg-muted shrink-0" />
         <div className="h-10 flex-1 rounded-xl animate-pulse bg-muted" />
         <div className="h-10 w-10 rounded-xl animate-pulse bg-muted shrink-0" />
       </div>

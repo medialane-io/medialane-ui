@@ -15,9 +15,10 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from ".
 import { FadeIn } from "../motion-primitives.js";
 import { IPTypeFields, type MetadataField } from "../ip-type-fields.js";
 import { ToggleGroup } from "../create-form-primitives.js";
-import { AI_POLICIES, DERIVATIVES_OPTIONS, IP_TYPES, LICENSE_TYPES, type IPType } from "../../data/ip.js";
+import { AI_POLICIES, DERIVATIVES_OPTIONS, LICENSE_TYPES, type IPType } from "../../data/ip.js";
 import { cn } from "../../utils/cn.js";
 import type { EditionMintValues } from "./edition-mint-schema.js";
+import { IpTypeOptions } from "../ip-type-options.js";
 import { useT } from "../../i18n/provider.js";
 
 interface EditionMintFieldsProps {
@@ -230,11 +231,7 @@ export function EditionMintFields({
                       <FormControl>
                         <SelectTrigger><SelectValue /></SelectTrigger>
                       </FormControl>
-                      <SelectContent>
-                        {IP_TYPES.map((type) => (
-                          <SelectItem key={type} value={type}>{type}</SelectItem>
-                        ))}
-                      </SelectContent>
+                      <IpTypeOptions />
                     </Select>
                   </FormItem>
                 )} />

@@ -1,10 +1,9 @@
 import {
-  Music, Palette, FileText, Hexagon, Clapperboard, Camera,
-  MessageSquare, BookOpen, Building2,
   Music2, AudioLines, Youtube, Video, Twitter, Instagram, Facebook, Globe,
   type LucideIcon,
 } from "lucide-react";
 import type { IPType } from "./ip.js";
+import { IP_TYPE_ICONS } from "./ip-type-icons.js";
 import { msg } from "../i18n/translate.js";
 
 export type EmbedPlatform = "spotify" | "soundcloud" | "youtube" | "tiktok" | "vimeo";
@@ -70,7 +69,7 @@ export const IP_TEMPLATES: Record<IPType, IPTemplate> = {
     type: "Audio",
     label: msg("Audio"),
     description: msg("Music and podcasts"),
-    icon: Music,
+    icon: IP_TYPE_ICONS.Audio,
     color: { bg: "bg-brand-blue/10", text: "text-brand-blue", border: "border-brand-blue/20" },
     embeds: ["spotify", "soundcloud"],
     traitSuggestions: [
@@ -81,7 +80,7 @@ export const IP_TEMPLATES: Record<IPType, IPTemplate> = {
     type: "Video",
     label: msg("Video"),
     description: msg("Films and animations"),
-    icon: Clapperboard,
+    icon: IP_TYPE_ICONS.Video,
     color: { bg: "bg-destructive/10", text: "text-destructive", border: "border-destructive/20" },
     embeds: ["youtube", "tiktok", "vimeo"],
     traitSuggestions: [
@@ -92,7 +91,7 @@ export const IP_TEMPLATES: Record<IPType, IPTemplate> = {
     type: "Art",
     label: msg("Art"),
     description: msg("Artwork and illustrations"),
-    icon: Palette,
+    icon: IP_TYPE_ICONS.Art,
     color: { bg: "bg-brand-purple/10", text: "text-brand-purple", border: "border-brand-purple/20" },
     traitSuggestions: [
       { key: "Medium", placeholder: msg("Oil on canvas") },
@@ -105,7 +104,7 @@ export const IP_TEMPLATES: Record<IPType, IPTemplate> = {
     type: "Photography",
     label: msg("Photography"),
     description: msg("Photography"),
-    icon: Camera,
+    icon: IP_TYPE_ICONS.Photography,
     color: { bg: "bg-brand-orange/10", text: "text-brand-orange", border: "border-brand-orange/20" },
     traitSuggestions: [
       { key: "Camera", placeholder: msg("Sony A7 IV") },
@@ -118,7 +117,7 @@ export const IP_TEMPLATES: Record<IPType, IPTemplate> = {
     type: "Posts",
     label: msg("Posts"),
     description: msg("Articles and essays"),
-    icon: MessageSquare,
+    icon: IP_TYPE_ICONS.Posts,
     color: { bg: "bg-brand-blue/10", text: "text-brand-blue", border: "border-brand-blue/20" },
     socials: ["x", "instagram", "facebook", "tiktok", "website"],
     traitSuggestions: [
@@ -129,7 +128,7 @@ export const IP_TEMPLATES: Record<IPType, IPTemplate> = {
     type: "Publications",
     label: msg("Publications"),
     description: msg("Books and papers"),
-    icon: BookOpen,
+    icon: IP_TYPE_ICONS.Publications,
     color: { bg: "bg-brand-purple/10", text: "text-brand-purple", border: "border-brand-purple/20" },
     docUpload: DOC_UPLOAD,
     socials: ["x", "instagram", "website"],
@@ -141,7 +140,7 @@ export const IP_TEMPLATES: Record<IPType, IPTemplate> = {
     type: "Documents",
     label: msg("Documents"),
     description: msg("Contracts and reports"),
-    icon: FileText,
+    icon: IP_TYPE_ICONS.Documents,
     color: { bg: "bg-muted/10", text: "text-muted-foreground", border: "border-muted/20" },
     docUpload: DOC_UPLOAD,
     traitSuggestions: [
@@ -152,7 +151,7 @@ export const IP_TEMPLATES: Record<IPType, IPTemplate> = {
     type: "NFT",
     label: msg("NFT"),
     description: msg("Digital collectibles"),
-    icon: Hexagon,
+    icon: IP_TYPE_ICONS.NFT,
     color: { bg: "bg-brand-blue/10", text: "text-brand-blue", border: "border-brand-blue/20" },
     traitSuggestions: [
       { key: "Collection" },
@@ -164,7 +163,7 @@ export const IP_TEMPLATES: Record<IPType, IPTemplate> = {
     type: "RWA",
     label: msg("Real world asset"),
     description: msg("Physical items with a digital record"),
-    icon: Building2,
+    icon: IP_TYPE_ICONS.RWA,
     color: { bg: "bg-brand-blue/10", text: "text-brand-blue", border: "border-brand-blue/20" },
     traitSuggestions: [
       { key: "Asset Type" }, { key: "Location" }, { key: "Category" },

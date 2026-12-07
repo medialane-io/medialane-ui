@@ -9,6 +9,8 @@ const { SectionHeading } = await import("../components/section-heading.js");
 const { ToggleGroup } = await import("../components/create-form-primitives.js");
 const { EmptyOrError } = await import("../components/empty-or-error.js");
 const { DiscoverFeatures } = await import("../components/discover-features.js");
+const { Select, SelectTrigger, SelectValue } = await import("../components/select.js");
+const { IpTypeOptions } = await import("../components/ip-type-options.js");
 const { DropFeatures } = await import("../components/drop/drop-features.js");
 
 const messages = await loadCatalog("pt");
@@ -43,4 +45,11 @@ test("tables of marked sentences render translated", () => {
   expect(drop.getByText("Cópias por ativo")).toBeTruthy();
   expect(drop.getByText("Uma obra ou várias, cada uma com suas cópias.")).toBeTruthy();
   expect(drop.getByText("Aberto ou por lista")).toBeTruthy();
+});
+
+test("content types show Portuguese while the stored value stays English", () => {
+  const { getByRole } = portuguese(<Select open value="Photography"><SelectTrigger><SelectValue /></SelectTrigger><IpTypeOptions /></Select>);
+  expect(getByRole("option", { name: "Fotografia" }).getAttribute("data-state")).toBe("checked");
+  expect(getByRole("option", { name: "Publicações" })).toBeTruthy();
+  expect(getByRole("option", { name: "Posts" })).toBeTruthy();
 });

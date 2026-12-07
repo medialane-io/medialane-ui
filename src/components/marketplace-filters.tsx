@@ -251,7 +251,7 @@ export function FiltersDialog({ filters }: { filters: MarketplaceFilters }) {
             <div className="flex flex-wrap gap-1.5">
               <IpTypeChip href="/marketplace" label={t("All")} />
               {IP_TYPES.map((type) => (
-                <IpTypeChip key={type} href={`/${type.toLowerCase()}`} label={type} />
+                <IpTypeChip key={type} href={`/${type.toLowerCase()}`} label={t(type)} />
               ))}
             </div>
           </div>

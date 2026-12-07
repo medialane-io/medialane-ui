@@ -1,6 +1,7 @@
 import {
-  Activity, BookOpen, Briefcase, Camera, Coins, FileText, Film, Gem, Gift, Handshake, Home, Layers, LayoutGrid, List, Music, Package, Palette, Plus, Repeat2, ScrollText, Settings, ShieldCheck, Store, Tag, Telescope, Ticket, Trophy, Users, Zap,
+  Activity, BookOpen, Briefcase, Coins, FileText, Gem, Gift, Handshake, Home, Layers, LayoutGrid, List, Package, Plus, Repeat2, ScrollText, Settings, ShieldCheck, Store, Tag, Telescope, Ticket, Trophy, Users, Zap,
 } from "lucide-react";
+import { IP_TYPE_ICONS } from "./ip-type-icons.js";
 import type { NavCommand, NavCommandGroup, NavGroupTone } from "../components/nav-command-menu.js";
 import { msg } from "../i18n/translate.js";
 
@@ -34,12 +35,12 @@ export const NAV_ITEMS = {
   "portfolio-offers": { id: "portfolio-offers", label: msg("My offers"), icon: List, href: "/portfolio/offers", keywords: ["bids", "made", "sent offers"] },
   "portfolio-received": { id: "portfolio-received", label: msg("Received offers"), icon: ScrollText, href: "/portfolio/received", keywords: ["incoming", "bids", "offers received"] },
   "portfolio-activity": { id: "portfolio-activity", label: msg("My activity"), icon: Activity, href: "/portfolio/activity", keywords: ["history", "transactions", "events"] },
-  audio: { id: "audio", label: msg("Audio"), icon: Music, href: "/audio", keywords: ["music", "sound", "track", "podcast"] },
-  art: { id: "art", label: msg("Art"), icon: Palette, href: "/art", keywords: ["illustration", "drawing", "painting", "digital art"] },
-  video: { id: "video", label: msg("Video"), icon: Film, href: "/video", keywords: ["film", "clip", "animation", "short"] },
-  photography: { id: "photography", label: msg("Photography"), icon: Camera, href: "/photography", keywords: ["photo", "image", "picture", "shot"] },
-  publications: { id: "publications", label: msg("Publications"), icon: BookOpen, href: "/publications", keywords: ["article", "articles", "blog", "news", "writing", "book", "journal"] },
-  nft: { id: "nft", label: msg("NFT"), icon: Gem, href: "/nft", keywords: ["collectible", "token", "generative"] },
+  audio: { id: "audio", label: msg("Audio"), icon: IP_TYPE_ICONS.Audio, href: "/audio", keywords: ["music", "sound", "track", "podcast"] },
+  art: { id: "art", label: msg("Art"), icon: IP_TYPE_ICONS.Art, href: "/art", keywords: ["illustration", "drawing", "painting", "digital art"] },
+  video: { id: "video", label: msg("Video"), icon: IP_TYPE_ICONS.Video, href: "/video", keywords: ["film", "clip", "animation", "short"] },
+  photography: { id: "photography", label: msg("Photography"), icon: IP_TYPE_ICONS.Photography, href: "/photography", keywords: ["photo", "image", "picture", "shot"] },
+  publications: { id: "publications", label: msg("Publications"), icon: IP_TYPE_ICONS.Publications, href: "/publications", keywords: ["article", "articles", "blog", "news", "writing", "book", "journal"] },
+  nft: { id: "nft", label: msg("NFT"), icon: IP_TYPE_ICONS.NFT, href: "/nft", keywords: ["collectible", "token", "generative"] },
   docs: { id: "docs", label: msg("Documentation"), icon: BookOpen, action: () => window.open("https://docs.medialane.io", "_blank"), keywords: ["docs", "help", "guide", "documentation"] },
   "docs-terms": { id: "docs-terms", label: msg("Terms of Service"), icon: FileText, action: () => window.open("https://docs.medialane.io/guidelines/terms", "_blank"), keywords: ["legal", "terms", "tos"] },
   "docs-privacy": { id: "docs-privacy", label: msg("Privacy Policy"), icon: ShieldCheck, action: () => window.open("https://docs.medialane.io/guidelines/privacy", "_blank"), keywords: ["privacy", "data", "gdpr"] },
