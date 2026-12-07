@@ -155,54 +155,57 @@ export function IpTypePage({ slug, useMarketActions = useDefaultMarketActions }:
         title={config?.label ? t(config.label) : slug}
         subtitle={
           meta?.total != null
-            ? t("{total} assets · {listedCount} market", { total: intl.number(meta.total), listedCount })
+            ? t.plural("{count} asset", "{count} assets", meta.total, { count: intl.number(meta.total) })
             : t("Browsing indexed digital assets on Medialane")
         }
-      >
-        <div className="flex items-center gap-2 flex-wrap">
+        action={
           <button
             onClick={() => setFiltersOpen(true)}
             aria-label={t("Filters")}
             className={cn(
-              "inline-flex items-center gap-1.5 text-xs px-3.5 py-2 rounded-full font-medium transition-colors",
+              "ml-auto flex h-9 shrink-0 items-center gap-1.5 rounded-2xl px-3 text-xs font-medium transition-colors",
               hasActiveFilters
                 ? "bg-primary/15 text-primary"
-                : "text-muted-foreground bg-background/40"
+                : "text-muted-foreground hover:text-foreground bg-background/40"
             )}
           >
             <SlidersHorizontal className="h-3.5 w-3.5" />
-            {activeChipCount > 0 && (
-              <span className="ml-0.5 bg-primary text-primary-foreground rounded-full px-1.5 text-2xs font-bold leading-4">
+            {hasActiveFilters && (
+              <span className="flex h-4 w-4 items-center justify-center rounded-full bg-primary text-2xs font-bold text-primary-foreground">
                 {activeChipCount}
               </span>
             )}
           </button>
-
-          {listedOnly && (
-            <Badge variant="secondary" className="cursor-pointer gap-1 text-xs" onClick={() => setListedOnly(false)}>
-              {t("Listed only")}
-              <XIcon className="h-3 w-3" />
-            </Badge>
-          )}
-          {sortOrder !== "recent" && (
-            <Badge variant="secondary" className="cursor-pointer gap-1 text-xs" onClick={() => setSortOrder("recent")}>
-              {sortOrder === "price_asc" ? t("Price ↑") : t("Price ↓")}
-              <XIcon className="h-3 w-3" />
-            </Badge>
-          )}
-          {licenseFilter !== "all" && (
-            <Badge variant="secondary" className="cursor-pointer gap-1 text-xs" onClick={() => setLicenseFilter("all")}>
-              {licenseFilter}
-              <XIcon className="h-3 w-3" />
-            </Badge>
-          )}
-          {creatorSearch && (
-            <Badge variant="secondary" className="cursor-pointer gap-1 text-xs" onClick={() => { setCreatorSearch(""); setCreatorSearchInput(""); }}>
-              {creatorSearch.length > 10 ? `${creatorSearch.slice(0, 10)}…` : creatorSearch}
-              <XIcon className="h-3 w-3" />
-            </Badge>
-          )}
-        </div>
+        }
+      >
+        {hasActiveFilters && (
+          <div className="flex items-center gap-2 flex-wrap">
+            {listedOnly && (
+              <Badge variant="secondary" className="cursor-pointer gap-1 text-xs" onClick={() => setListedOnly(false)}>
+                {t("Listed only")}
+                <XIcon className="h-3 w-3" />
+              </Badge>
+            )}
+            {sortOrder !== "recent" && (
+              <Badge variant="secondary" className="cursor-pointer gap-1 text-xs" onClick={() => setSortOrder("recent")}>
+                {sortOrder === "price_asc" ? t("Price ↑") : t("Price ↓")}
+                <XIcon className="h-3 w-3" />
+              </Badge>
+            )}
+            {licenseFilter !== "all" && (
+              <Badge variant="secondary" className="cursor-pointer gap-1 text-xs" onClick={() => setLicenseFilter("all")}>
+                {licenseFilter}
+                <XIcon className="h-3 w-3" />
+              </Badge>
+            )}
+            {creatorSearch && (
+              <Badge variant="secondary" className="cursor-pointer gap-1 text-xs" onClick={() => { setCreatorSearch(""); setCreatorSearchInput(""); }}>
+                {creatorSearch.length > 10 ? `${creatorSearch.slice(0, 10)}…` : creatorSearch}
+                <XIcon className="h-3 w-3" />
+              </Badge>
+            )}
+          </div>
+        )}
       </PageHeader>
 
       <Dialog open={filtersOpen} onOpenChange={setFiltersOpen}>

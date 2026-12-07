@@ -77,7 +77,7 @@ export function ListingCard({ order: rawOrder, inCart = false, onBuy, onCart, ov
               }
             />
           </div>
-          <div className="p-2.5 space-y-0.5">
+          <div className="rounded-b-2xl border-x border-b border-border/60 p-2.5 space-y-0.5">
             <p className="text-xs font-medium truncate">{name}</p>
             <CardPrice amountFormatted={order.price?.formatted} currency={order.price?.currency} usdValue={usdValue} />
             <p className="text-2xs text-muted-foreground">{timeAgo(order.createdAt)}</p>
@@ -107,7 +107,7 @@ export function ListingCard({ order: rawOrder, inCart = false, onBuy, onCart, ov
           />
         </div>
 
-        <div className="p-3.5 space-y-2.5">
+        <div className="rounded-b-2xl border-x border-b border-border/60 p-3.5 space-y-2.5">
           <div className="min-w-0 space-y-1">
             <p className="text-sm font-medium truncate">{name}</p>
             <CardPrice amountFormatted={order.price?.formatted} currency={order.price?.currency} usdValue={usdValue} />
@@ -160,7 +160,7 @@ export function ListingCardSkeleton() {
   return (
     <div className="overflow-hidden rounded-2xl bg-card">
       <div className="aspect-square w-full bg-foreground/[0.04] animate-pulse" />
-      <div className="p-3.5 space-y-2.5">
+      <div className="rounded-b-2xl border-x border-b border-border/60 p-3.5 space-y-2.5">
         <div className="space-y-1">
           <div className="h-4 w-3/4 bg-muted animate-pulse rounded-full" />
           <div className="h-5 w-1/2 bg-muted animate-pulse rounded-full" />

@@ -38,9 +38,9 @@ function setup(tokens: unknown[], walletAddress = ME) {
   return { view, bought, offered };
 }
 
-test("shows the type with its asset and market counts", async () => {
+test("shows the type with its asset count", async () => {
   const { view } = setup([token("1", OTHER, true), token("2", OTHER, false)]);
-  await waitFor(() => expect(view.getByText("2 assets · 1 market")).toBeTruthy());
+  await waitFor(() => expect(view.getByText("2 assets")).toBeTruthy());
   expect(view.getByText("market dialogs")).toBeTruthy();
 });
 

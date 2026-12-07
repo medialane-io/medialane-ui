@@ -6,6 +6,8 @@
 
 - "Browse by type" shows all nine types on one line on desktop and as an even 3×3 grid on smaller screens.
 - Asset cards no longer show the IP type icon. `AssetCard` no longer takes `ipType` or `ipTypeBaseUrl`.
+- Cards with a section below the artwork have a hairline around that section.
+- The IP type page shows only the number of assets, with the filter on the right.
 
 ### Fixed
 
