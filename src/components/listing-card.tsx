@@ -13,6 +13,7 @@ import { assetHref as buildAssetHref, type ApiOrder, type Chain } from "@mediala
 import { useImageUrl } from "../utils/use-image-url.js";
 import { useT } from "../i18n/provider.js";
 import { ActionButton } from "./action-button.js";
+import { CARD_ICON_BUTTON, CARD_MAIN_BUTTON } from "./card-button-classes.js";
 
 type OrderWithAnimation = ApiOrder & { token: (ApiOrder["token"] & { animationUrl?: string | null }) | null };
 
@@ -115,31 +116,24 @@ export function ListingCard({ order: rawOrder, inCart = false, onBuy, onCart, ov
 
           {showActionBar && (
             <div className="flex items-center gap-1.5">
-              {isListing ? (
-                primaryAction ? (
-                  primaryAction
-                ) : onBuy ? (
-                  <ActionButton ring small icon={<Zap className="h-4 w-4" />} className="flex-1" onClick={(e) => { e.preventDefault(); onBuy(order); }}>
-                    {t("Buy")}
-                  </ActionButton>
-                ) : (
-                  <ActionButton small asChild className="flex-1">
-                  <Link href={assetHref}>
-                    <ArrowUpRight className="h-4 w-4" /> {t("View")}
-                  </Link>
+              {isListing && primaryAction ? (
+                primaryAction
+              ) : isListing && onBuy ? (
+                <ActionButton ring small icon={<Zap className="h-4 w-4" />} className={CARD_MAIN_BUTTON} onClick={(e) => { e.preventDefault(); onBuy(order); }}>
+                  {t("Buy")}
                 </ActionButton>
-                )
               ) : (
-                <ActionButton small asChild className="flex-1">
+                <ActionButton small asChild className={CARD_MAIN_BUTTON}>
                   <Link href={assetHref}>
-                    <ArrowUpRight className="h-4 w-4" /> {t("View asset")}
+                    <ArrowUpRight className="h-4 w-4" />
+                    {t("View")}
                   </Link>
                 </ActionButton>
               )}
               {onCart && (
                 <ActionButton
                   small
-                  className={cn("w-10 px-0 shrink-0", inCart && "text-brand-orange")}
+                  className={cn(CARD_ICON_BUTTON, inCart && "text-brand-orange")}
                   onClick={(e) => { e.preventDefault(); if (!inCart) onCart(order); }}
                   disabled={inCart}
                   aria-label={inCart ? t("Added to cart") : t("Add to cart")}

@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.424.1] — 2026-12-07
+
+### Fixed
+
+- Card buttons fit on every phone from 320px wide, in English and Portuguese. Below 390px the main button shows its label without the icon.
+- The "…" button on listing cards has the same size and style as on asset cards.
+
 ## [0.424.0] — 2026-12-07
 
 ### Changed
