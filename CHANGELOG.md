@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.425.1] — 2026-12-08
+
+### Fixed
+
+- Portfolio assets: scrolling keeps the assets already shown. After coming back to the page, loading more replaced the first 20 with the next ones.
+- `useOwnedTokens` refreshes each time its page opens, so a new asset shows on return.
+
 ## [0.425.0] — 2026-12-07
 
 ### Changed

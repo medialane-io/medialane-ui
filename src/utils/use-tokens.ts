@@ -73,7 +73,7 @@ export function useOwnedTokens(address: string | null, limit = 20) {
   const { data, error, isLoading, isValidating, setSize, mutate } = useSWRInfinite(
     (index) => (address ? ([QUERY_PREFIX.tokensOwnedPages, address, limit, index + 1] as const) : null),
     ([, owner, pageSize, page]) => client.api.tokens.ownedBy(owner, { page, limit: pageSize }),
-    { revalidateFirstPage: false },
+    { revalidateFirstPage: false, revalidateOnMount: true },
   );
 
   const tokens = data ? data.flatMap((page) => page.data) : EMPTY_TOKENS;
