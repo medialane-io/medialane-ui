@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import type { ApiToken } from "@medialane/sdk";
 import { ImageIcon } from "lucide-react";
 import { EmptyOrError } from "./empty-or-error.js";
@@ -9,7 +9,7 @@ import { TokenCard, TokenCardSkeleton } from "./token-card.js";
 import { ReportDialog } from "./report-dialog.js";
 import { orderUsd } from "../utils/order-usd.js";
 import { useUsdPrices } from "../utils/use-usd-prices.js";
-import { useTokensByOwner } from "../utils/use-tokens.js";
+import { useOwnedTokens } from "../utils/use-tokens.js";
 import { useT } from "../i18n/provider.js";
 import { useAssetActions as useDefaultAssetActions } from "./marketplace/portfolio-actions.js";
 import { CARD_GRID } from "./card-classes.js";
@@ -24,8 +24,6 @@ export interface PortfolioAssetActions {
 
 export type UsePortfolioAssetActions = (context: { refresh: () => void }) => PortfolioAssetActions;
 
-const PAGE_SIZE = 20;
-
 function usdFor(token: ApiToken, prices: ReturnType<typeof useUsdPrices>): string | null {
   const order = token.activeOrders?.find((o) => o.offer.itemType === "ERC721" || o.offer.itemType === "ERC1155");
   return orderUsd(order?.price, prices);
@@ -33,25 +31,17 @@ function usdFor(token: ApiToken, prices: ReturnType<typeof useUsdPrices>): strin
 
 export function PortfolioAssets({ address, useActions = useDefaultAssetActions }: { address: string; useActions?: UsePortfolioAssetActions }) {
   const t = useT();
-  const [page, setPage] = useState(1);
-  const [all, setAll] = useState<ApiToken[]>([]);
   const [reportToken, setReportToken] = useState<ApiToken | null>(null);
-  const { tokens, meta, isLoading, error, mutate } = useTokensByOwner(address, page, PAGE_SIZE);
+  const { tokens, isLoading, isLoadingMore, hasMore, loadMore, error, mutate } = useOwnedTokens(address);
   const prices = useUsdPrices();
-
-  useEffect(() => setAll((prev) => (page === 1 ? tokens : [...prev, ...tokens])), [tokens, page]);
-  useEffect(() => { setPage(1); setAll([]); }, [address]);
-
-  const actions = useActions({ refresh: () => { setPage(1); setAll([]); void mutate(); } });
-  const shown = page === 1 ? tokens : all;
-  const hasMore = meta ? (meta.total ?? 0) > shown.length : false;
+  const actions = useActions({ refresh: () => void mutate() });
 
   return (
     <>
       <EmptyOrError
-        isLoading={isLoading && page === 1}
+        isLoading={isLoading}
         error={error}
-        isEmpty={shown.length === 0 && !isLoading}
+        isEmpty={tokens.length === 0}
         onRetry={() => void mutate()}
         emptyTitle={t("No assets yet")}
         emptyDescription={t("Create your first asset to get started.")}
@@ -64,7 +54,7 @@ export function PortfolioAssets({ address, useActions = useDefaultAssetActions }
         }
       >
         <div className={CARD_GRID}>
-          {shown.map((token) => (
+          {tokens.map((token) => (
             <TokenCard
               key={`${token.contractAddress}-${token.tokenId}`}
               token={token}
@@ -78,7 +68,7 @@ export function PortfolioAssets({ address, useActions = useDefaultAssetActions }
             />
           ))}
         </div>
-        <LoadMoreSentinel hasMore={hasMore} isLoading={isLoading} onLoadMore={() => setPage((p) => p + 1)} />
+        <LoadMoreSentinel hasMore={hasMore} isLoading={isLoadingMore} onLoadMore={loadMore} />
       </EmptyOrError>
       {actions.dialogs}
       {reportToken && (
