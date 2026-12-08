@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.425.0] — 2026-12-07
+
+### Changed
+
+- Asset and listing cards use one grid on every full-width page (`CARD_GRID`): two columns on phones, then three, four and five.
+- `ListingCard` always has its button row: "View" shows when there is no Buy button.
+- `ListingCard` no longer takes `onCart`, `inCart`, `primaryAction` or `compact`, which no app used.
+
+### Fixed
+
+- The Report window opened from a listing card stays open while you use it. The card's buttons and menu are no longer inside its link.
+- Currency icons take the same space whatever their shape, so cards in a row line up.
+
 ## [0.424.1] — 2026-12-07
 
 ### Fixed

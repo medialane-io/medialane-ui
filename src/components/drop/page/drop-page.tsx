@@ -23,6 +23,7 @@ import { manageDrop, mintDrop, saveExclusiveContent } from "../../../utils/drop/
 import { useMedialaneApp } from "../../medialane-app.js";
 import { useImageUrl } from "../../../utils/use-image-url.js";
 import { useLocale, useT } from "../../../i18n/provider.js";
+import { CARD_GRID } from "../../card-classes.js";
 
 type TokenFile = { image?: string; attributes?: { trait_type?: string; value?: string }[] };
 
@@ -114,7 +115,7 @@ export function DropPage(props: { contract: string; initialTab?: string; portfol
         </TabsContent>
         {isCollection && (
           <TabsContent value="items" className="pt-6">
-            <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">{tokens.map((t) => <TokenCard key={t.tokenId} token={t} />)}</div>
+            <div className={CARD_GRID}>{tokens.map((t) => <TokenCard key={t.tokenId} token={t} />)}</div>
           </TabsContent>
         )}
         <TabsContent value="activity" className="pt-6"><DropActivityList mints={mints} /></TabsContent>

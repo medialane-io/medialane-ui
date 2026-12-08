@@ -7,8 +7,8 @@ import { PageContainer } from "./page-container.js";
 import { PageHeaderSkeleton } from "./page-header.js";
 import { CreatorHeader } from "./creator-header.js";
 import { ActivityListSkeleton } from "./activity-row.js";
+import { CARD_GRID } from "./card-classes.js";
 
-const GRID = "grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4";
 
 export function AccountLoading() {
   return (
@@ -21,7 +21,7 @@ export function AccountLoading() {
         ))}
       </div>
 
-      <div className={GRID}>
+      <div className={CARD_GRID}>
         {Array.from({ length: 8 }).map((_, i) => (
           <TokenCardSkeleton key={i} />
         ))}
@@ -43,7 +43,7 @@ export function CreatorLoading() {
           </div>
         ))}
       </div>
-      <div className={`mt-6 px-6 ${GRID}`}>
+      <div className={`mt-6 px-6 ${CARD_GRID}`}>
         {Array.from({ length: 8 }).map((_, i) => (
           <TokenCardSkeleton key={i} />
         ))}
@@ -91,7 +91,7 @@ export function MarketplaceLoading() {
         <Skeleton className="h-10 flex-1 rounded-full" />
         <Skeleton className="h-10 w-24 rounded-full shrink-0" />
       </div>
-      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4">
+      <div className={CARD_GRID}>
         {Array.from({ length: 15 }).map((_, i) => (
           <ListingCardSkeleton key={i} />
         ))}
@@ -126,7 +126,7 @@ export function CollectionLoading() {
           <Skeleton className="h-10 w-72 max-w-full rounded-2xl" />
           <Skeleton className="ml-auto h-9 w-9 rounded-full" />
         </div>
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3 sm:gap-4">
+        <div className={CARD_GRID}>
           {Array.from({ length: 10 }).map((_, i) => (
             <AssetCardSkeleton key={i} />
           ))}
@@ -140,7 +140,7 @@ export function IpTypeLoading() {
   return (
     <PageContainer className="space-y-8">
       <PageHeaderSkeleton stats={1} />
-      <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
+      <div className={CARD_GRID}>
         {Array.from({ length: 10 }).map((_, i) => (
           <TokenCardSkeleton key={i} />
         ))}
@@ -151,7 +151,7 @@ export function IpTypeLoading() {
 
 export function PortfolioLoading() {
   return (
-    <div className={GRID}>
+    <div className={CARD_GRID}>
       {Array.from({ length: 10 }).map((_, i) => (
         <TokenCardSkeleton key={i} />
       ))}

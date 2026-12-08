@@ -39,10 +39,10 @@ import { useT } from "../i18n/provider.js";
 import { PageState } from "./page-state.js";
 import { useMarketActions as useDefaultMarketActions } from "./marketplace/market-actions.js";
 import { useAssetActions as useDefaultAssetActions } from "./marketplace/portfolio-actions.js";
+import { CARD_GRID } from "./card-classes.js";
 
 type TabId = "assets" | "collections" | "listings" | "activity";
 
-const GRID = "grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4";
 const isNft = (itemType: string) => itemType === "ERC721" || itemType === "ERC1155";
 
 export interface CreatorPageProps {
@@ -119,11 +119,11 @@ export function CreatorPage({ username, useAssetActions = useDefaultAssetActions
       >
         <TabsContent value="assets" className="mt-6 px-6">
           {tokensLoading ? (
-            <div className={GRID}>{Array.from({ length: 8 }).map((_, i) => <TokenCardSkeleton key={i} />)}</div>
+            <div className={CARD_GRID}>{Array.from({ length: 8 }).map((_, i) => <TokenCardSkeleton key={i} />)}</div>
           ) : tokens.length === 0 ? (
             <TabEmptyState icon={ImageIcon} heading={t("No assets yet")} body={t("NFTs this creator makes on Medialane appear here.")} />
           ) : (
-            <div className={GRID}>
+            <div className={CARD_GRID}>
               {tokens.map((t: ApiToken) => {
                 const listing = t.activeOrders?.find((o) => isNft(o.offer.itemType));
                 return (
@@ -158,11 +158,11 @@ export function CreatorPage({ username, useAssetActions = useDefaultAssetActions
 
         <TabsContent value="listings" className="mt-6 px-6">
           {ordersLoading ? (
-            <div className={GRID}>{Array.from({ length: 4 }).map((_, i) => <ListingCardSkeleton key={i} />)}</div>
+            <div className={CARD_GRID}>{Array.from({ length: 4 }).map((_, i) => <ListingCardSkeleton key={i} />)}</div>
           ) : listings.length === 0 ? (
             <TabEmptyState icon={ShoppingBag} heading={t("No active listings")} body={t("NFTs this creator lists for sale appear here.")} />
           ) : (
-            <div className={GRID}>
+            <div className={CARD_GRID}>
               {listings.map((o) => <ListingCard key={o.orderHash} order={o} onBuy={isOwner ? undefined : market.buy} usdValue={orderUsd(o.price, prices)} overflowMenu={<ListingCardMenu order={o} />} />)}
             </div>
           )}
