@@ -58,10 +58,10 @@ test("an address that is not valid is absent and never sent to the API", async (
 });
 
 for (const [label, error] of [["a server error", apiError(500)], ["a rate limit", apiError(429)], ["a network failure", new TypeError("fetch failed")]] as const) {
-  test(`${label} is not saved, and shortens how long the page is kept`, async () => {
+  test(`${label} is not saved, is told apart from an absent item, and shortens how long the page is kept`, async () => {
     let failing = true;
     const { reads, calls, used } = setup(async () => { if (failing) throw error; return { name: "Real" }; });
-    expect(await reads.fetchTokenMeta("0x1", "1")).toBeNull();
+    expect(await reads.fetchTokenMeta("0x1", "1")).toBeUndefined();
     expect(used).toContain(1);
     failing = false;
     expect(await reads.fetchTokenMeta("0x1", "1")).toEqual({ name: "Real" } as never);
