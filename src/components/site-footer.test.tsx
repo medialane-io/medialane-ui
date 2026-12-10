@@ -8,32 +8,41 @@ mock.module("next/image", () => ({
 }));
 
 const { SiteFooter } = await import("./site-footer.js");
+const { LAUNCHPAD_MARKETPLACE_FOOTER_BOTTOM_LINKS, LAUNCHPAD_MARKETPLACE_FOOTER_LINK_GROUPS, PORTAL_FOOTER_LINK_GROUPS } = await import(
+  "../data/site-footer.js"
+);
 
-const PORTAL = "https://portal.medialane.io";
-const APP = "https://medialane.io";
-
-const footer = (siteUrl: string) => renderToStaticMarkup(<SiteFooter siteUrl={siteUrl} />);
+const portalFooter = () => renderToStaticMarkup(<SiteFooter linkGroups={PORTAL_FOOTER_LINK_GROUPS} />);
+const launchpadFooter = () =>
+  renderToStaticMarkup(
+    <SiteFooter linkGroups={LAUNCHPAD_MARKETPLACE_FOOTER_LINK_GROUPS} bottomLinks={LAUNCHPAD_MARKETPLACE_FOOTER_BOTTOM_LINKS} />,
+  );
 const anchor = (html: string, label: string) => html.match(new RegExp(`<a [^>]*>${label}</a>`))?.[0] ?? "";
 
 test("the footer shows the Medialane logo in the server-rendered page, for both themes", () => {
-  const heading = footer(PORTAL).match(/<h2[^>]*>.*?<\/h2>/s)?.[0] ?? "";
+  const heading = portalFooter().match(/<h2[^>]*>.*?<\/h2>/s)?.[0] ?? "";
   expect(heading).toContain("medialane-dark-logo.png");
   expect(heading).toContain("medialane-light-logo.png");
   expect(heading.match(/alt="Medialane"/g)).toHaveLength(2);
 });
 
-test("on the portal, portal pages open as paths inside the site", () => {
-  expect(anchor(footer(PORTAL), "Pricing")).toContain('href="/pricing"');
+test("the portal footer shows the portal's menus, with its pages as paths", () => {
+  const html = portalFooter();
+  expect(anchor(html, "Pricing")).toContain('href="/pricing"');
+  expect(html).not.toContain(">Single NFT<");
 });
 
-test("on another Medialane site, portal pages keep their full address and open in the same tab", () => {
-  const link = anchor(footer(APP), "Pricing");
-  expect(link).toContain(`href="${PORTAL}/pricing"`);
-  expect(link).not.toContain("target=");
+test("the launchpad and marketplace footer shows its own menus and the documentation beside the legal links", () => {
+  const html = launchpadFooter();
+  expect(anchor(html, "Single NFT")).toContain('href="/launchpad/single-editions"');
+  expect(html).not.toContain(">Pricing<");
+  const docs = anchor(html, "Documentation");
+  expect(docs).toContain('href="https://docs.medialane.io"');
+  expect(docs).not.toContain("target=");
 });
 
 test("the networks show as named icon links that open in a new tab", () => {
-  const link = footer(APP).match(/<a [^>]*aria-label="GitHub"[^>]*>/)?.[0] ?? "";
+  const link = portalFooter().match(/<a [^>]*aria-label="GitHub"[^>]*>/)?.[0] ?? "";
   expect(link).toContain('href="https://github.com/medialane-io"');
   expect(link).toContain('target="_blank"');
   expect(link).toContain('rel="noopener noreferrer"');
@@ -42,9 +51,9 @@ test("the networks show as named icon links that open in a new tab", () => {
 test("the footer is shown in the reader's language", async () => {
   const html = renderToStaticMarkup(
     <I18nProvider locale="pt" messages={await loadCatalog("pt")}>
-      <SiteFooter siteUrl={APP} />
+      <SiteFooter linkGroups={LAUNCHPAD_MARKETPLACE_FOOTER_LINK_GROUPS} />
     </I18nProvider>,
   );
   expect(html).toContain("Privacidade e segurança");
-  expect(anchor(html, "Preços")).toContain(`href="${PORTAL}/pricing"`);
+  expect(html).toContain(">Explorar<");
 });

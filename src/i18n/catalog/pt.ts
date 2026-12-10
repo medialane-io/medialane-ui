@@ -1826,7 +1826,7 @@ const pt: Catalog = {
   "Contact": "Contato",
   "Terms": "Termos",
   "Privacy": "Privacidade",
-  "Follow Medialane": "Siga a Medialane",
+  "Follow": "Siga",
   "License, AI policy and royalty are recorded onchain.": "Licença, política de IA e royalty ficam registrados onchain.",
   "Creator royalties": "Royalties do criador",
   "The marketplace pays the creator's royalty from each sale.": "O marketplace paga o royalty do criador em cada venda.",
