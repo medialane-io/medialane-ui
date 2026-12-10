@@ -37,7 +37,7 @@ describe("other failures each get their own plain message", () => {
     for (const err of [new TypeError("Failed to fetch"), new Error("NetworkError when attempting to fetch resource."), new TypeError("Load failed")]) {
       const notice = describeWalletFailure(err);
       expect(notice.kind).toBe("network");
-      expect(notice.message).toBe("Check the connection and try again.");
+      expect(notice.message).toBe("Check the connection.");
       expect(notice.canRetry).toBe(true);
     }
   });
@@ -63,7 +63,7 @@ describe("other failures each get their own plain message", () => {
     ]) {
       const notice = describeWalletFailure(new Error(msg));
       expect(notice.kind).toBe("deployment");
-      expect(notice.message).toBe("Try again in a moment.");
+      expect(notice.message).toBe("The wallet could not be created right now.");
       expect(notice.canRetry).toBe(true);
     }
   });
@@ -71,7 +71,7 @@ describe("other failures each get their own plain message", () => {
   test("a passkey that can't protect a wallet suggests updating the browser or another device, and offers a retry", () => {
     expect(describeWalletFailure(unsupported("no-prf"))).toEqual({
       kind: "unsupported-passkey",
-      message: "Update the browser and try again.",
+      message: "Update the browser.",
       canRetry: true,
     });
   });
@@ -96,10 +96,10 @@ describe("other failures each get their own plain message", () => {
     expect(describeWalletFailure(new Error("Passkey PRF unavailable")).kind).toBe("unknown");
   });
 
-  test("anything else is the short generic message, with a retry", () => {
+  test("anything else says the setup did not finish, with a retry", () => {
     expect(describeWalletFailure(new Error("socket hang up"))).toEqual({
       kind: "unknown",
-      message: "Try again.",
+      message: "The wallet setup did not finish.",
       canRetry: true,
     });
     expect(describeWalletFailure("boom").kind).toBe("unknown");
@@ -116,6 +116,15 @@ describe("what the messages never say", () => {
     unsupported("no-webauthn"),
     new Error("nope"),
   ];
+
+  test("a notice shown with the Try again button never repeats it", () => {
+    for (const err of errors) {
+      for (const support of ["available", "unavailable", "unknown"] as const) {
+        const { message, canRetry } = describeWalletFailure(err, support);
+        if (canRetry) expect(message.toLowerCase()).not.toContain("try again");
+      }
+    }
+  });
 
   test("no browser names, no technical terms", () => {
     for (const err of errors) {

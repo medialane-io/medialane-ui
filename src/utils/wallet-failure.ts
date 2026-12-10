@@ -52,7 +52,7 @@ export function describeWalletFailure(err: unknown, support: PasskeySupport = "u
   if (unsupported === "no-prf") {
     return {
       kind: "unsupported-passkey",
-      message: msg("Update the browser and try again."),
+      message: msg("Update the browser."),
       canRetry: true,
     };
   }
@@ -73,12 +73,12 @@ export function describeWalletFailure(err: unknown, support: PasskeySupport = "u
   }
 
   if (/deploy/i.test(raw)) {
-    return { kind: "deployment", message: msg("Try again in a moment."), canRetry: true };
+    return { kind: "deployment", message: msg("The wallet could not be created right now."), canRetry: true };
   }
 
   if (/failed to fetch|networkerror|load failed|network request failed/i.test(raw)) {
-    return { kind: "network", message: msg("Check the connection and try again."), canRetry: true };
+    return { kind: "network", message: msg("Check the connection."), canRetry: true };
   }
 
-  return { kind: "unknown", message: msg("Try again."), canRetry: true };
+  return { kind: "unknown", message: msg("The wallet setup did not finish."), canRetry: true };
 }
