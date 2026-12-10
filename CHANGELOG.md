@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.427.0] — 2026-12-10
+
+### Added
+
+- `SiteFooter`: the Medialane footer for every app, with the tagline, the features, the link menus and the legal links. Pass `siteUrl`, the address of the site showing it: links to that site open as paths inside it and its own home page link is left out. Links to other Medialane sites open in the same tab, and links outside Medialane in a new one. On phones the features and the menus scroll sideways.
+- The footer content and the Medialane site addresses are in `@medialane/ui/data/site-footer`.
+- Portuguese for the footer.
+
 ## [0.426.0] — 2026-12-10
 
 ### Added
