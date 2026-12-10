@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.425.2] — 2026-12-10
+
+### Fixed
+
+- Wallet setup notices say what happened and leave the retry to the Try again button: "The wallet setup did not finish.", "The wallet could not be created right now.", "Check the connection." and "Update the browser." A failed setup no longer shows "Try again." above a Try again button.
+
 ## [0.425.1] — 2026-12-08
 
 ### Fixed

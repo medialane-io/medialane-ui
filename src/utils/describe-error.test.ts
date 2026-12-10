@@ -79,7 +79,7 @@ describe("a passkey that can't be used for a wallet", () => {
 
   test("no-prf gets the same message as the wallet step, not the fallback", () => {
     const notice = describeError(unsupported("no-prf"));
-    expect(notice.message).toBe("Update the browser and try again.");
+    expect(notice.message).toBe("Update the browser.");
     expect(notice.isUserRejection).toBe(false);
   });
 
