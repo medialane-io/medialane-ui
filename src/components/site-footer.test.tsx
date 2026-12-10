@@ -32,13 +32,9 @@ test("on another Medialane site, portal pages keep their full address and open i
   expect(link).not.toContain("target=");
 });
 
-test("the footer leaves out the link to the home page of the site showing it", () => {
-  expect(anchor(footer(APP), "medialane.io")).toBe("");
-  expect(anchor(footer(PORTAL), "medialane.io")).toContain(`href="${APP}"`);
-});
-
-test("links to sites outside Medialane open in a new tab", () => {
-  const link = anchor(footer(APP), "GitHub");
+test("the networks show as named icon links that open in a new tab", () => {
+  const link = footer(APP).match(/<a [^>]*aria-label="GitHub"[^>]*>/)?.[0] ?? "";
+  expect(link).toContain('href="https://github.com/medialane-io"');
   expect(link).toContain('target="_blank"');
   expect(link).toContain('rel="noopener noreferrer"');
 });
