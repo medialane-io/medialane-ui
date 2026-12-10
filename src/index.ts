@@ -318,6 +318,7 @@ export { LicenseRequestPage } from "./components/license-request-page.js";
 export { orderUsd } from "./utils/order-usd.js";
 export { getSeenOffers, markOffersAsSeen } from "./utils/seen-offers.js";
 export { NAV_ITEMS, NAV_COMMANDS, navGroups, type NavItemId, type NavGroupSpec } from "./data/nav-commands.js";
+export { SiteFooter, type SiteFooterProps } from "./components/site-footer.js";
 export { ResultThumbnail } from "./components/result-thumbnail.js";
 export type { NavCommand, NavCommandGroup, NavCommandMenuProps, NavGroupTone } from "./components/nav-command-menu.js";
 
