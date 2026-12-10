@@ -5,27 +5,23 @@ import NextImage from "next/image";
 import Link from "./link.js";
 import { useT } from "../i18n/provider.js";
 import {
-  MEDIALANE_PRIVACY_URL,
-  MEDIALANE_TERMS_URL,
   SITE_FOOTER_FEATURE_GROUPS,
-  SITE_FOOTER_LINK_GROUPS,
+  SITE_FOOTER_LEGAL_LINKS,
   SITE_FOOTER_SOCIAL_LINKS,
   SITE_FOOTER_TAGLINE,
+  type SiteFooterLink,
+  type SiteFooterLinkGroup,
 } from "../data/site-footer.js";
 
 export interface SiteFooterProps {
-  /** The address of the site showing the footer, such as https://portal.medialane.io. Its links open inside the site. */
-  siteUrl: string;
+  /** The site's own menus, shown before Follow. A path opens inside the site. */
+  linkGroups: SiteFooterLinkGroup[];
+  /** The links beside the copyright. Terms and Privacy when left out. */
+  bottomLinks?: SiteFooterLink[];
 }
 
 const SOFT = "text-muted-foreground";
 const LINK_CLASS = "transition-colors hover:text-foreground";
-
-/** A link on this site becomes a path, so it opens inside the site. Any other link keeps its full address. */
-function siteFooterHref(href: string, siteUrl: string): string {
-  const url = new URL(href);
-  return url.origin === new URL(siteUrl).origin ? `${url.pathname}${url.search}${url.hash}` : href;
-}
 
 function isMedialaneSite(href: string): boolean {
   const { hostname } = new URL(href);
@@ -51,15 +47,26 @@ function FooterLink({ href, label, className = LINK_CLASS }: { href: string; lab
   );
 }
 
-export function SiteFooter({ siteUrl }: SiteFooterProps) {
+export function SiteFooter({ linkGroups, bottomLinks = SITE_FOOTER_LEGAL_LINKS }: SiteFooterProps) {
   const t = useT();
 
   return (
     <footer className="mt-auto">
-      <div className="mx-auto w-full max-w-screen-xl px-4 pb-8 pt-10 sm:px-6 lg:pb-10 lg:pt-12">
+      <div className="mx-auto w-full max-w-screen-xl px-4 pb-8 pt-16 sm:px-6 lg:pb-10 lg:pt-24">
+        <section className="grid gap-5 lg:grid-cols-[1.25fr_1fr] lg:gap-20">
+          <h2>
+            {/* Both logos are in the page and the theme class picks one, so the logo needs no script to appear. */}
+            <Link href="/" className="inline-block transition-opacity hover:opacity-80">
+              <NextImage src="/medialane-dark-logo.png" alt="Medialane" width={231} height={40} className="dark:hidden" />
+              <NextImage src="/medialane-light-logo.png" alt="Medialane" width={231} height={40} className="hidden dark:block" />
+            </Link>
+          </h2>
+          <p className={`text-pretty text-[1.0625rem] leading-relaxed lg:pt-1 ${SOFT}`}>{t(SITE_FOOTER_TAGLINE)}</p>
+        </section>
+
         <section
           aria-label={t("Features")}
-          className="scrollbar-none -mx-4 flex snap-x snap-mandatory scroll-px-4 gap-9 overflow-x-auto px-4 sm:mx-0 sm:grid sm:grid-cols-2 sm:gap-y-12 sm:overflow-visible sm:px-0 lg:grid-cols-4 lg:grid-rows-[repeat(5,auto)] lg:gap-x-12 lg:gap-y-6"
+          className="scrollbar-none -mx-4 mt-14 flex snap-x snap-mandatory scroll-px-4 gap-9 overflow-x-auto px-4 sm:mx-0 sm:grid sm:grid-cols-2 sm:gap-y-12 sm:overflow-visible sm:px-0 lg:mt-20 lg:grid-cols-4 lg:grid-rows-[repeat(5,auto)] lg:gap-x-12 lg:gap-y-6"
         >
           {SITE_FOOTER_FEATURE_GROUPS.map(({ title, hue, features }) => (
             <div
@@ -83,58 +90,47 @@ export function SiteFooter({ siteUrl }: SiteFooterProps) {
           ))}
         </section>
 
-        <div className="mt-16 flex flex-col gap-12 lg:mt-24 xl:flex-row xl:justify-between xl:gap-20">
-          <section className="max-w-sm space-y-5">
-            <h2>
-              {/* Both logos are in the page and the theme class picks one, so the logo needs no script to appear. */}
-              <Link href="/" className="inline-block transition-opacity hover:opacity-80">
-                <NextImage src="/medialane-dark-logo.png" alt="Medialane" width={196} height={34} className="dark:hidden" />
-                <NextImage src="/medialane-light-logo.png" alt="Medialane" width={196} height={34} className="hidden dark:block" />
-              </Link>
-            </h2>
-            <p className={`text-pretty leading-relaxed ${SOFT}`}>{t(SITE_FOOTER_TAGLINE)}</p>
-          </section>
-
-          <nav
-            aria-label={t("Footer")}
-            className="scrollbar-none -mx-4 flex snap-x snap-mandatory scroll-px-4 gap-6 overflow-x-auto px-4 sm:mx-0 sm:grid sm:grid-cols-3 sm:gap-x-12 sm:overflow-visible sm:px-0 xl:grid-cols-[repeat(3,auto)] xl:gap-x-20"
-          >
-            {SITE_FOOTER_LINK_GROUPS.map(({ title, links }) => (
-              <div key={title} className="w-[42%] shrink-0 snap-start space-y-3 sm:w-auto">
-                <h3 className="font-display font-semibold">{t(title)}</h3>
-                <ul className={`text-[0.9375rem] ${SOFT}`}>
-                  {links.map(({ label, href }) => (
-                    <li key={label}>
-                      <FooterLink href={siteFooterHref(href, siteUrl)} label={t(label)} className={`inline-block py-1.5 ${LINK_CLASS}`} />
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ))}
-          </nav>
-        </div>
-
-        <div className={`mt-16 flex flex-col-reverse gap-6 text-sm sm:flex-row sm:items-center sm:justify-between lg:mt-20 ${SOFT}`}>
-          <div className="flex flex-wrap gap-x-5 gap-y-2">
-            <p>© {new Date().getFullYear()} Medialane DAO</p>
-            <FooterLink href={MEDIALANE_TERMS_URL} label={t("Terms")} />
-            <FooterLink href={MEDIALANE_PRIVACY_URL} label={t("Privacy")} />
+        <nav
+          aria-label={t("Footer")}
+          className="scrollbar-none -mx-4 mt-14 flex snap-x snap-mandatory scroll-px-4 gap-6 overflow-x-auto px-4 sm:mx-0 sm:grid sm:grid-cols-3 sm:gap-y-10 sm:overflow-visible sm:px-0 lg:mt-20 lg:grid-flow-col lg:grid-cols-none lg:justify-between"
+        >
+          {linkGroups.map(({ title, links }) => (
+            <div key={title} className="w-[42%] shrink-0 snap-start space-y-3 sm:w-auto">
+              <h3 className="font-display font-semibold">{t(title)}</h3>
+              <ul className={`text-[0.9375rem] ${SOFT}`}>
+                {links.map(({ label, href }) => (
+                  <li key={label}>
+                    <FooterLink href={href} label={t(label)} className={`inline-block py-1.5 ${LINK_CLASS}`} />
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+          <div className="w-[42%] shrink-0 snap-start space-y-3 sm:w-auto">
+            <h3 className="font-display font-semibold">{t("Follow")}</h3>
+            <ul className={`flex flex-wrap gap-2 pt-1.5 ${SOFT}`}>
+              {SITE_FOOTER_SOCIAL_LINKS.map(({ label, href, icon: Icon }) => (
+                <li key={label}>
+                  <a
+                    href={href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={label}
+                    className="grid h-10 w-10 place-items-center rounded-full border border-border transition-colors hover:border-foreground/25 hover:text-foreground"
+                  >
+                    <Icon className="h-4 w-4" />
+                  </a>
+                </li>
+              ))}
+            </ul>
           </div>
-          <ul aria-label={t("Follow Medialane")} className="flex gap-2">
-            {SITE_FOOTER_SOCIAL_LINKS.map(({ label, href, icon: Icon }) => (
-              <li key={label}>
-                <a
-                  href={href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label={label}
-                  className="grid h-10 w-10 place-items-center rounded-full border border-border transition-colors hover:border-foreground/25 hover:text-foreground"
-                >
-                  <Icon className="h-4 w-4" />
-                </a>
-              </li>
-            ))}
-          </ul>
+        </nav>
+
+        <div className={`mt-14 flex flex-wrap gap-x-5 gap-y-2 text-sm lg:mt-16 ${SOFT}`}>
+          <p>© {new Date().getFullYear()} Medialane DAO</p>
+          {bottomLinks.map(({ label, href }) => (
+            <FooterLink key={label} href={href} label={t(label)} />
+          ))}
         </div>
       </div>
     </footer>

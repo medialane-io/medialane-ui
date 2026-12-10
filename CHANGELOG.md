@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.428.0] — 2026-12-10
+
+### Changed
+
+- `SiteFooter` is back in the portal's layout: the logo and tagline on the first row, then the features, then the menus across the full width, then the bottom links. Follow is the last menu, with the icon links to X, YouTube, Instagram, Telegram and GitHub.
+- Each site passes its own menus: `linkGroups` replaces `siteUrl`, and `bottomLinks` sets the links beside the copyright (Terms and Privacy when left out). `PORTAL_FOOTER_LINK_GROUPS` holds the portal's menus, with its pages as paths. `LAUNCHPAD_MARKETPLACE_FOOTER_LINK_GROUPS` holds the menus of medialane.io and starknet (Marketplace, Launchpad, Explore, Account), taken from their command menu, and `LAUNCHPAD_MARKETPLACE_FOOTER_BOTTOM_LINKS` adds Documentation beside Terms and Privacy.
+
+### Removed
+
+- `SITE_FOOTER_LINK_GROUPS`, `MEDIALANE_APP_URL`, `MEDIALANE_PORTAL_URL` and `MEDIALANE_STARKNET_URL`, which only `siteUrl` needed.
+
 ## [0.427.0] — 2026-12-10
 
 ### Added

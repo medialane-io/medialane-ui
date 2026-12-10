@@ -18,11 +18,9 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { msg } from "../i18n/translate.js";
+import { NAV_ITEMS, type NavItemId } from "./nav-commands.js";
 import { GitHubIcon, InstagramIcon, TelegramIcon, XIcon, YouTubeIcon, type SocialIcon } from "../components/social-icons.js";
 
-export const MEDIALANE_APP_URL = "https://medialane.io";
-export const MEDIALANE_PORTAL_URL = "https://portal.medialane.io";
-export const MEDIALANE_STARKNET_URL = "https://starknet.medialane.io";
 export const MEDIALANE_DOCS_URL = "https://docs.medialane.io";
 export const MEDIALANE_TERMS_URL = `${MEDIALANE_DOCS_URL}/guidelines/terms`;
 export const MEDIALANE_PRIVACY_URL = `${MEDIALANE_DOCS_URL}/guidelines/privacy`;
@@ -39,9 +37,14 @@ export interface SiteFooterFeatureGroup {
   features: SiteFooterFeature[];
 }
 
+export interface SiteFooterLink {
+  label: string;
+  href: string;
+}
+
 export interface SiteFooterLinkGroup {
   title: string;
-  links: { label: string; href: string }[];
+  links: SiteFooterLink[];
 }
 
 export interface SiteFooterSocialLink {
@@ -95,41 +98,64 @@ export const SITE_FOOTER_FEATURE_GROUPS: SiteFooterFeatureGroup[] = [
   },
 ];
 
-const portal = (path: string) => `${MEDIALANE_PORTAL_URL}${path}`;
-
-export const SITE_FOOTER_LINK_GROUPS: SiteFooterLinkGroup[] = [
+/** The portal's menus, for business and developers. Its own pages are paths. */
+export const PORTAL_FOOTER_LINK_GROUPS: SiteFooterLinkGroup[] = [
   {
     title: msg("Services"),
     links: [
-      { label: msg("Tokenization"), href: portal("/tokenization") },
-      { label: msg("IP protection"), href: portal("/ip-protection") },
-      { label: msg("Content licensing"), href: portal("/licensing") },
-      { label: msg("Monetization"), href: portal("/monetization") },
-      { label: msg("Launchpad"), href: portal("/launchpad") },
-      { label: msg("Global markets"), href: portal("/global-markets") },
-      { label: msg("Data for AI training"), href: portal("/ai-data") },
+      { label: msg("Tokenization"), href: "/tokenization" },
+      { label: msg("IP protection"), href: "/ip-protection" },
+      { label: msg("Content licensing"), href: "/licensing" },
+      { label: msg("Monetization"), href: "/monetization" },
+      { label: msg("Launchpad"), href: "/launchpad" },
+      { label: msg("Global markets"), href: "/global-markets" },
+      { label: msg("Data for AI training"), href: "/ai-data" },
     ],
   },
   {
     title: msg("Build"),
     links: [
-      { label: msg("Developers"), href: portal("/developers") },
-      { label: msg("AI agents"), href: portal("/agents") },
+      { label: msg("Developers"), href: "/developers" },
+      { label: msg("AI agents"), href: "/agents" },
       { label: msg("API reference"), href: `${MEDIALANE_DOCS_URL}/dev/api` },
       { label: "SDK", href: `${MEDIALANE_DOCS_URL}/dev/sdk` },
       { label: msg("Documentation"), href: MEDIALANE_DOCS_URL },
-      { label: msg("Pricing"), href: portal("/pricing") },
+      { label: msg("Pricing"), href: "/pricing" },
     ],
   },
   {
     title: "Medialane",
     links: [
-      { label: msg("Open infrastructure"), href: portal("/infrastructure") },
+      { label: msg("Open infrastructure"), href: "/infrastructure" },
       { label: "Medialane DAO", href: `${MEDIALANE_DOCS_URL}/dao` },
-      { label: msg("Look up an asset"), href: portal("/lookup") },
-      { label: msg("Contact"), href: portal("/contact") },
+      { label: msg("Look up an asset"), href: "/lookup" },
+      { label: msg("Contact"), href: "/contact" },
     ],
   },
+];
+
+type NavPageId = { [Id in NavItemId]: (typeof NAV_ITEMS)[Id] extends { href: string } ? Id : never }[NavItemId];
+
+const navLinks = (ids: NavPageId[]): SiteFooterLink[] => ids.map((id) => ({ label: NAV_ITEMS[id].label, href: NAV_ITEMS[id].href }));
+
+/** The menus of the creator launchpad and NFT marketplace (medialane.io and starknet), taken from their command menu. */
+export const LAUNCHPAD_MARKETPLACE_FOOTER_LINK_GROUPS: SiteFooterLinkGroup[] = [
+  { title: msg("Marketplace"), links: navLinks(["discover", "marketplace", "collections", "coins", "rewards", "airdrop"]) },
+  { title: msg("Launchpad"), links: navLinks(["mint-ip-asset", "mint-editions", "create-collection", "nft-drop", "remix", "launch-coin"]) },
+  { title: msg("Explore"), links: navLinks(["audio", "art", "video", "photography", "publications", "nft"]) },
+  { title: msg("Account"), links: navLinks(["portfolio", "portfolio-assets", "portfolio-listings", "portfolio-offers", "portfolio-collections", "settings"]) },
+];
+
+/** The links beside the copyright on every site. */
+export const SITE_FOOTER_LEGAL_LINKS: SiteFooterLink[] = [
+  { label: msg("Terms"), href: MEDIALANE_TERMS_URL },
+  { label: msg("Privacy"), href: MEDIALANE_PRIVACY_URL },
+];
+
+/** The creator launchpad and NFT marketplace add the documentation beside the legal links. */
+export const LAUNCHPAD_MARKETPLACE_FOOTER_BOTTOM_LINKS: SiteFooterLink[] = [
+  { label: msg("Documentation"), href: MEDIALANE_DOCS_URL },
+  ...SITE_FOOTER_LEGAL_LINKS,
 ];
 
 export const SITE_FOOTER_SOCIAL_LINKS: SiteFooterSocialLink[] = [
