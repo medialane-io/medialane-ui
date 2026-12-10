@@ -1,5 +1,20 @@
 # Changelog
 
+## [0.426.0] — 2026-12-10
+
+### Added
+
+- `buildSocialMetadata` takes an optional `path` and `locale`, which become `og:url` and `og:locale`.
+
+### Changed
+
+- Server reads (`fetchTokenMeta`, `fetchCollectionMeta`, `fetchDropMeta`, `fetchCoinMeta`, `fetchCreatorProfile` and the others from `createServerReads`) resolve to `null` when the item does not exist and to `undefined` when it could not be read. A page can return 404 for a missing item without returning 404 during a backend failure.
+
+### Fixed
+
+- Share tags always include `og:site_name` "Medialane". A page's own `openGraph` replaced the site one, so pages had no site name.
+- A share title that already starts with "Medialane" no longer gets " | Medialane" added a second time.
+
 ## [0.425.2] — 2026-12-10
 
 ### Fixed

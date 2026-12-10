@@ -31,11 +31,12 @@ function isAddress(value: string): boolean {
 export function createServerReads({ api, cache }: ServerReadsOptions) {
   const expireSoon = cache(async () => null, ["failed-read"], { revalidate: FAILED_READ_REVALIDATE_SECONDS });
 
+  /** Resolves to the item, `null` when it does not exist, or `undefined` when it could not be read. */
   function cached<A extends (string | number)[], T>(
     name: string,
     read: (...args: A) => Promise<T>,
     revalidate = DETAIL_REVALIDATE_SECONDS,
-  ): (...args: A) => Promise<T | null> {
+  ): (...args: A) => Promise<T | null | undefined> {
     const load = cache(
       async (...args: A): Promise<T | null> => {
         try {
@@ -52,7 +53,8 @@ export function createServerReads({ api, cache }: ServerReadsOptions) {
       try {
         return await load(...args);
       } catch {
-        return expireSoon();
+        await expireSoon();
+        return undefined;
       }
     };
   }

@@ -42,16 +42,21 @@ export function createSeo({ appUrl }: { appUrl: string }) {
     description: string;
     imageUrl?: string | null;
     imageAlt?: string;
+    path?: string;
+    locale?: string;
   }): Pick<Metadata, "openGraph" | "twitter"> {
-    const ogTitle = `${opts.title} | Medialane`;
+    const ogTitle = opts.title.startsWith("Medialane") ? opts.title : `${opts.title} | Medialane`;
     const image = socialImage(opts.imageUrl, opts.imageAlt ?? opts.title);
 
     return {
       openGraph: {
         type: "website",
+        siteName: "Medialane",
         title: ogTitle,
         description: opts.description,
         images: [image],
+        ...(opts.path !== undefined && { url: absoluteUrl(opts.path) }),
+        ...(opts.locale !== undefined && { locale: opts.locale }),
       },
       twitter: {
         card: "summary_large_image",
