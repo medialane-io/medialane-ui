@@ -57,3 +57,10 @@ test("the footer is shown in the reader's language", async () => {
   expect(html).toContain("Privacidade e segurança");
   expect(html).toContain(">Explorar<");
 });
+
+test("the app width spans the window with the page padding", () => {
+  const app = renderToStaticMarkup(<SiteFooter linkGroups={LAUNCHPAD_MARKETPLACE_FOOTER_LINK_GROUPS} width="app" />);
+  expect(app).toContain("lg:px-8");
+  expect(app).not.toContain("max-w-screen-xl");
+  expect(portalFooter()).toContain("max-w-screen-xl");
+});

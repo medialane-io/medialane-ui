@@ -18,6 +18,8 @@ export interface SiteFooterProps {
   linkGroups: SiteFooterLinkGroup[];
   /** The links beside the copyright. Terms and Privacy when left out. */
   bottomLinks?: SiteFooterLink[];
+  /** "app" spans the window like a full-width PageContainer; "contained" keeps the 1280px column. */
+  width?: "contained" | "app";
 }
 
 const SOFT = "text-muted-foreground";
@@ -47,12 +49,17 @@ function FooterLink({ href, label, className = LINK_CLASS }: { href: string; lab
   );
 }
 
-export function SiteFooter({ linkGroups, bottomLinks = SITE_FOOTER_LEGAL_LINKS }: SiteFooterProps) {
+const WIDTH_CLASS = {
+  contained: "mx-auto max-w-screen-xl px-4 sm:px-6",
+  app: "px-4 sm:px-6 lg:px-8",
+};
+
+export function SiteFooter({ linkGroups, bottomLinks = SITE_FOOTER_LEGAL_LINKS, width = "contained" }: SiteFooterProps) {
   const t = useT();
 
   return (
     <footer className="mt-auto">
-      <div className="mx-auto w-full max-w-screen-xl px-4 pb-8 pt-16 sm:px-6 lg:pb-10 lg:pt-24">
+      <div className={`w-full pb-8 pt-16 lg:pb-10 lg:pt-24 ${WIDTH_CLASS[width]}`}>
         <section className="grid gap-5 lg:grid-cols-[1.25fr_1fr] lg:gap-20">
           <h2>
             {/* Both logos are in the page and the theme class picks one, so the logo needs no script to appear. */}
