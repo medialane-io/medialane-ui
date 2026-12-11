@@ -69,4 +69,5 @@ test("the footer has no hover effects or transparency", () => {
   const html = renderToStaticMarkup(<SiteFooter linkGroups={LAUNCHPAD_MARKETPLACE_FOOTER_LINK_GROUPS} width="app" />);
   expect(html).not.toMatch(/hover:|opacity|transition/);
   expect(html).not.toMatch(/(foreground|border|background)\/\d/);
+  expect(html).toContain('<footer class="relative');
 });
