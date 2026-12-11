@@ -23,14 +23,13 @@ export interface SiteFooterProps {
 }
 
 const SOFT = "text-muted-foreground";
-const LINK_CLASS = "transition-colors hover:text-foreground";
 
 function isMedialaneSite(href: string): boolean {
   const { hostname } = new URL(href);
   return hostname === "medialane.io" || hostname.endsWith(".medialane.io");
 }
 
-function FooterLink({ href, label, className = LINK_CLASS }: { href: string; label: string; className?: string }) {
+function FooterLink({ href, label, className }: { href: string; label: string; className?: string }) {
   if (href.startsWith("/")) {
     return (
       <Link href={href} className={className}>
@@ -58,12 +57,13 @@ export function SiteFooter({ linkGroups, bottomLinks = SITE_FOOTER_LEGAL_LINKS, 
   const t = useT();
 
   return (
-    <footer className="mt-auto">
+    // Positioned so it paints above a page's fixed artwork backdrop (AssetPage, CollectionPage use relative z-0).
+    <footer className="relative mt-auto">
       <div className={`w-full pb-8 pt-16 lg:pb-10 lg:pt-24 ${WIDTH_CLASS[width]}`}>
         <section className="grid gap-5 lg:grid-cols-[1.25fr_1fr] lg:gap-20">
           <h2>
             {/* Both logos are in the page and the theme class picks one, so the logo needs no script to appear. */}
-            <Link href="/" className="inline-block transition-opacity hover:opacity-80">
+            <Link href="/" className="inline-block">
               <NextImage src="/medialane-dark-logo.png" alt="Medialane" width={231} height={40} className="dark:hidden" />
               <NextImage src="/medialane-light-logo.png" alt="Medialane" width={231} height={40} className="hidden dark:block" />
             </Link>
@@ -107,7 +107,7 @@ export function SiteFooter({ linkGroups, bottomLinks = SITE_FOOTER_LEGAL_LINKS, 
               <ul className={`text-[0.9375rem] ${SOFT}`}>
                 {links.map(({ label, href }) => (
                   <li key={label}>
-                    <FooterLink href={href} label={t(label)} className={`inline-block py-1.5 ${LINK_CLASS}`} />
+                    <FooterLink href={href} label={t(label)} className="inline-block py-1.5" />
                   </li>
                 ))}
               </ul>
@@ -123,7 +123,7 @@ export function SiteFooter({ linkGroups, bottomLinks = SITE_FOOTER_LEGAL_LINKS, 
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label={label}
-                    className="grid h-10 w-10 place-items-center rounded-full border border-border transition-colors hover:border-foreground/25 hover:text-foreground"
+                    className="grid h-10 w-10 place-items-center rounded-full border border-border"
                   >
                     <Icon className="h-4 w-4" />
                   </a>
