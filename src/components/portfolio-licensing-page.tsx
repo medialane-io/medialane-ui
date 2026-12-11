@@ -13,6 +13,7 @@ import { useMedialaneApp } from "./medialane-app.js";
 import Link from "./link.js";
 import { ApproveMintFlow } from "./marketplace/approve-mint-flow.js";
 import { useT } from "../i18n/provider.js";
+import { licenseName } from "../data/ip.js";
 
 
 export function PortfolioLicensingPage() {
@@ -79,7 +80,7 @@ export function PortfolioLicensingPage() {
                       <AddressDisplay address={offer.requesterAddress} chars={4} showCopy={false} />
                     )}
                     <span>·</span>
-                    <span>{offer.licenseType}</span>
+                    <span>{t(licenseName(offer.licenseType))}</span>
                     <span>·</span>
                     <Clock className="h-3 w-3" />
                     <span>{timeAgo(offer.createdAt)}</span>
@@ -133,7 +134,7 @@ export function PortfolioLicensingPage() {
                     </Link>
                   </div>
                   <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                    <span>{offer.licenseType}</span>
+                    <span>{t(licenseName(offer.licenseType))}</span>
                     <span>·</span>
                     <Clock className="h-3 w-3" />
                     <span>{timeAgo(offer.createdAt)}</span>

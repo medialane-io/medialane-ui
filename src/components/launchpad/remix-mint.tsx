@@ -27,7 +27,7 @@ import { TransactionDialog } from "../transaction-dialog.js";
 import { WalletRequired } from "../wallet-required.js";
 import { useMedialaneApp } from "../medialane-app.js";
 import { RewardEarned } from "../rewards/reward-earned.js";
-import { LICENSE_TYPES } from "../../data/ip.js";
+import { LICENSE_TYPES, licenseName } from "../../data/ip.js";
 import { cn } from "../../utils/cn.js";
 import { pinAssetMetadata, uploadJsonToIpfs } from "../../utils/ipfs-upload.js";
 import { runIntentCalls } from "../../utils/run-intent-calls.js";
@@ -313,7 +313,7 @@ export function RemixMint({ contract, tokenId }: { contract: string; tokenId: st
                 <Label>{t("License")}</Label>
                 <Select value={licenseType} onValueChange={handleLicenseChange}>
                   <SelectTrigger><SelectValue /></SelectTrigger>
-                  <SelectContent>{LICENSE_TYPES.map((l) => <SelectItem key={l.value} value={l.value}>{l.value}</SelectItem>)}</SelectContent>
+                  <SelectContent>{LICENSE_TYPES.map((l) => <SelectItem key={l.value} value={l.value}>{t(l.label)}</SelectItem>)}</SelectContent>
                 </Select>
               </div>
               <div className="grid grid-cols-2 gap-4">
@@ -366,7 +366,7 @@ export function RemixMint({ contract, tokenId }: { contract: string; tokenId: st
                 {(attr("License") || attr("Commercial Use") || attr("Derivatives")) && (
                   <div className="rounded-2xl bg-muted/40 p-3 space-y-1.5 text-xs">
                     <p className="text-2xs font-semibold text-muted-foreground">{t("Original license")}</p>
-                    {attr("License") && <div className="flex justify-between"><span className="text-muted-foreground">{t("License")}</span><span className="font-medium">{attr("License")}</span></div>}
+                    {attr("License") && <div className="flex justify-between"><span className="text-muted-foreground">{t("License")}</span><span className="font-medium">{t(licenseName(attr("License")))}</span></div>}
                     {attr("Commercial Use") && <div className="flex justify-between"><span className="text-muted-foreground">{t("Commercial")}</span><span className="font-medium">{attr("Commercial Use")}</span></div>}
                     {attr("Derivatives") && <div className="flex justify-between"><span className="text-muted-foreground">{t("Derivatives")}</span><span className="font-medium">{attr("Derivatives")}</span></div>}
                   </div>

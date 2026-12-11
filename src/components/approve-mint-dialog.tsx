@@ -13,6 +13,7 @@ import { isBusyPhase, type TransactionPhase } from "../utils/use-transaction.js"
 import { formatDisplayPrice } from "../utils/format.js";
 import { successMessages } from "../utils/success-messages.js";
 import { useT } from "../i18n/provider.js";
+import { licenseName } from "../data/ip.js";
 import { ActionButton } from "./action-button.js";
 
 export interface ApproveMintDialogProps {
@@ -100,7 +101,7 @@ export function ApproveMintDialog({ offer, open, onOpenChange, collections, foot
             )}
             {offer && (
               <div className="panel p-3 text-sm space-y-1">
-                <p><span className="text-muted-foreground">{t("License")}</span> {offer.licenseType}</p>
+                <p><span className="text-muted-foreground">{t("License")}</span> {t(licenseName(offer.licenseType))}</p>
                 <p><span className="text-muted-foreground">{t("Price")}</span> {priceDisplay}</p>
                 {offer.message && <p className="text-muted-foreground italic">&quot;{offer.message}&quot;</p>}
               </div>

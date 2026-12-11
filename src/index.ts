@@ -43,7 +43,7 @@ export { IP_TYPE_DATA, IP_TYPE_DATA_MAP } from "./data/ip-types.js";
 export type { IpTypeData } from "./data/ip-types.js";
 export {
   IP_TYPES, LICENSE_TYPES, GEOGRAPHIC_SCOPES, AI_POLICIES,
-  DERIVATIVES_OPTIONS, LICENSE_TRAIT_TYPES,
+  DERIVATIVES_OPTIONS, LICENSE_TRAIT_TYPES, licenseName,
 } from "./data/ip.js";
 export type { IPType, LicenseType } from "./data/ip.js";
 export {

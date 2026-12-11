@@ -176,7 +176,7 @@ export function LicenseRequestPage({ contract, tokenId }: { contract: string; to
               <Select value={licenseType} onValueChange={handleLicenseChange}>
                 <SelectTrigger><SelectValue /></SelectTrigger>
                 <SelectContent>
-                  {LICENSE_TYPES.map((l) => <SelectItem key={l.value} value={l.value}>{l.value}</SelectItem>)}
+                  {LICENSE_TYPES.map((l) => <SelectItem key={l.value} value={l.value}>{t(l.label)}</SelectItem>)}
                 </SelectContent>
               </Select>
             </div>

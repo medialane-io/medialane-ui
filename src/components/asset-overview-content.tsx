@@ -6,7 +6,7 @@ import { IPTypeDisplay } from "./ip-type-display.js";
 import { AddressDisplay } from "./address-display.js";
 import { MarkdownText } from "./markdown-text.js";
 import { licenseSummary } from "../utils/license-summary.js";
-import { LICENSE_TYPES } from "../data/ip.js";
+import { LICENSE_TYPES, licenseName } from "../data/ip.js";
 import { useT } from "../i18n/provider.js";
 import { Panel, Pill, type PanelColor } from "./panel.js";
 import { IconTile } from "./icon-tile.js";
@@ -22,11 +22,6 @@ interface AssetOverviewContentProps {
   isDisplayAttr: (attribute: AssetAttribute) => boolean;
   content?: string | null;
   link?: string | null;
-}
-
-function licenseLabel(value: string): string {
-  const label = LICENSE_TYPES.find((license) => license.value === value)?.label ?? value;
-  return label.split(" — ")[1] ?? label;
 }
 
 const isAddressLike = (v?: unknown): boolean =>
@@ -146,12 +141,12 @@ export function AssetOverviewContent({
           <div className="grid grid-cols-2 lg:grid-cols-6 gap-3">
             <Panel tone="blue" className="col-span-2 lg:col-span-3 flex min-h-[15rem] flex-col justify-end gap-3 p-6 sm:p-8">
               {licenseType ? (
-                <p className="text-3xl sm:text-4xl font-semibold tracking-tight leading-[1.05] text-foreground">
-                  {licenseLabel(licenseType)}
+                <p className="text-2xl sm:text-3xl font-semibold tracking-tight leading-[1.1] text-balance text-foreground">
+                  {t(licenseName(licenseType))}
                 </p>
               ) : null}
               {licenseDescription ? (
-                <p className="max-w-md text-sm text-muted-foreground">{licenseDescription}</p>
+                <p className="max-w-md text-sm text-muted-foreground">{t(licenseDescription)}</p>
               ) : null}
               {summary ? (
                 <p className="text-base font-semibold leading-snug text-foreground">{summary}</p>
