@@ -31,7 +31,7 @@ function show(over: Partial<ApproveMintDialogProps> = {}) {
 
 test("shows the offer and mints into the collection the offer came from by default", () => {
   const { view, approved } = show();
-  expect(view.getByText("CC BY")).toBeTruthy();
+  expect(view.getByText("Creative Commons Attribution (CC BY)")).toBeTruthy();
   expect(view.getByText("2.50 STRK")).toBeTruthy();
   fireEvent.click(view.getByRole("button", { name: /Grant license/ }));
   expect(approved).toEqual([["0xc2", "Remix of Token #7"]]);

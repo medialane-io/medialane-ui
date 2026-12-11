@@ -34,7 +34,7 @@ export const LICENSE_TYPES: LicenseType[] = [
   },
   {
     value: "CC0",
-    label: msg("CC0 — Public Domain"),
+    label: msg("Creative Commons Zero, Public Domain (CC0)"),
     description: msg("Free for any use."),
     commercialUse: "Yes",
     derivatives: "Allowed",
@@ -42,7 +42,7 @@ export const LICENSE_TYPES: LicenseType[] = [
   },
   {
     value: "CC BY",
-    label: msg("CC BY — Attribution"),
+    label: msg("Creative Commons Attribution (CC BY)"),
     description: msg("Free to use commercially with attribution."),
     commercialUse: "Yes",
     derivatives: "Allowed",
@@ -50,7 +50,7 @@ export const LICENSE_TYPES: LicenseType[] = [
   },
   {
     value: "CC BY-SA",
-    label: msg("CC BY-SA — Attribution ShareAlike"),
+    label: msg("Creative Commons Attribution-ShareAlike (CC BY-SA)"),
     description: msg("Use with credit under the same license."),
     commercialUse: "Yes",
     derivatives: "Share-Alike",
@@ -58,7 +58,7 @@ export const LICENSE_TYPES: LicenseType[] = [
   },
   {
     value: "CC BY-NC",
-    label: msg("CC BY-NC — Attribution NonCommercial"),
+    label: msg("Creative Commons Attribution-NonCommercial (CC BY-NC)"),
     description: msg("Free for non-commercial use with attribution."),
     commercialUse: "No",
     derivatives: "Allowed",
@@ -66,7 +66,7 @@ export const LICENSE_TYPES: LicenseType[] = [
   },
   {
     value: "CC BY-ND",
-    label: msg("CC BY-ND — Attribution NoDerivatives"),
+    label: msg("Creative Commons Attribution-NoDerivatives (CC BY-ND)"),
     description: msg("Share with credit and without changes."),
     commercialUse: "Yes",
     derivatives: "Not Allowed",
@@ -74,7 +74,7 @@ export const LICENSE_TYPES: LicenseType[] = [
   },
   {
     value: "CC BY-NC-SA",
-    label: msg("CC BY-NC-SA — Attribution NonCommercial ShareAlike"),
+    label: msg("Creative Commons Attribution-NonCommercial-ShareAlike (CC BY-NC-SA)"),
     description: msg("Non-commercial use with credit under the same license."),
     commercialUse: "No",
     derivatives: "Share-Alike",
@@ -82,7 +82,7 @@ export const LICENSE_TYPES: LicenseType[] = [
   },
   {
     value: "CC BY-NC-ND",
-    label: msg("CC BY-NC-ND — Attribution NonCommercial NoDerivatives"),
+    label: msg("Creative Commons Attribution-NonCommercial-NoDerivatives (CC BY-NC-ND)"),
     description: msg("Non-commercial sharing without changes."),
     commercialUse: "No",
     derivatives: "Not Allowed",
@@ -98,7 +98,7 @@ export const LICENSE_TYPES: LicenseType[] = [
   },
   {
     value: "Apache 2.0",
-    label: msg("Apache 2.0"),
+    label: msg("Apache License 2.0"),
     description: msg("Open source license with patent protection."),
     commercialUse: "Yes",
     derivatives: "Allowed",
@@ -113,6 +113,16 @@ export const LICENSE_TYPES: LicenseType[] = [
     attribution: "Required",
   },
 ];
+
+/**
+ * The name to show for a stored license value, such as "CC BY-SA". Stored values never change;
+ * only their display does. Unknown values, such as custom license text, are shown as they are.
+ * Pass the result through the translator.
+ */
+export function licenseName(value: string | null | undefined): string {
+  if (!value) return "";
+  return LICENSE_TYPES.find((license) => license.value === value)?.label ?? value;
+}
 
 export const GEOGRAPHIC_SCOPES = [
   "Worldwide",

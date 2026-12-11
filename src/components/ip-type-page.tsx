@@ -20,6 +20,7 @@ import { isSameAddress } from "../utils/same-address.js";
 import { useTokensByIpType } from "../utils/use-tokens-by-ip-type.js";
 import { emptyMessages } from "../utils/empty-messages.js";
 import { useT } from "../i18n/provider.js";
+import { licenseName } from "../data/ip.js";
 import { useFormat } from "../i18n/use-format.js";
 import { IconTile } from "./icon-tile.js";
 import { useMarketActions as useDefaultMarketActions } from "./marketplace/market-actions.js";
@@ -254,7 +255,7 @@ export function IpTypePage({ slug, useMarketActions = useDefaultMarketActions }:
                     key={lic}
                     active={licenseFilter === lic}
                     onClick={() => setLicenseFilter(lic)}
-                    label={lic === "all" ? t("All licenses") : lic}
+                    label={lic === "all" ? t("All licenses") : t(licenseName(lic))}
                   />
                 ))}
               </div>

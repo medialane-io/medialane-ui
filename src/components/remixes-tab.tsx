@@ -6,6 +6,7 @@ import { GitBranch } from "lucide-react";
 import { useTokenRemixes } from "../utils/use-remix-offers.js";
 import { Skeleton } from "./skeleton.js";
 import { useT } from "../i18n/provider.js";
+import { licenseName } from "../data/ip.js";
 import { IconTile } from "./icon-tile.js";
 
 export interface RemixesTabProps {
@@ -55,7 +56,7 @@ export function RemixesTab({ contractAddress, tokenId }: RemixesTabProps) {
                   <GitBranch className="h-3 w-3 text-primary" />
                   <span className="text-primary font-medium">{t("Remix")}</span>
                 </div>
-                <p className="text-2xs text-muted-foreground">{remix.licenseType}</p>
+                <p className="text-2xs text-muted-foreground">{t(licenseName(remix.licenseType))}</p>
                 <div className="flex gap-1 flex-wrap">
                   {remix.commercial && (
                     <span className="text-2xs px-1.5 py-0.5 rounded-full bg-brand-blue/15 text-brand-blue">{t("Commercial")}</span>

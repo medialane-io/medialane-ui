@@ -239,7 +239,7 @@ test("a publication keeps its rights in the overview like other assets", async (
   const { getByText } = renderPage(publication({ description: "Lead.\n\nBody.", attributes }), collection());
   await waitFor(() => expect(getByText("Lead.")).toBeTruthy());
   expect(getByText("Rights")).toBeTruthy();
-  expect(getByText("Attribution ShareAlike")).toBeTruthy();
+  expect(getByText("Creative Commons Attribution-ShareAlike (CC BY-SA)")).toBeTruthy();
   expect(getByText(/Berne Convention/)).toBeTruthy();
 });
 
