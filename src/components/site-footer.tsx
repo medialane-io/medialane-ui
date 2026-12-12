@@ -58,7 +58,7 @@ export function SiteFooter({ linkGroups, bottomLinks = SITE_FOOTER_LEGAL_LINKS, 
 
   return (
     // Positioned so it paints above a page's fixed artwork backdrop (AssetPage, CollectionPage use relative z-0).
-    <footer className="relative mt-auto">
+    <footer className="relative mt-auto border-t border-border">
       <div className={`w-full pb-8 pt-16 lg:pb-10 lg:pt-24 ${WIDTH_CLASS[width]}`}>
         <section className="grid gap-5 lg:grid-cols-[1.25fr_1fr] lg:gap-20">
           <h2>
@@ -73,16 +73,16 @@ export function SiteFooter({ linkGroups, bottomLinks = SITE_FOOTER_LEGAL_LINKS, 
 
         <section
           aria-label={t("Features")}
-          className="scrollbar-none -mx-4 mt-14 flex snap-x snap-mandatory scroll-px-4 gap-9 overflow-x-auto px-4 sm:mx-0 sm:grid sm:grid-cols-2 sm:gap-y-12 sm:overflow-visible sm:px-0 lg:mt-20 lg:grid-cols-4 lg:grid-rows-[repeat(5,auto)] lg:gap-x-12 lg:gap-y-6"
+          className="scrollbar-none -mx-4 mt-14 flex snap-x snap-mandatory scroll-px-4 gap-9 overflow-x-auto px-4 sm:mx-0 sm:grid sm:grid-cols-2 sm:gap-y-12 sm:overflow-visible sm:px-0 lg:mt-20 lg:grid-cols-4 lg:grid-rows-[repeat(6,auto)] lg:gap-x-12 lg:gap-y-6"
         >
           {SITE_FOOTER_FEATURE_GROUPS.map(({ title, hue, features }) => (
             <div
               key={title}
               style={{ "--hue": hue } as CSSProperties}
-              className="flex w-[78%] shrink-0 snap-start flex-col gap-6 sm:w-auto lg:row-span-5 lg:grid lg:grid-rows-subgrid"
+              className="flex w-[78%] shrink-0 snap-start flex-col gap-6 sm:w-auto lg:row-span-6 lg:grid lg:grid-rows-subgrid"
             >
               <h3 className="font-display text-lg font-semibold">{t(title)}</h3>
-              <ul className="space-y-6 lg:row-span-4 lg:grid lg:grid-rows-subgrid lg:space-y-0">
+              <ul className="space-y-6 lg:row-span-5 lg:grid lg:grid-rows-subgrid lg:space-y-0">
                 {features.map(({ icon: Icon, title: name, description }) => (
                   <li key={name} className="flex gap-3.5">
                     <Icon aria-hidden strokeWidth={1.6} className="mt-0.5 h-5 w-5 shrink-0 text-[hsl(var(--hue))]" />
