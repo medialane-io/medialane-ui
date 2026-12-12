@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.433.0] — 2026-12-12
+
+### Changed
+
+- The drop page reads the drop's `collection.json` and first token file straight from IPFS (`readDropFile`), trying each gateway in turn, instead of through the backend's `metadata/resolve`.
+
 ## [0.432.0] — 2026-12-12
 
 ### Changed

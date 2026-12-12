@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { readDropState } from "./use-drops.js";
+import { readDropFile, readDropState } from "./use-drops.js";
 
 const DROP = { organizer: "0x1", startTime: 0, endTime: 0, price: 5n, paymentToken: "0x2", maxPerWallet: 1n, allowlistRoot: "0x0", maxSupply: 10n, totalMinted: 0n };
 
@@ -33,5 +33,30 @@ describe("drop state", () => {
   test("a drop the backend cannot read is an error", async () => {
     const { client } = deps(null);
     await expect(readDropState(client, "0xd", null)).rejects.toThrow();
+  });
+});
+
+describe("drop files", () => {
+  const gateways = (answers: Record<string, unknown>) => {
+    const asked: string[] = [];
+    const fetchImpl = (async (url: string) => {
+      asked.push(url);
+      const host = new URL(url).host;
+      return host in answers ? Response.json(answers[host]) : new Response("down", { status: 502 });
+    }) as unknown as typeof fetch;
+    return { asked, fetchImpl };
+  };
+
+  test("a drop file is read straight from IPFS, without the backend", async () => {
+    const { asked, fetchImpl } = gateways({ "gateway.pinata.cloud": { drop_kind: "collection" } });
+    expect<unknown>(await readDropFile("ipfs://bafy/collection.json", fetchImpl)).toEqual({ drop_kind: "collection" });
+    expect(asked).toEqual(["https://gateway.pinata.cloud/ipfs/bafy/collection.json"]);
+  });
+
+  test("when a gateway fails the next one is tried, and nothing found reads as no file", async () => {
+    const next = gateways({ "ipfs.filebase.io": { image: "ipfs://img" } });
+    expect<unknown>(await readDropFile("ipfs://bafy/1", next.fetchImpl)).toEqual({ image: "ipfs://img" });
+    expect(next.asked.length).toBe(2);
+    expect<unknown>(await readDropFile("ipfs://bafy/1", gateways({}).fetchImpl)).toBeNull();
   });
 });
