@@ -74,6 +74,5 @@ test("discover's Activities and Rewards cards share a header layout and ask for 
   const rewards = view.getByRole("heading", { name: "Rewards" }).closest("section")!;
   expect(activities.className).toBe(rewards.className);
   expect(view.getByText("Earn XP for the Creator's Fund.")).toBeTruthy();
-  const features = view.getByRole("heading", { name: "Medialane features" }).closest("section")!;
-  expect(rewards.compareDocumentPosition(features) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  expect(view.queryByRole("heading", { name: "Medialane features" })).toBeNull();
 });

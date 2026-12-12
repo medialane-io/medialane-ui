@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.432.0] — 2026-12-12
+
+### Changed
+
+- `SiteFooter` has a top border, so it reads apart from the page content.
+- The footer features gain a fifth row: Creator-first economy, Protection compliance, Stark cryptography and Onchain as the source of truth, carried over from the Discover features carousel.
+
+### Removed
+
+- `DiscoverFeatures`, the features carousel on Discover, which the footer now covers.
+
 ## [0.428.0] — 2026-12-10
 
 ### Changed

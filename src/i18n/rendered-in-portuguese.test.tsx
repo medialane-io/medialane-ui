@@ -8,7 +8,7 @@ const { I18nProvider } = await import("./provider.js");
 const { SectionHeading } = await import("../components/section-heading.js");
 const { ToggleGroup } = await import("../components/create-form-primitives.js");
 const { EmptyOrError } = await import("../components/empty-or-error.js");
-const { DiscoverFeatures } = await import("../components/discover-features.js");
+const { SiteFooter } = await import("../components/site-footer.js");
 const { Select, SelectTrigger, SelectValue } = await import("../components/select.js");
 const { IpTypeOptions } = await import("../components/ip-type-options.js");
 const { DropFeatures } = await import("../components/drop/drop-features.js");
@@ -38,8 +38,9 @@ test("an empty state translates the title and description it is given in English
 });
 
 test("tables of marked sentences render translated", () => {
-  const features = portuguese(<DiscoverFeatures />);
-  expect(features.getByText("Resistência à censura")).toBeTruthy();
+  const footer = portuguese(<SiteFooter linkGroups={[]} />);
+  expect(footer.getByText("Resistência à censura")).toBeTruthy();
+  expect(footer.getByText("Criadores e proprietários recebem 99% de cada venda.")).toBeTruthy();
   cleanup();
   const drop = portuguese(<DropFeatures />);
   expect(drop.getByText("Cópias por ativo")).toBeTruthy();
