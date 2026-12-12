@@ -4,6 +4,8 @@ import useSWR from "swr";
 import { normalizeAddress, type ApiDrop, type ApiDropListStatus, type ApiDropMint } from "@medialane/sdk";
 import { dropClaimedBy, erc20Balance, type DropOnchain, type MedialaneClient } from "@medialane/sdk/starknet";
 import { useMedialaneClient } from "./use-medialane-client.js";
+import { DEFAULT_GATEWAY, ipfsToHttp } from "./ipfs.js";
+import { gatewayChain } from "./ipfs-gateway-fallback.js";
 
 const quiet = { shouldRetryOnError: false } as const;
 
@@ -37,9 +39,20 @@ export function useDropFee(): number | null {
   return data?.launchpadBps ?? null;
 }
 
+/** Reads a JSON file of a drop's metadata folder from IPFS, trying each gateway in turn. */
+export async function readDropFile<T = Record<string, unknown>>(uri: string, fetchImpl: typeof fetch = fetch): Promise<T | null> {
+  const urls = uri.startsWith("ipfs://")
+    ? gatewayChain(DEFAULT_GATEWAY).map((gateway) => ipfsToHttp(uri, { gateway, width: null }))
+    : [ipfsToHttp(uri, { width: null })].filter(Boolean);
+  for (const url of urls) {
+    const res = await fetchImpl(url).catch(() => null);
+    if (res?.ok) return ((await res.json().catch(() => null)) as T | null) ?? null;
+  }
+  return null;
+}
+
 export function useDropFile<T = Record<string, unknown>>(baseUri: string | null, name: string) {
-  const client = useMedialaneClient();
-  const { data } = useSWR(baseUri ? ["drop-file", baseUri, name] : null, async () => (await client.api.metadata.resolve(`${baseUri}${name}`)).data as T, quiet);
+  const { data } = useSWR(baseUri ? ["drop-file", baseUri, name] : null, () => readDropFile<T>(`${baseUri}${name}`), quiet);
   return data ?? null;
 }
 
