@@ -7,6 +7,7 @@
 - `SiteFooter` ends with the menu row: the copyright line and the links beside it are gone.
 - On medialane.io and starknet, the first menu is called Platform instead of Marketplace. Launchpad lists all eleven launchpad options from the command menu. Documentation sits under Explore, and Terms and Privacy under Account.
 - The portal's Medialane menu now includes Terms and Privacy.
+- Footer feature columns: Programmable IP is now Digital assets, and Protection is now IP protection. In Digital assets, "Terms on every asset" is now Programmable terms, and "Creator royalties" is now Onchain royalties, with a new description. "Creators Fund" is replaced by Interoperability, about industry-standard token formats. In Open protocol, "Onchain as the source of truth" is now Onchain security ("Blockchain data is the source of truth."), and Permissionless and Zero-fee protocols have new descriptions.
 
 ### Removed
 

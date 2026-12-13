@@ -1,4 +1,5 @@
 import {
+  Blocks,
   Code,
   Coins,
   Database,
@@ -8,7 +9,6 @@ import {
   Fingerprint,
   Gem,
   Globe,
-  HandCoins,
   HeartHandshake,
   KeyRound,
   Landmark,
@@ -61,18 +61,18 @@ export const SITE_FOOTER_TAGLINE = msg("Tokenization, IP protection, content lic
 
 export const SITE_FOOTER_FEATURE_GROUPS: SiteFooterFeatureGroup[] = [
   {
-    title: msg("Programmable IP"),
+    title: msg("Digital assets"),
     hue: "var(--brand-orange)",
     features: [
-      { icon: FileCog, title: msg("Terms on every asset"), description: msg("License, AI policy and royalty are recorded onchain.") },
-      { icon: Coins, title: msg("Creator royalties"), description: msg("The marketplace pays the creator's royalty from each sale.") },
+      { icon: FileCog, title: msg("Programmable terms"), description: msg("License, AI policy and royalty are recorded onchain.") },
+      { icon: Coins, title: msg("Onchain royalties"), description: msg("Each asset records its royalty onchain, and the marketplace pays it to the creator on every sale.") },
       { icon: Zap, title: msg("Atomic settlement"), description: msg("Payment and ownership transfer settle in a single transaction.") },
       { icon: HeartHandshake, title: msg("Creator-first economy"), description: msg("Creators and owners receive 99% of each sale.") },
-      { icon: HandCoins, title: msg("Creators Fund"), description: msg("The 1% platform fee goes to the Creators Fund.") },
+      { icon: Blocks, title: msg("Interoperability"), description: msg("Assets use industry-standard token formats, readable by any compatible wallet or marketplace.") },
     ],
   },
   {
-    title: msg("Protection"),
+    title: msg("IP protection"),
     hue: "var(--brand-rose)",
     features: [
       { icon: Scale, title: msg("Berne Convention"), description: msg("Copyright protection applies in 181 countries.") },
@@ -97,9 +97,9 @@ export const SITE_FOOTER_FEATURE_GROUPS: SiteFooterFeatureGroup[] = [
     title: msg("Open protocol"),
     hue: "var(--brand-blue)",
     features: [
-      { icon: DoorOpen, title: msg("Permissionless"), description: msg("The contracts accept any wallet, with no approval or sign-up.") },
-      { icon: Percent, title: msg("Zero-fee protocols"), description: msg("The smart contracts charge no fees.") },
-      { icon: Database, title: msg("Onchain as the source of truth"), description: msg("Everything reads directly onchain.") },
+      { icon: DoorOpen, title: msg("Permissionless"), description: msg("Any wallet can use the smart contracts directly, with no account or approval needed.") },
+      { icon: Percent, title: msg("Zero-fee protocols"), description: msg("The smart contracts are free to interact with.") },
+      { icon: Database, title: msg("Onchain security"), description: msg("Blockchain data is the source of truth.") },
       { icon: Lock, title: msg("Immutable contracts"), description: msg("Contract code cannot be changed after deployment.") },
       { icon: Code, title: msg("Open source and auditable"), description: msg("The code is public under the MIT license and open to audit.") },
     ],
