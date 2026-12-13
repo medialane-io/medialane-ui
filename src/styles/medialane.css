@@ -111,6 +111,22 @@ h1 {
   .btn-ring { animation: none; }
 }
 
+.ml-footer-line {
+  height: 1px;
+  background: linear-gradient(90deg, hsl(var(--brand-blue)), hsl(var(--brand-purple)), hsl(var(--brand-rose)), hsl(var(--brand-orange)), hsl(var(--brand-blue)));
+  background-size: 300% 100%;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
+  animation: line-flow 8s ease infinite;
+}
+@keyframes line-flow {
+  0%, 100% { background-position: 0% 50%; }
+  50%      { background-position: 100% 50%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ml-footer-line { animation: none; }
+}
+
 .ml-grad-hover-border { position: relative; }
 .ml-grad-hover-border::before {
   content: '';

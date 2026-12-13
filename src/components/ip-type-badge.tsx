@@ -45,7 +45,7 @@ export function IpTypeBadge({ ipType, size = "sm", showLabel = false, className,
     (c) => c.label === ipType || c.apiValue === ipType
   );
   if (!config) return null;
-  const { icon: Icon, colorClass, slug, label } = config;
+  const { icon: Icon, slug, label } = config;
   const { container, icon } = SIZE[size];
   return (
     <a
@@ -53,14 +53,14 @@ export function IpTypeBadge({ ipType, size = "sm", showLabel = false, className,
       title={t(label)}
       className={cn(
         "inline-flex items-center justify-center rounded-full",
-        "bg-background/40 transition-opacity hover:opacity-80",
+        "bg-brand-blue text-white transition-opacity hover:opacity-80",
         showLabel ? PILL[size] : container,
         className
       )}
       onClick={(e) => e.stopPropagation()}
     >
-      <Icon className={cn(colorClass, icon)} />
-      {showLabel ? <span className={cn("text-xs font-semibold", colorClass)}>{t(label)}</span> : null}
+      <Icon className={icon} />
+      {showLabel ? <span className="text-xs font-semibold">{t(label)}</span> : null}
     </a>
   );
 }

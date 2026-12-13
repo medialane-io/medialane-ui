@@ -41,3 +41,11 @@ test("a pill uses the brand colour for its text, or muted text without one", () 
   expect(getByText("Plain").className).toContain("text-muted-foreground");
   expect(getByText("Plain").className).not.toContain("border");
 });
+
+test("a solid pill fills with its brand colour and uses white text", () => {
+  const { getByText } = render(<Pill color="orange" solid>Solid</Pill>);
+  const pill = getByText("Solid");
+  expect(pill.style.background).toBe("hsl(var(--brand-orange))");
+  expect(pill.className).toContain("text-white");
+  expect(pill.className).not.toContain("text-brand-orange");
+});
