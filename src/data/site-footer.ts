@@ -1,4 +1,5 @@
 import {
+  Blocks,
   Code,
   Coins,
   Database,
@@ -8,7 +9,6 @@ import {
   Fingerprint,
   Gem,
   Globe,
-  HandCoins,
   HeartHandshake,
   KeyRound,
   Landmark,
@@ -61,18 +61,18 @@ export const SITE_FOOTER_TAGLINE = msg("Tokenization, IP protection, content lic
 
 export const SITE_FOOTER_FEATURE_GROUPS: SiteFooterFeatureGroup[] = [
   {
-    title: msg("Programmable IP"),
+    title: msg("Digital assets"),
     hue: "var(--brand-orange)",
     features: [
-      { icon: FileCog, title: msg("Terms on every asset"), description: msg("License, AI policy and royalty are recorded onchain.") },
-      { icon: Coins, title: msg("Creator royalties"), description: msg("The marketplace pays the creator's royalty from each sale.") },
+      { icon: FileCog, title: msg("Programmable terms"), description: msg("License, AI policy and royalty are recorded onchain.") },
+      { icon: Coins, title: msg("Onchain royalties"), description: msg("Each asset records its royalty onchain, and the marketplace pays it to the creator on every sale.") },
       { icon: Zap, title: msg("Atomic settlement"), description: msg("Payment and ownership transfer settle in a single transaction.") },
       { icon: HeartHandshake, title: msg("Creator-first economy"), description: msg("Creators and owners receive 99% of each sale.") },
-      { icon: HandCoins, title: msg("Creators Fund"), description: msg("The 1% platform fee goes to the Creators Fund.") },
+      { icon: Blocks, title: msg("Interoperability"), description: msg("Assets use industry-standard token formats, readable by any compatible wallet or marketplace.") },
     ],
   },
   {
-    title: msg("Protection"),
+    title: msg("IP protection"),
     hue: "var(--brand-rose)",
     features: [
       { icon: Scale, title: msg("Berne Convention"), description: msg("Copyright protection applies in 181 countries.") },
@@ -97,9 +97,9 @@ export const SITE_FOOTER_FEATURE_GROUPS: SiteFooterFeatureGroup[] = [
     title: msg("Open protocol"),
     hue: "var(--brand-blue)",
     features: [
-      { icon: DoorOpen, title: msg("Permissionless"), description: msg("The contracts accept any wallet, with no approval or sign-up.") },
-      { icon: Percent, title: msg("Zero-fee protocols"), description: msg("The smart contracts charge no fees.") },
-      { icon: Database, title: msg("Onchain as the source of truth"), description: msg("Everything reads directly onchain.") },
+      { icon: DoorOpen, title: msg("Permissionless"), description: msg("Any wallet can use the smart contracts directly, with no account or approval needed.") },
+      { icon: Percent, title: msg("Zero-fee protocols"), description: msg("The smart contracts are free to interact with.") },
+      { icon: Database, title: msg("Onchain security"), description: msg("Blockchain data is the source of truth.") },
       { icon: Lock, title: msg("Immutable contracts"), description: msg("Contract code cannot be changed after deployment.") },
       { icon: Code, title: msg("Open source and auditable"), description: msg("The code is public under the MIT license and open to audit.") },
     ],
@@ -138,6 +138,8 @@ export const PORTAL_FOOTER_LINK_GROUPS: SiteFooterLinkGroup[] = [
       { label: "Medialane DAO", href: `${MEDIALANE_DOCS_URL}/dao` },
       { label: msg("Look up an asset"), href: "/lookup" },
       { label: msg("Contact"), href: "/contact" },
+      { label: msg("Terms"), href: MEDIALANE_TERMS_URL },
+      { label: msg("Privacy"), href: MEDIALANE_PRIVACY_URL },
     ],
   },
 ];
@@ -146,24 +148,28 @@ type NavPageId = { [Id in NavItemId]: (typeof NAV_ITEMS)[Id] extends { href: str
 
 const navLinks = (ids: NavPageId[]): SiteFooterLink[] => ids.map((id) => ({ label: NAV_ITEMS[id].label, href: NAV_ITEMS[id].href }));
 
-/** The menus of the creator launchpad and NFT marketplace (medialane.io and starknet), taken from their command menu. */
+/** The menus of the creator launchpad and NFT marketplace (medialane.io and starknet), taken from their command menu, with the documentation under Explore and the legal pages under Account. */
 export const LAUNCHPAD_MARKETPLACE_FOOTER_LINK_GROUPS: SiteFooterLinkGroup[] = [
-  { title: msg("Marketplace"), links: navLinks(["discover", "marketplace", "collections", "coins", "rewards", "airdrop"]) },
-  { title: msg("Launchpad"), links: navLinks(["mint-ip-asset", "mint-editions", "create-collection", "nft-drop", "remix", "launch-coin"]) },
-  { title: msg("Explore"), links: navLinks(["audio", "art", "video", "photography", "publications", "nft"]) },
-  { title: msg("Account"), links: navLinks(["portfolio", "portfolio-assets", "portfolio-listings", "portfolio-offers", "portfolio-collections", "settings"]) },
-];
-
-/** The links beside the copyright on every site. */
-export const SITE_FOOTER_LEGAL_LINKS: SiteFooterLink[] = [
-  { label: msg("Terms"), href: MEDIALANE_TERMS_URL },
-  { label: msg("Privacy"), href: MEDIALANE_PRIVACY_URL },
-];
-
-/** The creator launchpad and NFT marketplace add the documentation beside the legal links. */
-export const LAUNCHPAD_MARKETPLACE_FOOTER_BOTTOM_LINKS: SiteFooterLink[] = [
-  { label: msg("Documentation"), href: MEDIALANE_DOCS_URL },
-  ...SITE_FOOTER_LEGAL_LINKS,
+  { title: msg("Platform"), links: navLinks(["discover", "marketplace", "collections", "coins", "rewards", "airdrop"]) },
+  {
+    title: msg("Launchpad"),
+    links: navLinks([
+      "mint-ip-asset", "mint-editions", "remix", "create-collection", "create-1155", "nft-drop",
+      "launch-coin", "pop-create", "tickets-create", "club-create", "sponsorship-create",
+    ]),
+  },
+  {
+    title: msg("Explore"),
+    links: [...navLinks(["audio", "art", "video", "photography", "publications", "nft"]), { label: msg("Documentation"), href: MEDIALANE_DOCS_URL }],
+  },
+  {
+    title: msg("Account"),
+    links: [
+      ...navLinks(["portfolio", "portfolio-assets", "portfolio-listings", "portfolio-offers", "portfolio-collections", "settings"]),
+      { label: msg("Terms"), href: MEDIALANE_TERMS_URL },
+      { label: msg("Privacy"), href: MEDIALANE_PRIVACY_URL },
+    ],
+  },
 ];
 
 export const SITE_FOOTER_SOCIAL_LINKS: SiteFooterSocialLink[] = [

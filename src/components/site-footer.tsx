@@ -6,18 +6,14 @@ import Link from "./link.js";
 import { useT } from "../i18n/provider.js";
 import {
   SITE_FOOTER_FEATURE_GROUPS,
-  SITE_FOOTER_LEGAL_LINKS,
   SITE_FOOTER_SOCIAL_LINKS,
   SITE_FOOTER_TAGLINE,
-  type SiteFooterLink,
   type SiteFooterLinkGroup,
 } from "../data/site-footer.js";
 
 export interface SiteFooterProps {
   /** The site's own menus, shown before the logo, tagline and network icons. A path opens inside the site. */
   linkGroups: SiteFooterLinkGroup[];
-  /** The links beside the copyright. Terms and Privacy when left out. */
-  bottomLinks?: SiteFooterLink[];
   /** "app" spans the window like a full-width PageContainer; "contained" keeps the 1280px column. */
   width?: "contained" | "app";
 }
@@ -53,7 +49,7 @@ const WIDTH_CLASS = {
   app: "px-4 sm:px-6 lg:px-8",
 };
 
-export function SiteFooter({ linkGroups, bottomLinks = SITE_FOOTER_LEGAL_LINKS, width = "contained" }: SiteFooterProps) {
+export function SiteFooter({ linkGroups, width = "contained" }: SiteFooterProps) {
   const t = useT();
 
   return (
@@ -124,13 +120,6 @@ export function SiteFooter({ linkGroups, bottomLinks = SITE_FOOTER_LEGAL_LINKS, 
               ))}
             </ul>
           </div>
-        </div>
-
-        <div className={`mt-14 flex flex-wrap gap-x-5 gap-y-2 text-sm lg:mt-16 ${SOFT}`}>
-          <p>© {new Date().getFullYear()} Medialane DAO</p>
-          {bottomLinks.map(({ label, href }) => (
-            <FooterLink key={label} href={href} label={t(label)} />
-          ))}
         </div>
       </div>
     </footer>
