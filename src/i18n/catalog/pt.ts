@@ -1784,7 +1784,7 @@ const pt: Catalog = {
   "On-chain status for the counter-offer you accepted.": "Status onchain da contraoferta que você aceitou.",
   "The token is now yours.": "O token agora é seu.",
   "Contract address": "Endereço do contrato",
-  "Tokenization, IP protection, content licensing and monetization for creative work and data.": "Tokenização, proteção de PI, licenciamento de conteúdo e monetização para obras criativas e dados.",
+  "Tokenization, IP protection, content licensing and monetization.": "Tokenização, proteção de PI, licenciamento de conteúdo e monetização.",
   "Features": "Recursos",
   "Terms on every asset": "Termos em cada ativo",
   "Creators Fund": "Fundo de Criadores",

@@ -57,7 +57,7 @@ export interface SiteFooterSocialLink {
   icon: SocialIcon;
 }
 
-export const SITE_FOOTER_TAGLINE = msg("Tokenization, IP protection, content licensing and monetization for creative work and data.");
+export const SITE_FOOTER_TAGLINE = msg("Tokenization, IP protection, content licensing and monetization.");
 
 export const SITE_FOOTER_FEATURE_GROUPS: SiteFooterFeatureGroup[] = [
   {
