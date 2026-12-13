@@ -65,10 +65,10 @@ export const SITE_FOOTER_FEATURE_GROUPS: SiteFooterFeatureGroup[] = [
     hue: "var(--brand-orange)",
     features: [
       { icon: FileCog, title: msg("Programmable terms"), description: msg("License, AI policy and royalty are recorded onchain.") },
-      { icon: Coins, title: msg("Onchain royalties"), description: msg("Each asset records its royalty onchain, and the marketplace pays it to the creator on every sale.") },
+      { icon: Coins, title: msg("Onchain royalties"), description: msg("Royalty is recorded and enforced onchain.") },
       { icon: Zap, title: msg("Atomic settlement"), description: msg("Payment and ownership transfer settle in a single transaction.") },
       { icon: HeartHandshake, title: msg("Creator-first economy"), description: msg("Creators and owners receive 99% of each sale.") },
-      { icon: Blocks, title: msg("Interoperability"), description: msg("Assets use industry-standard token formats, readable by any compatible wallet or marketplace.") },
+      { icon: Blocks, title: msg("Interoperability"), description: msg("Assets use industry-standard formats.") },
     ],
   },
   {
@@ -97,7 +97,7 @@ export const SITE_FOOTER_FEATURE_GROUPS: SiteFooterFeatureGroup[] = [
     title: msg("Open protocol"),
     hue: "var(--brand-blue)",
     features: [
-      { icon: DoorOpen, title: msg("Permissionless"), description: msg("Any wallet can use the smart contracts directly, with no account or approval needed.") },
+      { icon: DoorOpen, title: msg("Permissionless"), description: msg("Interact with the smart contracts directly.") },
       { icon: Percent, title: msg("Zero-fee protocols"), description: msg("The smart contracts are free to interact with.") },
       { icon: Database, title: msg("Onchain security"), description: msg("Blockchain data is the source of truth.") },
       { icon: Lock, title: msg("Immutable contracts"), description: msg("Contract code cannot be changed after deployment.") },
