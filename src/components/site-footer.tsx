@@ -58,7 +58,8 @@ export function SiteFooter({ linkGroups, bottomLinks = SITE_FOOTER_LEGAL_LINKS, 
 
   return (
     // Positioned so it paints above a page's fixed artwork backdrop (AssetPage, CollectionPage use relative z-0).
-    <footer className="relative mt-auto border-t border-border">
+    <footer className="relative mt-auto pt-20 lg:pt-28">
+      <div aria-hidden className="ml-footer-line" />
       <div className={`w-full pb-8 pt-16 lg:pb-10 lg:pt-24 ${WIDTH_CLASS[width]}`}>
         <section className="grid gap-5 lg:grid-cols-[1.25fr_1fr] lg:gap-20">
           <h2>
