@@ -6,6 +6,8 @@
 
 - `IpTypeBadge` is a solid `brand-blue` pill with a white icon and label, for every IP type.
 - `SiteFooter` sits further below the page content, and its top hairline is now `.ml-footer-line`: a 1px brand gradient (blue, purple, rose, orange) that drifts slowly, fades at both ends, and holds still under reduced motion.
+- The asset page's Rights panels and Berne Convention panel are neutral, like the rest of the page, instead of brand-tinted.
+- The Rights pills are filled with their brand colour and have white labels, through a new `solid` option on `Pill`.
 
 ## [0.433.0] — 2026-12-12
 

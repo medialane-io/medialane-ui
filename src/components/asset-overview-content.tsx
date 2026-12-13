@@ -139,7 +139,7 @@ export function AssetOverviewContent({
         <section className="space-y-3">
           <h3 className="text-sm font-semibold text-muted-foreground">{t("Rights")}</h3>
           <div className="grid grid-cols-2 lg:grid-cols-6 gap-3">
-            <Panel tone="blue" className="col-span-2 lg:col-span-3 flex min-h-[15rem] flex-col justify-end gap-3 p-6 sm:p-8">
+            <Panel className="col-span-2 lg:col-span-3 flex min-h-[15rem] flex-col justify-end gap-3 p-6 sm:p-8">
               {licenseType ? (
                 <p className="text-2xl sm:text-3xl font-semibold tracking-tight leading-[1.1] text-balance text-foreground">
                   {t(licenseName(licenseType))}
@@ -157,10 +157,9 @@ export function AssetOverviewContent({
               {facts.map(({ icon: Icon, label, value, tone }, index) => (
                 <Panel
                   key={label}
-                  tone={tone}
                   className={`flex flex-col justify-between gap-4 p-5 ${SPAN_2[factSpans2[index]]} ${SPAN_LG_3[factSpansLg[index]]}`}
                 >
-                  <Pill color={tone}>
+                  <Pill color={tone} solid>
                     <Icon className="h-3.5 w-3.5" />
                     {label}
                   </Pill>
@@ -169,7 +168,7 @@ export function AssetOverviewContent({
               ))}
             </div>
 
-            <Panel tone="rose" className="col-span-2 lg:col-span-6 flex items-center gap-4 p-5 sm:p-6">
+            <Panel className="col-span-2 lg:col-span-6 flex items-center gap-4 p-5 sm:p-6">
               <IconTile>
                 <Scale />
               </IconTile>

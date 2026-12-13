@@ -28,16 +28,20 @@ export const PANEL_INSET = "bg-background/40 hover:bg-background/70 transition-c
 
 export interface PillProps extends React.HTMLAttributes<HTMLSpanElement> {
   color?: PanelColor;
+  /** Fill the pill with its brand colour and use white text. */
+  solid?: boolean;
 }
 
-export function Pill({ color, className, ...props }: PillProps) {
+export function Pill({ color, solid, className, style, ...props }: PillProps) {
+  const filled = solid && color;
   return (
     <span
       className={cn(
         "pill",
-        color ? BRAND[color].text : "text-muted-foreground",
+        filled ? "text-white" : color ? BRAND[color].text : "text-muted-foreground",
         className,
       )}
+      style={filled ? { background: `hsl(var(--brand-${color}))`, ...style } : style}
       {...props}
     />
   );
