@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.437.0] — 2026-12-12
+
+### Changed
+
+- Shorter footer descriptions: Onchain royalties reads "Royalty is recorded and enforced onchain.", Interoperability "Assets use industry-standard formats." and Permissionless "Interact with the smart contracts directly."
+
 ## [0.436.0] — 2026-12-12
 
 ### Changed
