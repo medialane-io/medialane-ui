@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.436.0] — 2026-12-12
+
+### Changed
+
+- `SiteFooter` ends with the menu row: the copyright line and the links beside it are gone.
+- On medialane.io and starknet, the first menu is called Platform instead of Marketplace. Launchpad lists all eleven launchpad options from the command menu. Documentation sits under Explore, and Terms and Privacy under Account.
+- The portal's Medialane menu now includes Terms and Privacy.
+
+### Removed
+
+- The `bottomLinks` prop of `SiteFooter`, and the `SITE_FOOTER_LEGAL_LINKS` and `LAUNCHPAD_MARKETPLACE_FOOTER_BOTTOM_LINKS` exports. Apps that passed `bottomLinks` must drop it.
+
 ## [0.435.0] — 2026-12-12
 
 ### Changed

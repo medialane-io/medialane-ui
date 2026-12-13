@@ -40,6 +40,7 @@ const pt: Catalog = {
   "Active: {type} guardian {short}": "Ativo: guardião {type} {short}",
   "Activities": "Atividades",
   "Activity": "Atividade",
+  "Platform": "Plataforma",
   "Activity appears here": "A atividade aparece aqui",
   "Activity appears here.": "A atividade aparece aqui.",
   "Add": "Adicionar",

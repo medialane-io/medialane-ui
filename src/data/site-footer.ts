@@ -138,6 +138,8 @@ export const PORTAL_FOOTER_LINK_GROUPS: SiteFooterLinkGroup[] = [
       { label: "Medialane DAO", href: `${MEDIALANE_DOCS_URL}/dao` },
       { label: msg("Look up an asset"), href: "/lookup" },
       { label: msg("Contact"), href: "/contact" },
+      { label: msg("Terms"), href: MEDIALANE_TERMS_URL },
+      { label: msg("Privacy"), href: MEDIALANE_PRIVACY_URL },
     ],
   },
 ];
@@ -146,24 +148,28 @@ type NavPageId = { [Id in NavItemId]: (typeof NAV_ITEMS)[Id] extends { href: str
 
 const navLinks = (ids: NavPageId[]): SiteFooterLink[] => ids.map((id) => ({ label: NAV_ITEMS[id].label, href: NAV_ITEMS[id].href }));
 
-/** The menus of the creator launchpad and NFT marketplace (medialane.io and starknet), taken from their command menu. */
+/** The menus of the creator launchpad and NFT marketplace (medialane.io and starknet), taken from their command menu, with the documentation under Explore and the legal pages under Account. */
 export const LAUNCHPAD_MARKETPLACE_FOOTER_LINK_GROUPS: SiteFooterLinkGroup[] = [
-  { title: msg("Marketplace"), links: navLinks(["discover", "marketplace", "collections", "coins", "rewards", "airdrop"]) },
-  { title: msg("Launchpad"), links: navLinks(["mint-ip-asset", "mint-editions", "create-collection", "nft-drop", "remix", "launch-coin"]) },
-  { title: msg("Explore"), links: navLinks(["audio", "art", "video", "photography", "publications", "nft"]) },
-  { title: msg("Account"), links: navLinks(["portfolio", "portfolio-assets", "portfolio-listings", "portfolio-offers", "portfolio-collections", "settings"]) },
-];
-
-/** The links beside the copyright on every site. */
-export const SITE_FOOTER_LEGAL_LINKS: SiteFooterLink[] = [
-  { label: msg("Terms"), href: MEDIALANE_TERMS_URL },
-  { label: msg("Privacy"), href: MEDIALANE_PRIVACY_URL },
-];
-
-/** The creator launchpad and NFT marketplace add the documentation beside the legal links. */
-export const LAUNCHPAD_MARKETPLACE_FOOTER_BOTTOM_LINKS: SiteFooterLink[] = [
-  { label: msg("Documentation"), href: MEDIALANE_DOCS_URL },
-  ...SITE_FOOTER_LEGAL_LINKS,
+  { title: msg("Platform"), links: navLinks(["discover", "marketplace", "collections", "coins", "rewards", "airdrop"]) },
+  {
+    title: msg("Launchpad"),
+    links: navLinks([
+      "mint-ip-asset", "mint-editions", "remix", "create-collection", "create-1155", "nft-drop",
+      "launch-coin", "pop-create", "tickets-create", "club-create", "sponsorship-create",
+    ]),
+  },
+  {
+    title: msg("Explore"),
+    links: [...navLinks(["audio", "art", "video", "photography", "publications", "nft"]), { label: msg("Documentation"), href: MEDIALANE_DOCS_URL }],
+  },
+  {
+    title: msg("Account"),
+    links: [
+      ...navLinks(["portfolio", "portfolio-assets", "portfolio-listings", "portfolio-offers", "portfolio-collections", "settings"]),
+      { label: msg("Terms"), href: MEDIALANE_TERMS_URL },
+      { label: msg("Privacy"), href: MEDIALANE_PRIVACY_URL },
+    ],
+  },
 ];
 
 export const SITE_FOOTER_SOCIAL_LINKS: SiteFooterSocialLink[] = [
