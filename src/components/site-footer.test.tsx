@@ -71,3 +71,26 @@ test("the footer has no hover effects or transparency", () => {
   expect(html).not.toMatch(/(foreground|border|background)\/\d/);
   expect(html).toContain('<footer class="relative');
 });
+
+test("the logo, tagline and network icons close the menu row, after the features", () => {
+  const html = launchpadFooter();
+  const features = html.indexOf('aria-label="Features"');
+  const menus = html.indexOf('aria-label="Footer"');
+  const logo = html.indexOf("<h2");
+  const tagline = html.indexOf("Tokenization, IP protection, content licensing and monetization.");
+  const github = html.indexOf('aria-label="GitHub"');
+  expect(features).toBeGreaterThan(-1);
+  expect(features).toBeLessThan(menus);
+  expect(menus).toBeLessThan(logo);
+  expect(logo).toBeLessThan(tagline);
+  expect(tagline).toBeLessThan(github);
+});
+
+test("the network icons have no ring and no Follow heading", () => {
+  const html = portalFooter();
+  const link = html.match(/<a [^>]*aria-label="GitHub"[^>]*>/)?.[0] ?? "";
+  expect(link).not.toContain("border");
+  expect(link).not.toContain("rounded-full");
+  expect(html).not.toMatch(/<h3[^>]*>Follow<\/h3>/);
+  expect(html).toContain('aria-label="Follow"');
+});

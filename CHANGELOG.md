@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.435.0] — 2026-12-12
+
+### Changed
+
+- `SiteFooter` opens with the feature columns. The logo, the tagline and the network icons now close the menu row as its last column, and on phones they sit below the menus.
+- The network icons have no round border, and the Follow heading is gone (the list keeps "Follow" as its accessible name).
+- The tagline is shorter: "Tokenization, IP protection, content licensing and monetization."
+- The menu columns share the row in equal widths, with the same 3rem gap as the feature columns above.
+
 ## [0.434.0] — 2026-12-12
 
 ### Changed
