@@ -39,7 +39,7 @@ describe("gatewayFallbackSrc", () => {
   });
 
   test("leaves images from anywhere else alone", () => {
-    expect(gatewayFallbackSrc("/api/img?url=x", CHAIN)).toBeNull();
+    expect(gatewayFallbackSrc("/placeholder.svg", CHAIN)).toBeNull();
     expect(gatewayFallbackSrc("https://elsewhere.example/1.jpg", CHAIN)).toBeNull();
   });
 });
@@ -105,10 +105,10 @@ describe("installIpfsGatewayFallback", () => {
 
   test("images from other hosts are left to their own error handling", () => {
     uninstall = installIpfsGatewayFallback(CHAIN);
-    const { img, seen, fail } = failingImage("/api/img?url=x");
+    const { img, seen, fail } = failingImage("/placeholder.svg");
     fail();
-    expect(img.getAttribute("src")).toBe("/api/img?url=x");
-    expect(seen).toEqual(["/api/img?url=x"]);
+    expect(img.getAttribute("src")).toBe("/placeholder.svg");
+    expect(seen).toEqual(["/placeholder.svg"]);
   });
 
   test("uninstalling stops the switching", () => {
