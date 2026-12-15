@@ -13,10 +13,8 @@ test("a different gateway is honoured", () => {
   expect(out).toContain("my.mypinata.cloud");
 });
 
-test("an external https image goes through the proxy rather than direct", () => {
-  expect(toDisplayUrl("https://example.com/a.png")).toBe(
-    "/api/img?url=" + encodeURIComponent("https://example.com/a.png"),
-  );
+test("an external https image loads from its own URL", () => {
+  expect(toDisplayUrl("https://example.com/a.png")).toBe("https://example.com/a.png");
 });
 
 test("a data image URI is returned untouched", () => {

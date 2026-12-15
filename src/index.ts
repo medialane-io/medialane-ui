@@ -516,8 +516,6 @@ export type { SuccessViewProps } from "./components/fast-mint/success-view.js";
 export type {
   MediaKind, FastMintSigner, MintedAsset, FastMintProps,
 } from "./components/fast-mint/types.js";
-export { readBodyWithCap } from "./utils/proxy-body.js";
-export type { CappedBody } from "./utils/proxy-body.js";
 export { formatActivity } from "./utils/format-activity.js";
 export type { FormattedEvent } from "./utils/format-activity.js";
 

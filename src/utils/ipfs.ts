@@ -42,7 +42,6 @@ export function ipfsToHttp(
 
 export interface DisplayUrlOptions {
   gateway?: string;
-  proxyPath?: string;
   placeholder?: string;
   width?: number;
 }
@@ -53,19 +52,12 @@ export function toDisplayUrl(
 ): string {
   const gateway = opts.gateway ?? DEFAULT_GATEWAY;
   const placeholder = opts.placeholder ?? "/placeholder.svg";
-  const proxyPath = opts.proxyPath ?? "/api/img";
 
   if (!uri) return placeholder;
   if (uri.startsWith("data:image/")) return uri;
 
   const resolved = ipfsToHttp(uri, { gateway, width: opts.width });
-  if (resolved.startsWith(gateway)) return resolved;
-
-  if (uri.startsWith("https://") || uri.startsWith("http://")) {
-    return `${proxyPath}?url=${encodeURIComponent(uri)}`;
-  }
-
-  return placeholder;
+  return resolved.startsWith("https://") ? resolved : placeholder;
 }
 
 export function toDisplayUrlOrNull(

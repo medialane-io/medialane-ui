@@ -19,7 +19,7 @@ test("an ipfs link is passed through the app's image resolver, which a browser c
 
 test("any other address is left exactly as given", () => {
   const resolve = mock((uri: string | null | undefined) => uri ?? null);
-  render(withResolver(resolve, <Image src="/api/img?url=x" alt="a" width={10} height={10} unoptimized />));
+  render(withResolver(resolve, <Image src="/placeholder.svg" alt="a" width={10} height={10} unoptimized />));
   render(withResolver(resolve, <Image src="https://example.com/a.png" alt="a" width={10} height={10} unoptimized />));
   expect(resolve).not.toHaveBeenCalled();
 });

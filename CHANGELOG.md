@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.438.0] — 2026-12-14
+
+### Changed
+
+- `toDisplayUrl` and `createImageResolver` return an https image URL as it is, in place of an `/api/img` proxy link. Plain http URLs resolve to the placeholder.
+
+### Removed
+
+- The `proxyPath` option of `DisplayUrlOptions`, and the `readBodyWithCap` and `CappedBody` exports.
+
 ## [0.437.0] — 2026-12-12
 
 ### Changed

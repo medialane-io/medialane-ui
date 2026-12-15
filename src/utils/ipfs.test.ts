@@ -57,7 +57,7 @@ test("no gateway url ever carries a token", () => {
 });
 
 describe("createImageResolver", () => {
-  const resolve = createImageResolver({ gateway: "https://gw.example/ipfs/", proxyPath: "/api/img" });
+  const resolve = createImageResolver({ gateway: "https://gw.example/ipfs/" });
 
   test("ipfs URIs resolve through the gateway at the requested width", () => {
     expect(resolve("ipfs://Qm1", { width: 96 })).toBe("https://gw.example/ipfs/Qm1?img-width=96&img-format=webp&img-quality=80");
@@ -67,8 +67,12 @@ describe("createImageResolver", () => {
     expect(resolve("ipfs://Qm1")).toBe("https://gw.example/ipfs/Qm1?img-width=1200&img-format=webp&img-quality=80");
   });
 
-  test("other https hosts go through the image proxy", () => {
-    expect(resolve("https://cdn.example.com/a.png")).toBe("/api/img?url=https%3A%2F%2Fcdn.example.com%2Fa.png");
+  test("other https hosts load from their own URL", () => {
+    expect(resolve("https://cdn.example.com/a.png")).toBe("https://cdn.example.com/a.png");
+  });
+
+  test("plain http URLs resolve to the placeholder", () => {
+    expect(resolve("http://cdn.example.com/a.png")).toBe("/placeholder.svg");
   });
 
   test("data and relative URLs pass through", () => {
