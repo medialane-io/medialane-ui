@@ -4,19 +4,23 @@ import { SWRConfig } from "swr";
 import type { MedialaneClient } from "@medialane/sdk/starknet";
 import type { MedialaneApp } from "./medialane-app.js";
 
-mock.module("next/navigation", () => ({ useRouter: () => ({ push: () => {}, replace: () => {} }), usePathname: () => "/portfolio/received", useSearchParams: () => new URLSearchParams() }));
+let PATH = "/portfolio/received";
+mock.module("next/navigation", () => ({ useRouter: () => ({ push: () => {}, replace: () => {} }), usePathname: () => PATH, useSearchParams: () => new URLSearchParams() }));
 
 const { PortfolioShell, PORTFOLIO_TABS } = await import("./portfolio-shell.js");
 const { MedialaneAppProvider } = await import("./medialane-app.js");
 
-afterEach(() => { cleanup(); localStorage.clear(); });
+afterEach(() => { cleanup(); localStorage.clear(); PATH = "/portfolio/received"; });
 
 const ME = "0x00000000000000000000000000000000000000000000000000000000000000aa";
 const OTHER = "0x00000000000000000000000000000000000000000000000000000000000000bb";
 const offer = (h: string) => ({ orderHash: h, offerer: OTHER, status: "ACTIVE", offer: { itemType: "ERC20" }, consideration: { itemType: "ERC721" } });
 
-function renderShell(app: Partial<MedialaneApp>, props: Partial<Parameters<typeof PortfolioShell>[0]> = {}) {
-  const client = { api: { orders: { byUser: async () => ({ data: [] }), receivedBy: async () => ({ data: [offer("r1"), offer("r2")] }) }, rewards: { get: async () => null }, sponsorship: { offers: async () => ({ data: [] }), proposals: async () => ({ data: [] }), licenses: async () => ({ data: [] }) } } } as unknown as MedialaneClient;
+interface Owned { collections?: unknown[]; activities?: unknown[]; totalXp?: number }
+
+function renderShell(app: Partial<MedialaneApp>, props: Partial<Parameters<typeof PortfolioShell>[0]> = {}, owned: Owned = {}) {
+  const rewards = owned.totalXp === undefined ? null : { currentLevelName: "Starter", totalXp: owned.totalXp };
+  const client = { api: { orders: { byUser: async () => ({ data: [] }), receivedBy: async () => ({ data: [offer("r1"), offer("r2")] }) }, rewards: { get: async () => rewards }, collections: { list: async () => ({ data: owned.collections ?? [] }) }, activity: { byAddress: async () => ({ data: owned.activities ?? [] }) }, sponsorship: { offers: async () => ({ data: [] }), proposals: async () => ({ data: [] }), licenses: async () => ({ data: [] }) } } } as unknown as MedialaneClient;
   const value = { getClient: () => client, getSigner: () => { throw new Error("unused"); }, walletAddress: ME, onRequireWallet: () => {}, ...app } as MedialaneApp;
   return render(<SWRConfig value={{ provider: () => new Map() }}><MedialaneAppProvider value={value}><PortfolioShell {...props}><p>tab body</p></PortfolioShell></MedialaneAppProvider></SWRConfig>);
 }
@@ -50,8 +54,46 @@ test("tabs with nothing in them are hidden until they have something", async () 
   expect(view.queryByText("Counter-offers")).toBeNull();
   expect(view.queryByText("Sponsorships")).toBeNull();
   expect(view.getByText("Assets")).toBeTruthy();
+});
+
+test("a new account with no collections and no activity sees only Assets", async () => {
+  const view = renderShell({}, {}, { collections: [], activities: [] });
+  await waitFor(() => expect(view.getByText("Offers received (2)")).toBeTruthy());
+  await new Promise((r) => setTimeout(r, 20));
+  expect(view.getByText("Assets")).toBeTruthy();
+  expect(view.queryByText("Collections")).toBeNull();
+  expect(view.queryByText("Activity")).toBeNull();
+});
+
+test("an account with a collection and activity sees both tabs", async () => {
+  const view = renderShell({}, {}, { collections: [{ contractAddress: "0xc1" }], activities: [{ type: "mint" }] });
+  await waitFor(() => expect(view.getByText("Collections")).toBeTruthy());
+  await waitFor(() => expect(view.getByText("Activity")).toBeTruthy());
+});
+
+test("the open tab stays visible even when it is empty", async () => {
+  PATH = "/portfolio/collections";
+  const view = renderShell({}, {}, { collections: [] });
+  await new Promise((r) => setTimeout(r, 20));
   expect(view.getByText("Collections")).toBeTruthy();
-  expect(view.getByText("Activity")).toBeTruthy();
+});
+
+test("the XP chip shows only once there is XP", async () => {
+  const none = renderShell({}, {}, { totalXp: 0 });
+  await waitFor(() => expect(none.getByText("Offers received (2)")).toBeTruthy());
+  await new Promise((r) => setTimeout(r, 20));
+  expect(none.queryByText(/XP/)).toBeNull();
+  cleanup();
+  const some = renderShell({}, {}, { totalXp: 20 });
+  await waitFor(() => expect(some.getByText("20 XP")).toBeTruthy());
+});
+
+test("the header is titled Portfolio and does not lead with the full address", async () => {
+  const view = renderShell({});
+  expect(view.getByRole("heading", { name: "Portfolio" })).toBeTruthy();
+  expect(view.container.textContent).not.toContain(ME);
+  expect(view.container.textContent).not.toContain("0x000000…0000aa");
+  expect(view.container.textContent).toContain("0x0000…00aa");
 });
 
 test("licensing shows when the app reports licensing offers", async () => {

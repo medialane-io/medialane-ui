@@ -14,6 +14,8 @@ import { visiblePortfolioTabs } from "../utils/portfolio-tabs.js";
 import { markOffersAsSeen } from "../utils/seen-offers.js";
 import { useReceivedOffers, useUserOrders } from "../utils/use-orders.js";
 import { useRewards } from "../utils/use-rewards.js";
+import { useCollectionsByOwner } from "../utils/use-collections.js";
+import { useActivitiesByAddress } from "../utils/use-activities.js";
 import { useMySponsorshipDealCounts } from "../utils/use-sponsorship.js";
 import { useT } from "../i18n/provider.js";
 import { msg } from "../i18n/translate.js";
@@ -27,14 +29,14 @@ export interface PortfolioTab {
 
 export const PORTFOLIO_TABS: PortfolioTab[] = [
   { key: "assets", label: msg("Assets"), href: "/portfolio/assets" },
-  { key: "collections", label: msg("Collections"), href: "/portfolio/collections" },
+  { key: "collections", label: msg("Collections"), href: "/portfolio/collections", hideWhenEmpty: true },
   { key: "listings", label: msg("Listings"), href: "/portfolio/listings", hideWhenEmpty: true },
   { key: "received", label: msg("Offers received"), href: "/portfolio/received", hideWhenEmpty: true },
   { key: "offers", label: msg("Offers sent"), href: "/portfolio/offers", hideWhenEmpty: true },
   { key: "counter", label: msg("Counter-offers"), href: "/portfolio/counter-offers", hideWhenEmpty: true },
   { key: "licensing", label: msg("Licensing"), href: "/portfolio/licensing", hideWhenEmpty: true },
   { key: "sponsorship", label: msg("Sponsorships"), href: "/portfolio/sponsorships", hideWhenEmpty: true },
-  { key: "activity", label: msg("Activity"), href: "/portfolio/activity" },
+  { key: "activity", label: msg("Activity"), href: "/portfolio/activity", hideWhenEmpty: true },
 ];
 
 function SignedOut() {
@@ -65,6 +67,8 @@ export function PortfolioShell({ tabs = PORTFOLIO_TABS, remixOffers, licensing, 
   const { orders: receivedOffers, isLoading: receivedLoading } = useReceivedOffers(address);
   const { data: rewards } = useRewards(address);
   const sponsorship = useMySponsorshipDealCounts(address);
+  const owned = useCollectionsByOwner(address);
+  const activity = useActivitiesByAddress(address);
 
   useEffect(() => {
     if (receivedOffers.length > 0) markOffersAsSeen(receivedOffers.map((o) => o.orderHash));
@@ -81,6 +85,8 @@ export function PortfolioShell({ tabs = PORTFOLIO_TABS, remixOffers, licensing, 
     received: receivedLoading ? undefined : counts.received > 0,
     licensing: licensing ? (licensing.isLoading ? undefined : licensing.present) : true,
     sponsorship: sponsorship.isLoading ? undefined : sponsorship.hasAny,
+    collections: owned.isLoading ? undefined : owned.collections.length > 0,
+    activity: activity.isLoading ? undefined : activity.activities.length > 0,
   };
   const shownTabs = visiblePortfolioTabs(tabs, present, pathname ?? "");
 
