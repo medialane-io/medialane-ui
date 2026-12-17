@@ -171,7 +171,9 @@ function AssetPageView({
   const { total: remixCount } = useTokenRemixes(contract, tokenId);
   const { amount: walletBalance } = useTokenBalance(contract, tokenId, walletAddress);
   const market = useAssetMarketState({ token, collection, listings, history: history as ApiActivity[], walletAddress, walletBalance });
-  const { origin, arrival } = useAssetOrigin({ contractAddress: contract, tokenId }, { holder: market.isOwner ? walletAddress : null });
+  // The origin comes alone so it shows at once; how the asset reached its owner is a slower read and fills in when it arrives.
+  const { origin } = useAssetOrigin({ contractAddress: contract, tokenId });
+  const { arrival } = useAssetOrigin(market.isOwner ? { contractAddress: contract, tokenId } : null, { holder: walletAddress });
 
   const [reportOpen, setReportOpen] = useState(false);
   const [commentOpen, setCommentOpen] = useState(false);

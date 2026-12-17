@@ -1843,6 +1843,21 @@ const pt: Catalog = {
   "Received from {name} on {date}": "Recebido de {name} em {date}",
   "Credential": "Credencial",
   "Edition": "Edição",
+  "Created by": "Criado por",
+  "Issued by": "Emitido por",
+  "Released by": "Lançado por",
+  "Organized by": "Organizado por",
+  "Licensed by": "Licenciado por",
+  "Created": "Criado",
+  "No license terms set": "Sem termos de licença definidos",
+  "Holder content": "Conteúdo para titulares",
+  "Bound to this account. It can't be sent or sold.": "Vinculado a esta conta. Não pode ser enviado nem vendido.",
+  "+{count} more": "+{count}",
+  "Non-commercial": "Não comercial",
+  "No remixing": "Sem remix",
+  "Remixable": "Permite remix",
+  "No AI training": "Sem treino de IA",
+  "AI allowed": "IA permitida",
 };
 
 export default pt;

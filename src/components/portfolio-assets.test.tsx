@@ -1,5 +1,5 @@
 import { expect, test, mock, afterEach } from "bun:test";
-import { act, cleanup, render, waitFor } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, waitFor } from "@testing-library/react";
 import { SWRConfig } from "swr";
 import type { ApiToken } from "@medialane/sdk";
 import type { MedialaneClient } from "@medialane/sdk/starknet";
@@ -30,18 +30,23 @@ function renderGrid(tokens: ApiToken[]) {
     tokens: { ownedBy: async () => ({ data: tokens, meta: { total: tokens.length } }) },
     chainReads: { assetOrigins: async (ids: { tokenId: string }[]) => ids.map((id) => originOf(tokens.find((t) => t.tokenId === id.tokenId)!)) },
     creators: { findProfile: async () => null },
+    collections: { findProfile: async () => null },
   } } as unknown as MedialaneClient;
   const app = { getClient: () => client, getSigner: () => { throw new Error("unused"); }, walletAddress: ME, onRequireWallet: () => {} } as MedialaneApp;
-  const view = render(<SWRConfig value={{ provider: () => new Map() }}><MedialaneAppProvider value={app}><PortfolioAssets address={ME} /></MedialaneAppProvider></SWRConfig>);
-  return { view };
+  const calls: string[] = [];
+  const useActions = () => ({ list: (t: ApiToken) => calls.push(`list ${t.tokenId}`), transfer: (t: ApiToken) => calls.push(`send ${t.tokenId}`), cancel: (t: ApiToken) => calls.push(`cancel ${t.tokenId}`), dialogs: <div>app dialogs</div> });
+  const view = render(<SWRConfig value={{ provider: () => new Map() }}><MedialaneAppProvider value={app}><PortfolioAssets address={ME} useActions={useActions} /></MedialaneAppProvider></SWRConfig>);
+  return { view, calls };
 }
 
-test("owned assets render as cards with nothing to tap but the card", async () => {
-  const { view } = renderGrid([token("1", false), token("2", true)]);
-  await waitFor(() => expect(view.getByText("Piece 1")).toBeTruthy());
-  expect(view.getByText("Piece 2")).toBeTruthy();
-  expect(view.container.querySelectorAll("button").length).toBe(0);
-  expect(view.container.querySelectorAll("a").length).toBe(2);
+test("owned assets show with their actions, through the app's dialogs", async () => {
+  const { view, calls } = renderGrid([token("1", false), token("2", true)]);
+  await waitFor(() => expect(view.getAllByText("Piece 1").length).toBeGreaterThan(0));
+  expect(view.getAllByText("Piece 2").length).toBeGreaterThan(0);
+  expect(view.getByText("app dialogs")).toBeTruthy();
+  fireEvent.click(view.getAllByText("Sell")[0]!);
+  expect(calls).toEqual(["list 1"]);
+  expect(view.getByText("Cancel listing")).toBeTruthy();
 });
 
 test("no owned assets shows the empty state", async () => {
@@ -51,7 +56,7 @@ test("no owned assets shows the empty state", async () => {
 
 function portfolioWithCache(owned: { tokens: ApiToken[] }) {
   const cache = new Map();
-  const client = { api: { chainReads: { assetOrigins: async () => { throw new Error("origin reads down"); } }, tokens: { ownedBy: async (_a: string, { page, limit }: { page: number; limit: number }) => ({ data: owned.tokens.slice((page - 1) * limit, page * limit), meta: { total: owned.tokens.length } }) } } } as unknown as MedialaneClient;
+  const client = { api: { chainReads: { assetOrigins: async () => { throw new Error("origin reads down"); } }, collections: { findProfile: async () => null }, tokens: { ownedBy: async (_a: string, { page, limit }: { page: number; limit: number }) => ({ data: owned.tokens.slice((page - 1) * limit, page * limit), meta: { total: owned.tokens.length } }) } } } as unknown as MedialaneClient;
   const app = { getClient: () => client, getSigner: () => { throw new Error("unused"); }, walletAddress: ME, onRequireWallet: () => {} } as MedialaneApp;
   return () => render(<SWRConfig value={{ provider: () => cache, dedupingInterval: 0 }}><MedialaneAppProvider value={app}><PortfolioAssets address={ME} /></MedialaneAppProvider></SWRConfig>);
 }
@@ -101,28 +106,3 @@ test("coming back to the portfolio shows an asset created in between, even when 
   await waitFor(() => expect(view.getByText("Piece 2")).toBeTruthy());
 });
 
-const rich = (id: string, name: string, service: string | null = null) => ({
-  ...token(id, false), service, metadata: { name, image: "ipfs://img" + id, description: `About ${name}` },
-}) as unknown as ApiToken;
-
-const layout = (view: { container: HTMLElement }) => view.container.querySelector("[data-portfolio-layout]")?.getAttribute("data-portfolio-layout");
-
-test("a few assets show in the large grid", async () => {
-  const { view } = renderGrid([rich("1", "Piece 1"), rich("2", "Piece 2")]);
-  await waitFor(() => expect(view.getAllByText(/Created by/).length).toBe(2));
-  expect(layout(view)).toBe("large");
-});
-
-test("many assets show in the dense grid with no search, filters or sort", async () => {
-  const { view } = renderGrid(five());
-  await waitFor(() => expect(view.getAllByText(/^(Piece \d|Concert|Another|Banner)$/).length).toBe(5));
-  expect(layout(view)).toBe("dense");
-  expect(view.queryByRole("textbox")).toBeNull();
-  expect(view.queryByRole("combobox")).toBeNull();
-  expect(view.container.querySelectorAll("button, input, select").length).toBe(0);
-});
-
-const five = () => [
-  rich("1", "Piece 1"), rich("2", "Piece 2"), rich("3", "Concert", "ip-tickets"),
-  rich("4", "Another", "ip-tickets"), rich("5", "Banner"),
-];
