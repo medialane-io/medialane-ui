@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect } from "react";
 import useSWR from "swr";
 import useSWRInfinite from "swr/infinite";
 import type { ApiToken } from "@medialane/sdk";
@@ -73,8 +74,16 @@ export function useOwnedTokens(address: string | null, limit = 20) {
   const { data, error, isLoading, isValidating, setSize, mutate } = useSWRInfinite(
     (index) => (address ? ([QUERY_PREFIX.tokensOwnedPages, address, limit, index + 1] as const) : null),
     ([, owner, pageSize, page]) => client.api.tokens.ownedBy(owner, { page, limit: pageSize }),
-    { revalidateFirstPage: false, revalidateOnMount: true },
+    { revalidateFirstPage: false },
   );
+
+  // A return visit refetches the first page, where new assets arrive, and keeps the pages already loaded.
+  // swr/infinite's own revalidateOnMount is decided during render and is lost if the page re-renders first.
+  const cachedOnOpen = data !== undefined;
+  useEffect(() => {
+    if (address && cachedOnOpen) void mutate((pages) => pages, { revalidate: (_page, key) => (key as readonly unknown[])[3] === 1 });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [address]);
 
   const tokens = data ? data.flatMap((page) => page.data) : EMPTY_TOKENS;
   const total = data?.[0]?.meta?.total ?? null;
