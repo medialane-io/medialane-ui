@@ -15,6 +15,8 @@ import { AssetUtilityIcons } from "./asset-utility-icons.js";
 import { AssetMarketplacePanel } from "./asset-marketplace-panel.js";
 import { AssetOwnersPanel } from "./asset-owners-panel.js";
 import { AssetCollectionBar } from "./asset-collection-bar.js";
+import { AssetOriginLine } from "./asset-origin-line.js";
+import { useAssetOrigin } from "../utils/use-asset-origin.js";
 import { AssetOverviewContent } from "./asset-overview-content.js";
 import { AssetMarketsTab } from "./asset-markets-tab.js";
 import { AssetProvenanceTab } from "./asset-provenance-tab.js";
@@ -169,6 +171,7 @@ function AssetPageView({
   const { total: remixCount } = useTokenRemixes(contract, tokenId);
   const { amount: walletBalance } = useTokenBalance(contract, tokenId, walletAddress);
   const market = useAssetMarketState({ token, collection, listings, history: history as ApiActivity[], walletAddress, walletBalance });
+  const { origin, arrival } = useAssetOrigin({ contractAddress: contract, tokenId }, { holder: market.isOwner ? walletAddress : null });
 
   const [reportOpen, setReportOpen] = useState(false);
   const [commentOpen, setCommentOpen] = useState(false);
@@ -284,6 +287,7 @@ function AssetPageView({
         onNavigate={(id) => router.push(assetHref("STARKNET", contract, id))}
         floorPriceRaw={collection?.floorPrice}
       />
+      {origin ? <AssetOriginLine origin={origin} arrival={arrival} className="text-sm" /> : null}
       <div className="-ml-3">
         <AssetUtilityIcons
           contractExplorerHref={`${EXPLORER_URL}/contract/${token.contractAddress}`}

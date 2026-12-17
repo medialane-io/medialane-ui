@@ -373,3 +373,48 @@ test("the server render already contains the asset's name and main image with a 
   expect(html).toContain('rel="preload" as="image"');
   expect(html).toContain('fetchPriority="high"');
 });
+
+const originAsked: string[] = [];
+const renderWithOrigin = (walletAddress: string | null) => {
+  const popOrigin = {
+    family: "pop", standard: "ERC721", creator: "0x" + "c".repeat(64), createdAt: Date.UTC(2026, 11, 1) / 1000,
+    collection: { address: "0xc0", name: "Heroes", symbol: "HRO" }, soulbound: true, window: null, license: null,
+  };
+  const base = clientFor(token(), collection({ service: "certificate-emission" }));
+  const chainReads = {
+    assetOrigin: async (_c: string, _id: string, opts?: { holder?: string }) => {
+      originAsked.push(opts?.holder ?? "none");
+      return { origin: popOrigin, arrival: opts?.holder ? { from: "0x" + "0".repeat(64), operator: null, at: Date.UTC(2026, 11, 2) / 1000, minted: true } : null };
+    },
+  };
+  const client = { api: new Proxy(base.api as Record<string, unknown>, { get: (target, key: string) => (key === "chainReads" ? chainReads : target[key]) }) };
+  const app = { getClient: () => client, getSigner: () => { throw new Error("unused"); }, walletAddress, onRequireWallet: () => {} } as unknown as MedialaneApp;
+  return render(
+    <SWRConfig value={{ provider: () => new Map(), dedupingInterval: 0 }}>
+      <MedialaneAppProvider value={app}>
+        <AssetPage contract="0xc0" tokenId="1" useMarketActions={useMarketActions} />
+      </MedialaneAppProvider>
+    </SWRConfig>,
+  );
+};
+
+test("a certificate's page says who issued it", async () => {
+  const view = renderWithOrigin(null);
+  await waitFor(() => expect(view.container.textContent).toContain("Issued by"));
+});
+
+test("the holder sees when it was received", async () => {
+  originAsked.length = 0;
+  const view = renderWithOrigin(OWNER);
+  await waitFor(() => expect(view.container.textContent).toContain("Received on"));
+  expect(originAsked).toContain(OWNER);
+});
+
+test("a visitor sees no arrival and sends no holder", async () => {
+  originAsked.length = 0;
+  const view = renderWithOrigin("0x" + "d".repeat(64));
+  await waitFor(() => expect(view.container.textContent).toContain("Issued by"));
+  await new Promise((r) => setTimeout(r, 50));
+  expect(view.container.textContent).not.toContain("Received on");
+  expect(originAsked.every((h) => h === "none")).toBe(true);
+});
