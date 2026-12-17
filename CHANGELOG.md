@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.444.0] — 2026-12-17
+
+### Changed
+
+- `PortfolioAssetEntry` shows square media filling its frame, as the platform's other grids do. Several assets are cards, one to a row on phones, two from `sm` and three from `xl`; the only asset (`featured`) sits beside its details on wide screens, as on the asset page.
+- The asset's type is the brand pill (`IpTypeBadge` for IP types, the launchpad service icon for certificates, credentials, tickets, memberships, licenses and editions), with a Soulbound pill when the asset is bound.
+- The collection is a row with its image and a link, the license and holder content sit in panels, and the listed price shows its currency icon.
+- Actions use `ActionButton`: Sell with the brand ring, Send and Cancel listing, and Share as an icon button; Share has its label when it is the only action.
+- `PortfolioAssetEntrySkeleton` takes `featured`.
+
 ## [0.443.0] — 2026-12-17
 
 ### Changed
