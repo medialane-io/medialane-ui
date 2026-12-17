@@ -22,7 +22,7 @@ const token = (id: string, listed: boolean) => ({
 
 const originOf = (t: ApiToken) => ({
   family: "ip-nft", standard: "ERC721", creator: "0x" + "b".repeat(64), createdAt: null,
-  collection: { address: t.contractAddress, name: null, symbol: null }, soulbound: false, window: null, license: null,
+  collection: { address: t.contractAddress, name: "Kittens", symbol: "KIT" }, soulbound: false, window: null, license: null,
 });
 
 function renderGrid(tokens: ApiToken[]) {
@@ -124,13 +124,20 @@ const rich = (id: string, name: string, service: string | null = null) => ({
   ...token(id, false), service, metadata: { name, image: "ipfs://img" + id, description: `About ${name}` },
 }) as unknown as ApiToken;
 
-test("a few assets show as a showcase with description, origin and download", async () => {
+const layout = (view: { container: HTMLElement }) => view.container.querySelector("[data-portfolio-layout]")?.getAttribute("data-portfolio-layout");
+
+test("a few assets show in the large grid with collection and origin, without search", async () => {
   const { view } = renderGrid([rich("1", "Piece 1"), rich("2", "Piece 2")]);
-  await waitFor(() => expect(view.getByText("About Piece 1")).toBeTruthy());
-  expect(view.getByText("About Piece 2")).toBeTruthy();
   await waitFor(() => expect(view.getAllByText(/Created by/).length).toBe(2));
-  expect(view.getAllByText("Download").length).toBe(2);
+  expect(view.getAllByText("Kittens").length).toBe(2);
+  expect(layout(view)).toBe("large");
   expect(view.queryByPlaceholderText("Search by name")).toBeNull();
+});
+
+test("many assets show in the dense grid with search", async () => {
+  const { view } = renderGrid(five());
+  await waitFor(() => expect(view.getByPlaceholderText("Search by name")).toBeTruthy());
+  expect(layout(view)).toBe("dense");
 });
 
 const five = () => [

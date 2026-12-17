@@ -5,21 +5,22 @@ import type { ApiToken } from "@medialane/sdk";
 import { ImageIcon } from "lucide-react";
 import { EmptyOrError } from "./empty-or-error.js";
 import { LoadMoreSentinel } from "./load-more-sentinel.js";
-import { TokenCard, TokenCardSkeleton } from "./token-card.js";
+import { PortfolioAssetCard, PortfolioAssetCardSkeleton } from "./portfolio-asset-card.js";
 import { ReportDialog } from "./report-dialog.js";
 import { orderUsd } from "../utils/order-usd.js";
 import { useUsdPrices } from "../utils/use-usd-prices.js";
 import { useOwnedTokens } from "../utils/use-tokens.js";
 import { useT } from "../i18n/provider.js";
 import { useAssetActions as useDefaultAssetActions } from "./marketplace/portfolio-actions.js";
-import { CARD_GRID } from "./card-classes.js";
-import { PortfolioShowcase } from "./portfolio-showcase.js";
 import { PortfolioAssetsToolbar, applyPortfolioFilter, type PortfolioFilter } from "./portfolio-assets-toolbar.js";
 import { originKey, useAssetOrigins } from "../utils/use-asset-origin.js";
 import { tokenKind, type AssetKind } from "../utils/token-kind.js";
 
-/** Up to this many owned assets show as a showcase; more show as a grid with search and filters. */
+/** Up to this many owned assets show large; more show in a denser grid with search and filters. */
 export const SHOWCASE_MAX = 4;
+
+const LARGE_GRID = "grid grid-cols-1 gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4";
+const DENSE_GRID = "grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5";
 
 export interface PortfolioAssetActions {
   list: (token: ApiToken) => void;
@@ -61,27 +62,36 @@ export function PortfolioAssets({ address, useActions = useDefaultAssetActions }
         emptyCta={{ label: t("Create your first NFT"), href: "/launchpad/single-editions" }}
         emptyIcon={<ImageIcon className="h-7 w-7 text-muted-foreground" />}
         skeletonNode={
-          <div className={CARD_GRID}>
-            {Array.from({ length: 10 }).map((_, i) => <TokenCardSkeleton key={i} />)}
+          <div className={DENSE_GRID}>
+            {Array.from({ length: 10 }).map((_, i) => <PortfolioAssetCardSkeleton key={i} />)}
           </div>
         }
       >
         {showcase ? (
-          <PortfolioShowcase tokens={tokens} origins={origins} {...handlers} />
+          <div className={LARGE_GRID} data-portfolio-layout="large">
+            {tokens.map((token) => (
+              <PortfolioAssetCard
+                key={`${token.contractAddress}-${token.tokenId}`}
+                token={token}
+                origin={origins.get(originKey(token)) ?? null}
+                usdValue={usdFor(token, prices)}
+                {...handlers}
+              />
+            ))}
+          </div>
         ) : (
           <>
             <PortfolioAssetsToolbar filter={filter} kinds={kinds} onChange={setFilter} />
             {visible.length === 0 ? (
               <p className="py-12 text-center text-sm text-muted-foreground">{t("No assets match")}</p>
             ) : (
-              <div className={CARD_GRID}>
+              <div className={DENSE_GRID} data-portfolio-layout="dense">
                 {visible.map((token) => (
-                  <TokenCard
+                  <PortfolioAssetCard
                     key={`${token.contractAddress}-${token.tokenId}`}
                     token={token}
-                    isOwner
-                    usdValue={usdFor(token, prices)}
                     origin={origins.get(originKey(token)) ?? null}
+                    usdValue={usdFor(token, prices)}
                     {...handlers}
                   />
                 ))}
