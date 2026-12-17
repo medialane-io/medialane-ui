@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.445.0] — 2026-12-17
+
+### Changed
+
+- `PortfolioAssetEntry` is one compact card for every asset, the only one included: square media on top, or a thumbnail beside the name on phones; the type in its brand colour, the name and the collection; one list of what is known — who made or issued it and when, event dates, validity, expiry, quantity, listed price, license and its terms, up to three details and holder content; the soulbound note; Share as an icon beside the name; Sell or Cancel listing and Send as two equal buttons.
+- Certificates and credentials say "Issued" for their date.
+- `PortfolioAssets` lays the cards out one to a row on phones, then two, three and four.
+
+### Removed
+
+- The `featured` prop of `PortfolioAssetEntry` and `PortfolioAssetEntrySkeleton`.
+
 ## [0.444.0] — 2026-12-17
 
 ### Changed
