@@ -13,11 +13,14 @@ import { formatDisplayPrice } from "../utils/format.js";
 import { CurrencyIcon } from "./currency-icon.js";
 import { PriceDisplay } from "./price-display.js";
 import { SoulboundBadge } from "./soulbound-card.js";
-import { isSoulbound } from "../utils/token-kind.js";
+import { isSoulbound, tokenKind } from "../utils/token-kind.js";
 import { AnimatedTokenMedia } from "./animated-token-media.js";
 import { isLivingRenderCollection } from "../data/living-render-collections.js";
 import { assetHref as buildAssetHref, collectionHref as buildCollectionHref } from "@medialane/sdk";
 import type { ApiToken, Chain } from "@medialane/sdk";
+import type { AssetOrigin } from "@medialane/sdk/starknet";
+import { AssetOriginLine } from "./asset-origin-line.js";
+import { ShareButton } from "./share-button.js";
 import { tokenProfileLink } from "../utils/token-profile-link.js";
 import { useImageUrl } from "../utils/use-image-url.js";
 import { useT } from "../i18n/provider.js";
@@ -38,11 +41,13 @@ export interface TokenCardProps {
   onReport?: (token: ApiToken) => void;
 
   usdValue?: string | null;
+  /** On-chain origin, shown on the owner's card. */
+  origin?: AssetOrigin | null;
 }
 
 type TokenCardActions = Pick<TokenCardProps, "onList" | "onTransfer" | "onArchive" | "onCancel" | "onBuy" | "onOffer">;
 
-export function TokenCard({ token, isOwner = false, onReport, usdValue, ...handlers }: TokenCardProps) {
+export function TokenCard({ token, isOwner = false, onReport, usdValue, origin, ...handlers }: TokenCardProps) {
   const t = useT();
   const archived = token.isArchived;
   const soulbound = isSoulbound(token);
@@ -61,7 +66,10 @@ export function TokenCard({ token, isOwner = false, onReport, usdValue, ...handl
     : token.activeOrders?.find((o) => o.offer.itemType === "ERC721" || o.offer.itemType === "ERC1155");
 
   const profileLink = tokenProfileLink(token);
-  const hasPrimaryAction = isOwner ? !listingOrder && !!onList : listingOrder ? !!onBuy : !!onOffer;
+  const hasPrimaryAction = isOwner ? false : listingOrder ? !!onBuy : !!onOffer;
+  const family = origin?.family ?? tokenKind(token);
+  const ownerAction = !isOwner ? null : family === "pop" ? "share" : family === "ticket" || family === "membership" ? "open" : "view";
+  const hoverSell = isOwner && !listingOrder && onList;
 
   const chain = token.chain.toUpperCase() as Chain;
   const live = isLivingRenderCollection(chain, token.contractAddress);
@@ -106,6 +114,14 @@ export function TokenCard({ token, isOwner = false, onReport, usdValue, ...handl
             </span>
           )}
 
+          {hoverSell && (
+            <div className="absolute right-2 top-2 hidden md:group-hover:flex">
+              <ActionButton small icon={<Tag className="h-4 w-4" />} onClick={(e) => { e.preventDefault(); e.stopPropagation(); onList(token); }}>
+                {t("Sell")}
+              </ActionButton>
+            </div>
+          )}
+
           {(token.metadataStatus === "PENDING" || token.metadataStatus === "FETCHING") && (
             <div className="absolute bottom-0 inset-x-0 flex items-center justify-center gap-1.5 bg-black/50 backdrop-blur-sm py-1.5">
               <Loader2 className="h-3 w-3 animate-spin text-white/70" />
@@ -117,6 +133,7 @@ export function TokenCard({ token, isOwner = false, onReport, usdValue, ...handl
         <div className="border-x border-border/60 px-3 pt-2.5 pb-4 flex-1 space-y-1">
           <p className="text-base font-bold line-clamp-2 leading-snug">{name}</p>
           {soulbound && <SoulboundBadge />}
+          {isOwner && origin && <AssetOriginLine origin={origin} />}
           {listingOrder && (
             <div className="flex justify-end">
               <PriceDisplay
@@ -132,22 +149,18 @@ export function TokenCard({ token, isOwner = false, onReport, usdValue, ...handl
 
       <div className="rounded-b-2xl border-x border-b border-border/60 px-3 pb-3 flex items-center gap-1.5">
 
-        {!hasPrimaryAction && (
+        {ownerAction === "share" ? (
+          <ShareButton title={name} url={typeof window === "undefined" ? assetHref : `${window.location.origin}${assetHref}`} className={CARD_MAIN_BUTTON} />
+        ) : !hasPrimaryAction && (
           <ActionButton small asChild className={CARD_MAIN_BUTTON}>
             <Link href={assetHref}>
               <ArrowUpRight className="h-4 w-4" />
-              {t("View")}
+              {ownerAction === "open" ? t("Open") : t("View")}
             </Link>
           </ActionButton>
         )}
 
-        {isOwner ? (
-          !listingOrder && onList ? (
-            <ActionButton small icon={<Tag className="h-4 w-4" />} className={CARD_MAIN_BUTTON} onClick={(e) => { e.preventDefault(); e.stopPropagation(); onList(token); }}>
-              {t("Sell")}
-            </ActionButton>
-          ) : null
-        ) : listingOrder && onBuy ? (
+        {isOwner ? null : listingOrder && onBuy ? (
           <ActionButton ring small icon={<Zap className="h-4 w-4" />} className={CARD_MAIN_BUTTON} onClick={handleBuy}>
             {t("Buy")}
           </ActionButton>
