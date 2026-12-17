@@ -47,47 +47,33 @@ export interface TokenCardProps {
 
 type TokenCardActions = Pick<TokenCardProps, "onList" | "onTransfer" | "onArchive" | "onCancel" | "onBuy" | "onOffer">;
 
+const tokenName = (token: ApiToken) => token.metadata?.name || `Token #${token.tokenId}`;
+
+/** The handlers that apply: none on an archived token, no sell or transfer on a soulbound one. */
+function activeHandlers(token: ApiToken, handlers: TokenCardActions): TokenCardActions {
+  if (token.isArchived) return {};
+  return isSoulbound(token) ? { ...handlers, onList: undefined, onTransfer: undefined } : handlers;
+}
+
+function activeListing(token: ApiToken) {
+  return token.isArchived ? undefined : token.activeOrders?.find((o) => o.offer.itemType === "ERC721" || o.offer.itemType === "ERC1155");
+}
+
 export function TokenCard({ token, isOwner = false, onReport, usdValue, origin, ...handlers }: TokenCardProps) {
   const t = useT();
   const archived = token.isArchived;
   const soulbound = isSoulbound(token);
-  const { onList, onTransfer, onArchive, onCancel, onBuy, onOffer }: TokenCardActions = archived
-    ? {}
-    : soulbound
-      ? { ...handlers, onList: undefined, onTransfer: undefined }
-      : handlers;
+  const { onList } = activeHandlers(token, handlers);
   const resolveImage = useImageUrl();
-  const name = token.metadata?.name || `Token #${token.tokenId}`;
+  const name = tokenName(token);
   const image = resolveImage(token.metadata?.image, { width: 480 });
   const animationUrl = token.metadata?.animationUrl ?? null;
-
-  const listingOrder = archived
-    ? undefined
-    : token.activeOrders?.find((o) => o.offer.itemType === "ERC721" || o.offer.itemType === "ERC1155");
-
-  const profileLink = tokenProfileLink(token);
-  const hasPrimaryAction = isOwner ? false : listingOrder ? !!onBuy : !!onOffer;
-  const family = origin?.family ?? tokenKind(token);
-  const ownerAction = !isOwner ? null : family === "pop" ? "share" : family === "ticket" || family === "membership" ? "open" : "view";
+  const listingOrder = activeListing(token);
   const hoverSell = isOwner && !listingOrder && onList;
 
   const chain = token.chain.toUpperCase() as Chain;
   const live = isLivingRenderCollection(chain, token.contractAddress);
   const assetHref = buildAssetHref(chain, token.contractAddress, token.tokenId);
-  const collectionHref = buildCollectionHref(chain, token.contractAddress);
-  const remixHref = `/create/remix/${token.contractAddress}/${token.tokenId}`;
-
-  const handleBuy = (e: React.MouseEvent) => {
-    e.preventDefault();
-    e.stopPropagation();
-    onBuy?.(token);
-  };
-
-  const handleOffer = (e: React.MouseEvent) => {
-    e.preventDefault();
-    e.stopPropagation();
-    onOffer?.(token);
-  };
 
   return (
     <div className="rounded-2xl bg-card overflow-hidden group relative flex flex-col w-full">
@@ -148,153 +134,195 @@ export function TokenCard({ token, isOwner = false, onReport, usdValue, origin, 
       </Link>
 
       <div className="rounded-b-2xl border-x border-b border-border/60 px-3 pb-3 flex items-center gap-1.5">
-
-        {ownerAction === "share" ? (
-          <ShareButton title={name} url={typeof window === "undefined" ? assetHref : `${window.location.origin}${assetHref}`} className={CARD_MAIN_BUTTON} />
-        ) : !hasPrimaryAction && (
-          <ActionButton small asChild className={CARD_MAIN_BUTTON}>
-            <Link href={assetHref}>
-              <ArrowUpRight className="h-4 w-4" />
-              {ownerAction === "open" ? t("Open") : t("View")}
-            </Link>
-          </ActionButton>
-        )}
-
-        {isOwner ? null : listingOrder && onBuy ? (
-          <ActionButton ring small icon={<Zap className="h-4 w-4" />} className={CARD_MAIN_BUTTON} onClick={handleBuy}>
-            {t("Buy")}
-          </ActionButton>
-        ) : !listingOrder && onOffer ? (
-          <ActionButton small icon={<HandCoins className="h-4 w-4" />} className={CARD_MAIN_BUTTON} onClick={handleOffer}>
-            {t("Offer")}
-          </ActionButton>
-        ) : null}
-
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <ActionButton small className={CARD_ICON_BUTTON} aria-label={t("More actions")}>
-              <MoreHorizontal className="h-4 w-4" />
-            </ActionButton>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="end" className="w-52">
-
-            <DropdownMenuItem asChild>
-              <Link href={assetHref} className="flex items-center gap-2">
-                <ArrowUpRight className="h-3.5 w-3.5 text-muted-foreground" />
-                {t("View asset")}
-              </Link>
-            </DropdownMenuItem>
-
-            <DropdownMenuSeparator />
-
-            {isOwner ? (
-              <>
-                {!listingOrder && onList && (
-                  <DropdownMenuItem
-                    className="flex items-center gap-2 text-brand-purple focus:text-brand-purple"
-                    onClick={() => onList(token)}
-                  >
-                    <Tag className="h-3.5 w-3.5" />
-                    {t("Sell")}
-                  </DropdownMenuItem>
-                )}
-                {onTransfer && (
-                  <DropdownMenuItem
-                    className="flex items-center gap-2"
-                    onClick={() => onTransfer(token)}
-                  >
-                    <ArrowRightLeft className="h-3.5 w-3.5 text-muted-foreground" />
-                    {t("Transfer")}
-                  </DropdownMenuItem>
-                )}
-                {onArchive && token.standard === "ERC721" && (
-                  <DropdownMenuItem
-                    className="flex items-center gap-2 text-destructive focus:text-destructive"
-                    onClick={() => onArchive(token)}
-                  >
-                    <Archive className="h-3.5 w-3.5" />
-                    {t("Permanent archive")}
-                  </DropdownMenuItem>
-                )}
-                {listingOrder && onCancel && (
-                  <DropdownMenuItem
-                    className="flex items-center gap-2 text-brand-orange focus:text-brand-orange"
-                    onClick={() => onCancel(token)}
-                  >
-                    <XCircle className="h-3.5 w-3.5" />
-                    {t("Cancel listing")}
-                  </DropdownMenuItem>
-                )}
-              </>
-            ) : (
-              <>
-                {listingOrder && onBuy && (
-                  <DropdownMenuItem
-                    className="flex items-center gap-2 text-brand-blue focus:text-brand-blue"
-                    onClick={handleBuy}
-                  >
-                    <Zap className="h-3.5 w-3.5" />
-                    <span className="flex items-center gap-1">
-                      {t("Buy —")}
-                      <CurrencyIcon symbol={listingOrder.price.currency} size={12} />
-                      {formatDisplayPrice(listingOrder.price.formatted)}
-                    </span>
-                  </DropdownMenuItem>
-                )}
-                {onOffer && (
-                  <DropdownMenuItem
-                    className="flex items-center gap-2 text-brand-orange focus:text-brand-orange"
-                    onClick={handleOffer}
-                  >
-                    <HandCoins className="h-3.5 w-3.5" />
-                    {t("Make offer")}
-                  </DropdownMenuItem>
-                )}
-              </>
-            )}
-
-            <DropdownMenuItem asChild>
-              <Link href={remixHref} className="flex items-center gap-2 text-brand-purple focus:text-brand-purple">
-                <GitBranch className="h-3.5 w-3.5" />
-                {t("Remix")}
-              </Link>
-            </DropdownMenuItem>
-
-            <DropdownMenuSeparator />
-
-            <DropdownMenuItem asChild>
-              <Link href={collectionHref} className="flex items-center gap-2">
-                <Layers className="h-3.5 w-3.5 text-muted-foreground" />
-                {t("View collection")}
-              </Link>
-            </DropdownMenuItem>
-
-            {profileLink && (
-              <DropdownMenuItem asChild>
-                <Link href={profileLink.href} className="flex items-center gap-2">
-                  <UserCircle2 className="h-3.5 w-3.5 text-muted-foreground" />
-                  {t(profileLink.label)}
-                </Link>
-              </DropdownMenuItem>
-            )}
-
-            {onReport && (
-              <>
-                <DropdownMenuSeparator />
-                <DropdownMenuItem
-                  className="flex items-center gap-2 text-muted-foreground focus:text-muted-foreground"
-                  onClick={() => onReport(token)}
-                >
-                  <Flag className="h-3.5 w-3.5" />
-                  {t("Report")}
-                </DropdownMenuItem>
-              </>
-            )}
-
-          </DropdownMenuContent>
-        </DropdownMenu>
+        <TokenActions token={token} isOwner={isOwner} origin={origin} onReport={onReport} {...handlers} />
       </div>
     </div>
+  );
+}
+
+export interface TokenActionsProps extends TokenCardActions {
+  token: ApiToken;
+  isOwner?: boolean;
+  origin?: AssetOrigin | null;
+  onReport?: (token: ApiToken) => void;
+}
+
+/** A token's main action and its ⋯ menu, shared by the card and the portfolio showcase. */
+export function TokenActions({ token, isOwner = false, origin, onReport, ...handlers }: TokenActionsProps) {
+  const t = useT();
+  const { onList, onTransfer, onArchive, onCancel, onBuy, onOffer } = activeHandlers(token, handlers);
+  const listingOrder = activeListing(token);
+  const name = tokenName(token);
+  const profileLink = tokenProfileLink(token);
+  const hasPrimaryAction = isOwner ? false : listingOrder ? !!onBuy : !!onOffer;
+  const family = origin?.family ?? tokenKind(token);
+  const ownerAction = !isOwner ? null : family === "pop" ? "share" : family === "ticket" || family === "membership" ? "open" : "view";
+
+  const chain = token.chain.toUpperCase() as Chain;
+  const assetHref = buildAssetHref(chain, token.contractAddress, token.tokenId);
+  const collectionHref = buildCollectionHref(chain, token.contractAddress);
+  const remixHref = `/create/remix/${token.contractAddress}/${token.tokenId}`;
+
+  const handleBuy = (e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    onBuy?.(token);
+  };
+
+  const handleOffer = (e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    onOffer?.(token);
+  };
+
+  return (
+    <>
+
+      {ownerAction === "share" ? (
+        <ShareButton title={name} url={typeof window === "undefined" ? assetHref : `${window.location.origin}${assetHref}`} className={CARD_MAIN_BUTTON} />
+      ) : !hasPrimaryAction && (
+        <ActionButton small asChild className={CARD_MAIN_BUTTON}>
+          <Link href={assetHref}>
+            <ArrowUpRight className="h-4 w-4" />
+            {ownerAction === "open" ? t("Open") : t("View")}
+          </Link>
+        </ActionButton>
+      )}
+
+      {isOwner ? null : listingOrder && onBuy ? (
+        <ActionButton ring small icon={<Zap className="h-4 w-4" />} className={CARD_MAIN_BUTTON} onClick={handleBuy}>
+          {t("Buy")}
+        </ActionButton>
+      ) : !listingOrder && onOffer ? (
+        <ActionButton small icon={<HandCoins className="h-4 w-4" />} className={CARD_MAIN_BUTTON} onClick={handleOffer}>
+          {t("Offer")}
+        </ActionButton>
+      ) : null}
+
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild>
+          <ActionButton small className={CARD_ICON_BUTTON} aria-label={t("More actions")}>
+            <MoreHorizontal className="h-4 w-4" />
+          </ActionButton>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="end" className="w-52">
+
+          <DropdownMenuItem asChild>
+            <Link href={assetHref} className="flex items-center gap-2">
+              <ArrowUpRight className="h-3.5 w-3.5 text-muted-foreground" />
+              {t("View asset")}
+            </Link>
+          </DropdownMenuItem>
+
+          <DropdownMenuSeparator />
+
+          {isOwner ? (
+            <>
+              {!listingOrder && onList && (
+                <DropdownMenuItem
+                  className="flex items-center gap-2 text-brand-purple focus:text-brand-purple"
+                  onClick={() => onList(token)}
+                >
+                  <Tag className="h-3.5 w-3.5" />
+                  {t("Sell")}
+                </DropdownMenuItem>
+              )}
+              {onTransfer && (
+                <DropdownMenuItem
+                  className="flex items-center gap-2"
+                  onClick={() => onTransfer(token)}
+                >
+                  <ArrowRightLeft className="h-3.5 w-3.5 text-muted-foreground" />
+                  {t("Transfer")}
+                </DropdownMenuItem>
+              )}
+              {onArchive && token.standard === "ERC721" && (
+                <DropdownMenuItem
+                  className="flex items-center gap-2 text-destructive focus:text-destructive"
+                  onClick={() => onArchive(token)}
+                >
+                  <Archive className="h-3.5 w-3.5" />
+                  {t("Permanent archive")}
+                </DropdownMenuItem>
+              )}
+              {listingOrder && onCancel && (
+                <DropdownMenuItem
+                  className="flex items-center gap-2 text-brand-orange focus:text-brand-orange"
+                  onClick={() => onCancel(token)}
+                >
+                  <XCircle className="h-3.5 w-3.5" />
+                  {t("Cancel listing")}
+                </DropdownMenuItem>
+              )}
+            </>
+          ) : (
+            <>
+              {listingOrder && onBuy && (
+                <DropdownMenuItem
+                  className="flex items-center gap-2 text-brand-blue focus:text-brand-blue"
+                  onClick={handleBuy}
+                >
+                  <Zap className="h-3.5 w-3.5" />
+                  <span className="flex items-center gap-1">
+                    {t("Buy —")}
+                    <CurrencyIcon symbol={listingOrder.price.currency} size={12} />
+                    {formatDisplayPrice(listingOrder.price.formatted)}
+                  </span>
+                </DropdownMenuItem>
+              )}
+              {onOffer && (
+                <DropdownMenuItem
+                  className="flex items-center gap-2 text-brand-orange focus:text-brand-orange"
+                  onClick={handleOffer}
+                >
+                  <HandCoins className="h-3.5 w-3.5" />
+                  {t("Make offer")}
+                </DropdownMenuItem>
+              )}
+            </>
+          )}
+
+          <DropdownMenuItem asChild>
+            <Link href={remixHref} className="flex items-center gap-2 text-brand-purple focus:text-brand-purple">
+              <GitBranch className="h-3.5 w-3.5" />
+              {t("Remix")}
+            </Link>
+          </DropdownMenuItem>
+
+          <DropdownMenuSeparator />
+
+          <DropdownMenuItem asChild>
+            <Link href={collectionHref} className="flex items-center gap-2">
+              <Layers className="h-3.5 w-3.5 text-muted-foreground" />
+              {t("View collection")}
+            </Link>
+          </DropdownMenuItem>
+
+          {profileLink && (
+            <DropdownMenuItem asChild>
+              <Link href={profileLink.href} className="flex items-center gap-2">
+                <UserCircle2 className="h-3.5 w-3.5 text-muted-foreground" />
+                {t(profileLink.label)}
+              </Link>
+            </DropdownMenuItem>
+          )}
+
+          {onReport && (
+            <>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem
+                className="flex items-center gap-2 text-muted-foreground focus:text-muted-foreground"
+                onClick={() => onReport(token)}
+              >
+                <Flag className="h-3.5 w-3.5" />
+                {t("Report")}
+              </DropdownMenuItem>
+            </>
+          )}
+
+        </DropdownMenuContent>
+      </DropdownMenu>
+    </>
   );
 }
 

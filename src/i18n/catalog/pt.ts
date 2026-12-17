@@ -1840,6 +1840,12 @@ const pt: Catalog = {
   "Licensed by {name}": "Licenciado por {name}",
   "Received on {date}": "Recebido em {date}",
   "Received from {name} on {date}": "Recebido de {name} em {date}",
+  "Credential": "Credencial",
+  "Download": "Baixar",
+  "Edition": "Edição",
+  "Newest": "Mais recentes",
+  "No assets match": "Nenhum ativo encontrado",
+  "Search by name": "Buscar por nome",
 };
 
 export default pt;

@@ -42,8 +42,11 @@ export function useAssetOrigins(tokens: ReadonlyArray<TokenRef>) {
     async () => {
       const missing = tokens.filter((t) => cached(originKey(t)) === undefined);
       if (missing.length > 0) {
-        const found = await getClient().api.chainReads.assetOrigins(missing.map((t) => ({ contract: t.contractAddress, tokenId: t.tokenId })));
-        missing.forEach((t, i) => cache.set(itemKey(originKey(t)), { data: found[i] ?? null }));
+        // Origins only add detail to a list; an unreachable read leaves them out and is tried again next time.
+        const found = await getClient()
+          .api.chainReads.assetOrigins(missing.map((t) => ({ contract: t.contractAddress, tokenId: t.tokenId })))
+          .catch(() => null);
+        if (found) missing.forEach((t, i) => cache.set(itemKey(originKey(t)), { data: found[i] ?? null }));
       }
       const origins = new Map<string, AssetOrigin>();
       for (const key of keys) {

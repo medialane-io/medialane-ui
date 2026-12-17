@@ -1,8 +1,18 @@
 import { getService, type ApiToken } from "@medialane/sdk";
+import { msg } from "../i18n/translate.js";
 
 export type AssetKind = "standard" | "edition" | "ticket" | "membership" | "pop";
 
 const VARIANT_KINDS: Partial<Record<string, AssetKind>> = { edition: "edition", ticket: "ticket", club: "membership", pop: "pop" };
+
+/** What a kind is called on its own: as a label above an asset's name and as a filter chip. */
+export const ASSET_KIND_LABEL: Record<AssetKind, string> = {
+  standard: msg("Asset"),
+  edition: msg("Edition"),
+  ticket: msg("Ticket"),
+  membership: msg("Membership"),
+  pop: msg("Credential"),
+};
 
 export function detectAssetKind(service: string | null | undefined, standard: string | null | undefined): AssetKind {
   const variant = getService(service)?.uiVariant;
