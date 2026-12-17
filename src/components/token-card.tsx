@@ -77,6 +77,13 @@ export function TokenCard({ token, isOwner = false, onReport, usdValue, origin, 
 
   return (
     <div className="rounded-2xl bg-card overflow-hidden group relative flex flex-col w-full">
+      {hoverSell && (
+        <div className="absolute right-2 top-2 z-10 hidden md:group-hover:flex">
+          <ActionButton small icon={<Tag className="h-4 w-4" />} onClick={() => onList(token)}>
+            {t("Sell")}
+          </ActionButton>
+        </div>
+      )}
       <Link href={assetHref} className="flex flex-col flex-1">
 
         <div className="relative aspect-square bg-foreground/[0.04] overflow-hidden shrink-0">
@@ -98,14 +105,6 @@ export function TokenCard({ token, isOwner = false, onReport, usdValue, origin, 
               <Archive className="h-3 w-3" aria-hidden />
               {t("Archived")}
             </span>
-          )}
-
-          {hoverSell && (
-            <div className="absolute right-2 top-2 hidden md:group-hover:flex">
-              <ActionButton small icon={<Tag className="h-4 w-4" />} onClick={(e) => { e.preventDefault(); e.stopPropagation(); onList(token); }}>
-                {t("Sell")}
-              </ActionButton>
-            </div>
           )}
 
           {(token.metadataStatus === "PENDING" || token.metadataStatus === "FETCHING") && (

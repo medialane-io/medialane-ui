@@ -123,3 +123,11 @@ test("a tradable owner card has View as main action and Sell on hover", () => {
 test("a listed owner card has no hover Sell", () => {
   expect(renderToStaticMarkup(<TokenCard token={token(true)} isOwner onList={() => {}} />)).not.toContain("md:group-hover:flex");
 });
+
+test("the hover Sell is a button outside the asset link", () => {
+  cleanup();
+  const view = render(<TokenCard token={token(false)} isOwner onList={() => {}} />);
+  const sell = view.container.querySelector(".md\\:group-hover\\:flex button");
+  expect(sell?.textContent).toContain("Sell");
+  expect(sell?.closest("a")).toBeNull();
+});
