@@ -21,7 +21,7 @@ import { ActivityTimelineRow } from "./activity-timeline-row.js";
 import { MoreMenu } from "./more-menu.js";
 import { useMedialaneApp } from "./medialane-app.js";
 import { ReportDialog } from "./report-dialog.js";
-import type { UsePortfolioAssetActions } from "./portfolio-assets.js";
+import type { UsePortfolioAssetActions } from "./marketplace/portfolio-actions.js";
 import type { CollectionMarketActions } from "./collection-page.js";
 import { EXPLORER_URL } from "../utils/explorer-url.js";
 import { isSameAddress } from "../utils/same-address.js";

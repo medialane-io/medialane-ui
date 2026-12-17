@@ -13,7 +13,6 @@ import { derivePortfolioCounts } from "../utils/portfolio-counts.js";
 import { visiblePortfolioTabs } from "../utils/portfolio-tabs.js";
 import { markOffersAsSeen } from "../utils/seen-offers.js";
 import { useReceivedOffers, useUserOrders } from "../utils/use-orders.js";
-import { useRewards } from "../utils/use-rewards.js";
 import { useCollectionsByOwner } from "../utils/use-collections.js";
 import { useActivitiesByAddress } from "../utils/use-activities.js";
 import { useMySponsorshipDealCounts } from "../utils/use-sponsorship.js";
@@ -65,7 +64,6 @@ export function PortfolioShell({ tabs = PORTFOLIO_TABS, remixOffers, licensing, 
   const pathname = usePathname();
   const { orders, isLoading: ordersLoading } = useUserOrders(address);
   const { orders: receivedOffers, isLoading: receivedLoading } = useReceivedOffers(address);
-  const { data: rewards } = useRewards(address);
   const sponsorship = useMySponsorshipDealCounts(address);
   const owned = useCollectionsByOwner(address);
   const activity = useActivitiesByAddress(address);
@@ -92,10 +90,7 @@ export function PortfolioShell({ tabs = PORTFOLIO_TABS, remixOffers, licensing, 
 
   return (
     <PageContainer className="space-y-8">
-      <PortfolioHeader
-        address={address}
-        score={rewards ? { levelName: rewards.currentLevelName, totalXp: rewards.totalXp, href: "/rewards" } : null}
-      />
+      <PortfolioHeader address={address} />
       <PortfolioChipFilter
         options={shownTabs.map((t) => ({ key: t.key, href: t.href, label: countFor[t.key] ? `${t.label} (${countFor[t.key]})` : t.label }))}
         value={pathname ?? ""}

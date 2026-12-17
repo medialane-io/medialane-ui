@@ -1,5 +1,5 @@
 import { expect, test, mock, afterEach } from "bun:test";
-import { act, cleanup, fireEvent, render, waitFor } from "@testing-library/react";
+import { act, cleanup, render, waitFor } from "@testing-library/react";
 import { SWRConfig } from "swr";
 import type { ApiToken } from "@medialane/sdk";
 import type { MedialaneClient } from "@medialane/sdk/starknet";
@@ -32,25 +32,16 @@ function renderGrid(tokens: ApiToken[]) {
     creators: { findProfile: async () => null },
   } } as unknown as MedialaneClient;
   const app = { getClient: () => client, getSigner: () => { throw new Error("unused"); }, walletAddress: ME, onRequireWallet: () => {} } as MedialaneApp;
-  const calls: string[] = [];
-  const useActions = (ctx: { refresh: () => void }) => {
-    calls.push(typeof ctx.refresh);
-    return { list: (t: ApiToken) => calls.push(`list ${t.tokenId}`), transfer: (t: ApiToken) => calls.push(`transfer ${t.tokenId}`), cancel: (t: ApiToken) => calls.push(`cancel ${t.tokenId}`), archive: (t: ApiToken) => calls.push(`archive ${t.tokenId}`), dialogs: <div>app dialogs</div> };
-  };
-  globalThis.fetch = (async () => new Response(JSON.stringify({ data: { usd: { STRK: 0.5 } } }))) as unknown as typeof fetch;
-  const view = render(<SWRConfig value={{ provider: () => new Map() }}><MedialaneAppProvider value={app}><PortfolioAssets address={ME} useActions={useActions} /></MedialaneAppProvider></SWRConfig>);
-  return { view, calls };
+  const view = render(<SWRConfig value={{ provider: () => new Map() }}><MedialaneAppProvider value={app}><PortfolioAssets address={ME} /></MedialaneAppProvider></SWRConfig>);
+  return { view };
 }
 
-test("owned assets render with the app's dialogs and list through the app", async () => {
-  const { view, calls } = renderGrid([token("1", false), token("2", true)]);
+test("owned assets render as cards with nothing to tap but the card", async () => {
+  const { view } = renderGrid([token("1", false), token("2", true)]);
   await waitFor(() => expect(view.getByText("Piece 1")).toBeTruthy());
   expect(view.getByText("Piece 2")).toBeTruthy();
-  expect(view.getByText("app dialogs")).toBeTruthy();
-  expect(calls[0]).toBe("function");
-  fireEvent.pointerDown(view.getAllByLabelText("More actions")[0]!, { button: 0, pointerType: "mouse" });
-  fireEvent.click(await view.findByText("Sell"));
-  expect(calls).toContain("list 1");
+  expect(view.container.querySelectorAll("button").length).toBe(0);
+  expect(view.container.querySelectorAll("a").length).toBe(2);
 });
 
 test("no owned assets shows the empty state", async () => {
@@ -58,21 +49,11 @@ test("no owned assets shows the empty state", async () => {
   await waitFor(() => expect(view.getByText("No assets yet")).toBeTruthy());
 });
 
-test("an owned asset can be archived through the app's action from its menu", async () => {
-  const { view, calls } = renderGrid([token("1", false)]);
-  await waitFor(() => expect(view.getByText("Piece 1")).toBeTruthy());
-  fireEvent.pointerDown(view.getByLabelText("More actions"), { button: 0, pointerType: "mouse" });
-  fireEvent.click(await view.findByText("Permanent archive"));
-  expect(calls).toContain("archive 1");
-});
-
 function portfolioWithCache(owned: { tokens: ApiToken[] }) {
   const cache = new Map();
   const client = { api: { chainReads: { assetOrigins: async () => { throw new Error("origin reads down"); } }, tokens: { ownedBy: async (_a: string, { page, limit }: { page: number; limit: number }) => ({ data: owned.tokens.slice((page - 1) * limit, page * limit), meta: { total: owned.tokens.length } }) } } } as unknown as MedialaneClient;
   const app = { getClient: () => client, getSigner: () => { throw new Error("unused"); }, walletAddress: ME, onRequireWallet: () => {} } as MedialaneApp;
-  const useActions = () => ({ list: () => {}, transfer: () => {}, cancel: () => {} });
-  globalThis.fetch = (async () => new Response(JSON.stringify({ data: { usd: {} } }))) as unknown as typeof fetch;
-  return () => render(<SWRConfig value={{ provider: () => cache, dedupingInterval: 0 }}><MedialaneAppProvider value={app}><PortfolioAssets address={ME} useActions={useActions} /></MedialaneAppProvider></SWRConfig>);
+  return () => render(<SWRConfig value={{ provider: () => cache, dedupingInterval: 0 }}><MedialaneAppProvider value={app}><PortfolioAssets address={ME} /></MedialaneAppProvider></SWRConfig>);
 }
 
 test("scrolling after coming back to the portfolio keeps the first assets", async () => {
@@ -126,43 +107,22 @@ const rich = (id: string, name: string, service: string | null = null) => ({
 
 const layout = (view: { container: HTMLElement }) => view.container.querySelector("[data-portfolio-layout]")?.getAttribute("data-portfolio-layout");
 
-test("a few assets show in the large grid with collection and origin, without search", async () => {
+test("a few assets show in the large grid", async () => {
   const { view } = renderGrid([rich("1", "Piece 1"), rich("2", "Piece 2")]);
   await waitFor(() => expect(view.getAllByText(/Created by/).length).toBe(2));
-  expect(view.getAllByText("Kittens").length).toBe(2);
   expect(layout(view)).toBe("large");
-  expect(view.queryByPlaceholderText("Search by name")).toBeNull();
 });
 
-test("many assets show in the dense grid with search", async () => {
+test("many assets show in the dense grid with no search, filters or sort", async () => {
   const { view } = renderGrid(five());
-  await waitFor(() => expect(view.getByPlaceholderText("Search by name")).toBeTruthy());
+  await waitFor(() => expect(view.getAllByText(/^(Piece \d|Concert|Another|Banner)$/).length).toBe(5));
   expect(layout(view)).toBe("dense");
+  expect(view.queryByRole("textbox")).toBeNull();
+  expect(view.queryByRole("combobox")).toBeNull();
+  expect(view.container.querySelectorAll("button, input, select").length).toBe(0);
 });
 
 const five = () => [
   rich("1", "Piece 1"), rich("2", "Piece 2"), rich("3", "Concert", "ip-tickets"),
   rich("4", "Another", "ip-tickets"), rich("5", "Banner"),
 ];
-
-test("many assets show the grid with search, kind chips and sort", async () => {
-  const { view } = renderGrid(five());
-  await waitFor(() => expect(view.getByPlaceholderText("Search by name")).toBeTruthy());
-  expect(view.queryByText("About Piece 1")).toBeNull();
-  fireEvent.change(view.getByPlaceholderText("Search by name"), { target: { value: "piece 2" } });
-  expect(view.getAllByText(/^(Piece \d|Concert|Another|Banner)$/).map((e) => e.textContent)).toEqual(["Piece 2"]);
-});
-
-test("the ticket chip leaves only tickets", async () => {
-  const { view } = renderGrid(five());
-  await waitFor(() => expect(view.getByRole("button", { name: "Ticket" })).toBeTruthy());
-  fireEvent.click(view.getByRole("button", { name: "Ticket" }));
-  expect(view.getAllByText(/^(Piece \d|Concert|Another|Banner)$/).map((e) => e.textContent)).toEqual(["Concert", "Another"]);
-});
-
-test("name sort orders A to Z", async () => {
-  const { view } = renderGrid(five());
-  await waitFor(() => expect(view.getByLabelText("Sort")).toBeTruthy());
-  fireEvent.change(view.getByLabelText("Sort"), { target: { value: "name" } });
-  expect(view.getAllByText(/^(Piece \d|Concert|Another|Banner)$/).map((e) => e.textContent)).toEqual(["Another", "Banner", "Concert", "Piece 1", "Piece 2"]);
-});
