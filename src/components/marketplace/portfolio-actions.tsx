@@ -187,7 +187,8 @@ export function useCounterOfferActions({ refresh }: Context): PortfolioOrderActi
 export interface PortfolioAssetActions {
   list: (token: ApiToken) => void;
   transfer: (token: ApiToken) => void;
-  cancel: (token: ApiToken) => void;
+  /** Stops the sale of the token: the order given, or its listing. */
+  cancel: (token: ApiToken, order?: ApiOrder) => void;
   archive?: (token: ApiToken) => void;
   dialogs?: ReactNode;
 }
@@ -208,8 +209,8 @@ export function useAssetActions({ refresh }: Context): PortfolioAssetActions {
     list: (token) => { setSelectedToken(token); setListOpen(true); },
     transfer: (token) => { setTransferToken(token); setTransferOpen(true); },
     archive: setArchiveToken,
-    cancel: (token) => {
-      const listing = token.activeOrders?.[0];
+    cancel: (token, order) => {
+      const listing = order ?? token.activeOrders?.find((o) => o.offer.itemType === "ERC721" || o.offer.itemType === "ERC1155");
       if (!listing) return;
       setCancelToken(token);
       cancelListing.select(listing);

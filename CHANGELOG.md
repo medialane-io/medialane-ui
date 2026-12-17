@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.446.0] — 2026-12-17
+
+### Changed
+
+- `PortfolioAssetEntry` puts the square media beside the asset's facts, with the owner's actions across the bottom; on phones the media is a thumbnail beside the name. The name stands alone; the type and the collection (with its image) are facts, in plain text.
+- The license reads in plain words under "Rights": the platform's sentence for the license type, never its code (a license the platform doesn't name shows as written), then its terms — commercial use, remixing, AI training and territory — each with a check, a crossed-out mark or a globe.
+- A sale shows as "For sale" with its price beside Stop selling. Expired sales, offers and other sellers' listings don't show.
+- Every owner action is a visible button: Sell, Transfer, Remix (for works, not editions, tickets, memberships, licenses or credentials), Archive (ERC-721) and, for credentials, Remove from my wallet.
+- `PortfolioAssets` lays the cards out one to a row, two from `lg`.
+- `PortfolioAssetActions.cancel` takes the order to cancel; without one it cancels the token's listing, never an offer.
+
 ## [0.445.0] — 2026-12-17
 
 ### Changed

@@ -46,7 +46,7 @@ test("owned assets show with their actions, through the app's dialogs", async ()
   expect(view.getByText("app dialogs")).toBeTruthy();
   fireEvent.click(view.getAllByText("Sell")[0]!);
   expect(calls).toEqual(["list 1"]);
-  expect(view.getByText("Cancel listing")).toBeTruthy();
+  expect(view.getByText("Stop selling")).toBeTruthy();
 });
 
 test("no owned assets shows the empty state", async () => {
