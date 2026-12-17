@@ -4,15 +4,13 @@ import type { ReactNode } from "react";
 import { Bot, DollarSign, GitBranch, Globe } from "lucide-react";
 import { licenseSummary } from "../utils/license-summary.js";
 import { useT } from "../i18n/provider.js";
+import { msg } from "../i18n/translate.js";
 import { Pill } from "./panel.js";
 
 type AssetAttribute = { trait_type?: string; value?: string };
 
-export function AssetLicenseSummary({ attributes }: { attributes: AssetAttribute[] }) {
-  const t = useT();
-  const summary = licenseSummary(attributes);
-  if (!summary) return null;
-
+/** The license's terms as short pills: commercial use, remixing, AI training and territory. Labels are catalog keys; territory is the asset's own text. */
+export function licensePills(attributes: AssetAttribute[]): { icon: ReactNode; label: string }[] {
   const get = (key: string) =>
     attributes.find((a) => a.trait_type?.toLowerCase() === key.toLowerCase())?.value;
 
@@ -25,25 +23,32 @@ export function AssetLicenseSummary({ attributes }: { attributes: AssetAttribute
   if (commercialRaw) {
     pills.push({
       icon: <DollarSign className="h-3.5 w-3.5" />,
-      label: commercialRaw.toLowerCase() === "yes" ? "Commercial use" : "Non-commercial",
+      label: commercialRaw.toLowerCase() === "yes" ? msg("Commercial use") : msg("Non-commercial"),
     });
   }
   if (derivatives) {
     pills.push({
       icon: <GitBranch className="h-3.5 w-3.5" />,
-      label: derivatives === "not allowed" ? "No remixing" : "Remixable",
+      label: derivatives === "not allowed" ? msg("No remixing") : msg("Remixable"),
     });
   }
   if (ai) {
     pills.push({
       icon: <Bot className="h-3.5 w-3.5" />,
-      label: ai.includes("not") ? "No AI training" : "AI allowed",
+      label: ai.includes("not") ? msg("No AI training") : msg("AI allowed"),
     });
   }
   if (territory) {
     pills.push({ icon: <Globe className="h-3.5 w-3.5" />, label: territory });
   }
+  return pills;
+}
 
+export function AssetLicenseSummary({ attributes }: { attributes: AssetAttribute[] }) {
+  const t = useT();
+  const summary = licenseSummary(attributes);
+  if (!summary) return null;
+  const pills = licensePills(attributes);
   return (
     <div className="space-y-2.5">
       <p className="text-2xs font-medium text-muted-foreground">{t("License")}</p>
@@ -53,7 +58,7 @@ export function AssetLicenseSummary({ attributes }: { attributes: AssetAttribute
           {pills.map((pill) => (
             <Pill key={pill.label}>
               {pill.icon}
-              {pill.label}
+              {t(pill.label)}
             </Pill>
           ))}
         </div>

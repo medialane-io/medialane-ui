@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.443.0] — 2026-12-17
+
+### Changed
+
+- The portfolio shows each owned asset as a `PortfolioAssetEntry`: the media uncropped, its type (Certificate, Credential, Ticket, Membership, License, Edition, or the IP type), name and description; facts from the chain — who created, issued, organized or licensed it, when it was created, the event's start and end, how long a membership is valid, when a license expires — and from the listing: the quantity held of an edition and the listed price; the collection with a link; the asset's license (type and terms, or "No license terms set"); its metadata details; the collection's holder content when it is unlocked; and Share, Send, Sell or Cancel listing as buttons. One asset fills the width; more sit two to a row on wide screens.
+- `PortfolioAssets` takes `useActions` again and renders the app's dialogs; origins load in one batch.
+- `AssetPage` shows the origin as soon as it is read, and adds how the asset reached its owner when that slower read returns.
+- License pills are translated; `licensePills(attributes)` is exported from `asset-license-summary`.
+- `AccountName` is exported from `asset-origin-line`.
+
+### Removed
+
+- `PortfolioAssetCard`, `PortfolioAssetCardSkeleton`, `portfolioCardKind` and `PortfolioCardKind`.
+
 ## [0.442.0] — 2026-12-17
 
 ### Changed

@@ -48,7 +48,7 @@ const sameAccount = (a: string | null | undefined, b: string | null | undefined)
 const displayAddress = (address: string) => shortenAddress(`0x${BigInt(address).toString(16)}`);
 
 /** An address the chain returned; a profile name, when there is one, is only its label. */
-function AccountName({ address, link }: { address: string; link: boolean }) {
+export function AccountName({ address, link }: { address: string; link: boolean }) {
   const { profile } = useCreatorProfile(address);
   const label = profile?.name || displayAddress(address);
   if (!link) return <span className="font-medium text-foreground">{label}</span>;
