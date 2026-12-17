@@ -1,5 +1,24 @@
 # Changelog
 
+## [0.439.0] — 2026-12-17
+
+### Added
+
+- `useAssetOrigin(token, { holder })`, `useAssetOrigins(tokens)` and `originKey(token)`: an asset's origin read live from the chain, and how it reached the holder.
+- `AssetOriginLine`: "Created by", "Issued by", "Released by", "Organized by" or "Licensed by" the account the chain names, with the date, and "Received on" or "Received from … on …" for the holder.
+- `TokenActions`: the main action and ⋯ menu of a token, shared by `TokenCard` and the portfolio showcase.
+- `PortfolioShowcase` and `PortfolioAssetsToolbar`; `SHOWCASE_MAX` (4) and `ASSET_KIND_LABEL`.
+
+### Changed
+
+- `TokenCard` takes `origin`. On an owner's card the main action follows the asset: Share for a credential, Open for a ticket or membership, View otherwise. Sell is in the ⋯ menu and on hover over the image.
+- `PortfolioAssets` shows up to four assets as a showcase with description, origin and download, and more as a grid with search by name, kind filters and sort.
+- `PortfolioHeader` shows the address compactly beside the actions, and the XP chip only when there is XP.
+- The Collections and Activity portfolio tabs are hidden while empty, unless open.
+- `AssetPage` shows the asset's origin under the collection bar, and the holder's arrival.
+- `useOwnedTokens` refetches the first page on a return visit explicitly; a re-render before swr/infinite's mount revalidation no longer skips it.
+- Peer dependency `@medialane/sdk` `>=0.257.0 <1.0.0`.
+
 ## [0.438.0] — 2026-12-14
 
 ### Changed

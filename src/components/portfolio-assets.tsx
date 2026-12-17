@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useMemo, useState, type ReactNode } from "react";
 import type { ApiToken } from "@medialane/sdk";
 import { ImageIcon } from "lucide-react";
 import { EmptyOrError } from "./empty-or-error.js";
@@ -13,6 +13,13 @@ import { useOwnedTokens } from "../utils/use-tokens.js";
 import { useT } from "../i18n/provider.js";
 import { useAssetActions as useDefaultAssetActions } from "./marketplace/portfolio-actions.js";
 import { CARD_GRID } from "./card-classes.js";
+import { PortfolioShowcase } from "./portfolio-showcase.js";
+import { PortfolioAssetsToolbar, applyPortfolioFilter, type PortfolioFilter } from "./portfolio-assets-toolbar.js";
+import { originKey, useAssetOrigins } from "../utils/use-asset-origin.js";
+import { tokenKind, type AssetKind } from "../utils/token-kind.js";
+
+/** Up to this many owned assets show as a showcase; more show as a grid with search and filters. */
+export const SHOWCASE_MAX = 4;
 
 export interface PortfolioAssetActions {
   list: (token: ApiToken) => void;
@@ -35,6 +42,12 @@ export function PortfolioAssets({ address, useActions = useDefaultAssetActions }
   const { tokens, isLoading, isLoadingMore, hasMore, loadMore, error, mutate } = useOwnedTokens(address);
   const prices = useUsdPrices();
   const actions = useActions({ refresh: () => void mutate() });
+  const { origins } = useAssetOrigins(tokens);
+  const [filter, setFilter] = useState<PortfolioFilter>({ query: "", kind: "all", sort: "newest" });
+  const showcase = tokens.length <= SHOWCASE_MAX && !hasMore;
+  const kinds = useMemo(() => [...new Set(tokens.map(tokenKind))] as AssetKind[], [tokens]);
+  const visible = useMemo(() => applyPortfolioFilter(tokens, filter, tokenKind), [tokens, filter]);
+  const handlers = { onList: actions.list, onTransfer: actions.transfer, onCancel: actions.cancel, onArchive: actions.archive, onReport: setReportToken };
 
   return (
     <>
@@ -53,21 +66,29 @@ export function PortfolioAssets({ address, useActions = useDefaultAssetActions }
           </div>
         }
       >
-        <div className={CARD_GRID}>
-          {tokens.map((token) => (
-            <TokenCard
-              key={`${token.contractAddress}-${token.tokenId}`}
-              token={token}
-              isOwner
-              usdValue={usdFor(token, prices)}
-              onList={actions.list}
-              onTransfer={actions.transfer}
-              onCancel={actions.cancel}
-              onArchive={actions.archive}
-              onReport={setReportToken}
-            />
-          ))}
-        </div>
+        {showcase ? (
+          <PortfolioShowcase tokens={tokens} origins={origins} {...handlers} />
+        ) : (
+          <>
+            <PortfolioAssetsToolbar filter={filter} kinds={kinds} onChange={setFilter} />
+            {visible.length === 0 ? (
+              <p className="py-12 text-center text-sm text-muted-foreground">{t("No assets match")}</p>
+            ) : (
+              <div className={CARD_GRID}>
+                {visible.map((token) => (
+                  <TokenCard
+                    key={`${token.contractAddress}-${token.tokenId}`}
+                    token={token}
+                    isOwner
+                    usdValue={usdFor(token, prices)}
+                    origin={origins.get(originKey(token)) ?? null}
+                    {...handlers}
+                  />
+                ))}
+              </div>
+            )}
+          </>
+        )}
         <LoadMoreSentinel hasMore={hasMore} isLoading={isLoadingMore} onLoadMore={loadMore} />
       </EmptyOrError>
       {actions.dialogs}

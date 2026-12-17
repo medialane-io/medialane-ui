@@ -32,7 +32,7 @@ export function PortfolioHeader({
 }: PortfolioHeaderProps) {
   const intl = useFormat();
   const t = useT();
-  const scoreChip = score && (
+  const scoreChip = score && score.totalXp > 0 && (
     <div className="rounded-full bg-brand-orange px-3.5 py-1.5 flex items-baseline gap-2 whitespace-nowrap text-white">
       <span className="text-sm font-bold">
         {score.levelName}
@@ -45,12 +45,12 @@ export function PortfolioHeader({
   return (
     <PageHeader
       title={label}
-      subtitle={<AddressDisplay address={address} chars={6} className="text-base" />}
       className={className}
       action={
         <div className="flex items-center gap-3">
+          <AddressDisplay address={address} chars={4} className="text-xs text-muted-foreground" />
           {trailing}
-          {score?.href ? (
+          {scoreChip && score?.href ? (
             <Link href={score.href} className="shrink-0 active:opacity-80">
               {scoreChip}
             </Link>

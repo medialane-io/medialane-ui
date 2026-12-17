@@ -76,3 +76,30 @@ test("useOwnedTokens reloads when asked to", async () => {
   await act(async () => { await result.current.mutate(); });
   expect(calls).toBe(2);
 });
+
+test("useOwnedTokens shows a new asset on a return visit even when the page re-renders right away", async () => {
+  const { useLayoutEffect, useState } = await import("react");
+  const { SWRConfig } = await import("swr");
+  const owned = { ids: ["1"] };
+  let calls = 0;
+  const client = { api: { tokens: { ownedBy: async () => (calls++, { data: owned.ids.map((tokenId) => ({ tokenId })), meta: { total: owned.ids.length } }) } } } as unknown as MedialaneClient;
+  const cache = new Map();
+  const Inner = withClient(client);
+  const wrapper = ({ children }: { children: React.ReactNode }) => (
+    <SWRConfig value={{ provider: () => cache, dedupingInterval: 0 }}><Inner>{children}</Inner></SWRConfig>
+  );
+  const useBusyPage = () => {
+    const [, setTick] = useState(0);
+    useLayoutEffect(() => setTick(1), []);
+    return useOwnedTokens("0xowner-revisit", 20);
+  };
+  const first = renderHook(useBusyPage, { wrapper });
+  await waitFor(() => expect(first.result.current.tokens.map((t) => t.tokenId)).toEqual(["1"]));
+  first.unmount();
+  owned.ids = ["2", "1"];
+  calls = 0;
+  const back = renderHook(useBusyPage, { wrapper });
+  await waitFor(() => expect(back.result.current.tokens.map((t) => t.tokenId)).toEqual(["2", "1"]));
+  await act(async () => { await new Promise((r) => setTimeout(r, 50)); });
+  expect(calls).toBe(1);
+});

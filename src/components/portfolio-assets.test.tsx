@@ -20,8 +20,17 @@ const token = (id: string, listed: boolean) => ({
   activeOrders: listed ? [{ orderHash: `o${id}`, offer: { itemType: "ERC721" }, price: { formatted: "10", currency: "STRK" } }] : [],
 }) as unknown as ApiToken;
 
+const originOf = (t: ApiToken) => ({
+  family: "ip-nft", standard: "ERC721", creator: "0x" + "b".repeat(64), createdAt: null,
+  collection: { address: t.contractAddress, name: null, symbol: null }, soulbound: false, window: null, license: null,
+});
+
 function renderGrid(tokens: ApiToken[]) {
-  const client = { api: { tokens: { ownedBy: async () => ({ data: tokens, meta: { total: tokens.length } }) } } } as unknown as MedialaneClient;
+  const client = { api: {
+    tokens: { ownedBy: async () => ({ data: tokens, meta: { total: tokens.length } }) },
+    chainReads: { assetOrigins: async (ids: { tokenId: string }[]) => ids.map((id) => originOf(tokens.find((t) => t.tokenId === id.tokenId)!)) },
+    creators: { findProfile: async () => null },
+  } } as unknown as MedialaneClient;
   const app = { getClient: () => client, getSigner: () => { throw new Error("unused"); }, walletAddress: ME, onRequireWallet: () => {} } as MedialaneApp;
   const calls: string[] = [];
   const useActions = (ctx: { refresh: () => void }) => {
@@ -39,7 +48,8 @@ test("owned assets render with the app's dialogs and list through the app", asyn
   expect(view.getByText("Piece 2")).toBeTruthy();
   expect(view.getByText("app dialogs")).toBeTruthy();
   expect(calls[0]).toBe("function");
-  fireEvent.click(view.getByText("Sell"));
+  fireEvent.pointerDown(view.getAllByLabelText("More actions")[0]!, { button: 0, pointerType: "mouse" });
+  fireEvent.click(await view.findByText("Sell"));
   expect(calls).toContain("list 1");
 });
 
@@ -58,7 +68,7 @@ test("an owned asset can be archived through the app's action from its menu", as
 
 function portfolioWithCache(owned: { tokens: ApiToken[] }) {
   const cache = new Map();
-  const client = { api: { tokens: { ownedBy: async (_a: string, { page, limit }: { page: number; limit: number }) => ({ data: owned.tokens.slice((page - 1) * limit, page * limit), meta: { total: owned.tokens.length } }) } } } as unknown as MedialaneClient;
+  const client = { api: { chainReads: { assetOrigins: async () => { throw new Error("origin reads down"); } }, tokens: { ownedBy: async (_a: string, { page, limit }: { page: number; limit: number }) => ({ data: owned.tokens.slice((page - 1) * limit, page * limit), meta: { total: owned.tokens.length } }) } } } as unknown as MedialaneClient;
   const app = { getClient: () => client, getSigner: () => { throw new Error("unused"); }, walletAddress: ME, onRequireWallet: () => {} } as MedialaneApp;
   const useActions = () => ({ list: () => {}, transfer: () => {}, cancel: () => {} });
   globalThis.fetch = (async () => new Response(JSON.stringify({ data: { usd: {} } }))) as unknown as typeof fetch;
@@ -99,7 +109,7 @@ test("scrolling after coming back to the portfolio keeps the first assets", asyn
   }
 });
 
-test("coming back to the portfolio shows an asset created in between", async () => {
+test("coming back to the portfolio shows an asset created in between, even when origin reads fail", async () => {
   const owned = { tokens: [token("1", false)] };
   const open = portfolioWithCache(owned);
   const first = open();
@@ -108,4 +118,44 @@ test("coming back to the portfolio shows an asset created in between", async () 
   owned.tokens = [token("2", false), token("1", false)];
   const view = open();
   await waitFor(() => expect(view.getByText("Piece 2")).toBeTruthy());
+});
+
+const rich = (id: string, name: string, service: string | null = null) => ({
+  ...token(id, false), service, metadata: { name, image: "ipfs://img" + id, description: `About ${name}` },
+}) as unknown as ApiToken;
+
+test("a few assets show as a showcase with description, origin and download", async () => {
+  const { view } = renderGrid([rich("1", "Piece 1"), rich("2", "Piece 2")]);
+  await waitFor(() => expect(view.getByText("About Piece 1")).toBeTruthy());
+  expect(view.getByText("About Piece 2")).toBeTruthy();
+  await waitFor(() => expect(view.getAllByText(/Created by/).length).toBe(2));
+  expect(view.getAllByText("Download").length).toBe(2);
+  expect(view.queryByPlaceholderText("Search by name")).toBeNull();
+});
+
+const five = () => [
+  rich("1", "Piece 1"), rich("2", "Piece 2"), rich("3", "Concert", "ip-tickets"),
+  rich("4", "Another", "ip-tickets"), rich("5", "Banner"),
+];
+
+test("many assets show the grid with search, kind chips and sort", async () => {
+  const { view } = renderGrid(five());
+  await waitFor(() => expect(view.getByPlaceholderText("Search by name")).toBeTruthy());
+  expect(view.queryByText("About Piece 1")).toBeNull();
+  fireEvent.change(view.getByPlaceholderText("Search by name"), { target: { value: "piece 2" } });
+  expect(view.getAllByText(/^(Piece \d|Concert|Another|Banner)$/).map((e) => e.textContent)).toEqual(["Piece 2"]);
+});
+
+test("the ticket chip leaves only tickets", async () => {
+  const { view } = renderGrid(five());
+  await waitFor(() => expect(view.getByRole("button", { name: "Ticket" })).toBeTruthy());
+  fireEvent.click(view.getByRole("button", { name: "Ticket" }));
+  expect(view.getAllByText(/^(Piece \d|Concert|Another|Banner)$/).map((e) => e.textContent)).toEqual(["Concert", "Another"]);
+});
+
+test("name sort orders A to Z", async () => {
+  const { view } = renderGrid(five());
+  await waitFor(() => expect(view.getByLabelText("Sort")).toBeTruthy());
+  fireEvent.change(view.getByLabelText("Sort"), { target: { value: "name" } });
+  expect(view.getAllByText(/^(Piece \d|Concert|Another|Banner)$/).map((e) => e.textContent)).toEqual(["Another", "Banner", "Concert", "Piece 1", "Piece 2"]);
 });
