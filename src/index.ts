@@ -281,7 +281,7 @@ export { PortfolioOrders, type PortfolioOrdersView, type PortfolioOrderActions, 
 export { ArchiveAssetDialog, type ArchiveAssetDialogProps } from "./components/archive-asset-dialog.js";
 export { PortfolioAssets } from "./components/portfolio-assets.js";
 export type { PortfolioAssetActions, UsePortfolioAssetActions } from "./components/marketplace/portfolio-actions.js";
-export { PortfolioAssetCard, PortfolioAssetCardSkeleton, type PortfolioAssetCardProps } from "./components/portfolio-asset-card.js";
+export { PortfolioAssetCard, PortfolioAssetCardSkeleton, portfolioCardKind, type PortfolioAssetCardProps, type PortfolioCardKind } from "./components/portfolio-asset-card.js";
 export { PortfolioShell, PORTFOLIO_TABS, type PortfolioTab } from "./components/portfolio-shell.js";
 export { SoulboundCard, issuedAt } from "./components/soulbound-card.js";
 export type { SoulboundCardProps } from "./components/soulbound-card.js";

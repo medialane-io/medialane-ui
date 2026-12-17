@@ -8,11 +8,11 @@ import { useOwnedTokens } from "../utils/use-tokens.js";
 import { originKey, useAssetOrigins } from "../utils/use-asset-origin.js";
 import { useT } from "../i18n/provider.js";
 
-/** Up to this many owned assets show large, one to a row on phones; more show two to a row. */
+/** Up to this many owned assets show large, one to a row on phones; more show smaller, two to a row. */
 export const LARGE_MAX = 4;
 
-const LARGE_GRID = "grid grid-cols-1 gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4";
-const DENSE_GRID = "grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5";
+const LARGE_GRID = "grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4";
+const DENSE_GRID = "grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4 xl:grid-cols-5";
 
 /** The signed-in account's assets. Each card opens its asset, where the actions are. */
 export function PortfolioAssets({ address }: { address: string }) {
@@ -39,7 +39,7 @@ export function PortfolioAssets({ address }: { address: string }) {
     >
       <div className={large ? LARGE_GRID : DENSE_GRID} data-portfolio-layout={large ? "large" : "dense"}>
         {tokens.map((token) => (
-          <PortfolioAssetCard key={`${token.contractAddress}-${token.tokenId}`} token={token} origin={origins.get(originKey(token)) ?? null} />
+          <PortfolioAssetCard key={`${token.contractAddress}-${token.tokenId}`} token={token} origin={origins.get(originKey(token)) ?? null} compact={!large} />
         ))}
       </div>
       <LoadMoreSentinel hasMore={hasMore} isLoading={isLoadingMore} onLoadMore={loadMore} />

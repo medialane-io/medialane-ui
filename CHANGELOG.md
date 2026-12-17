@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.442.0] — 2026-12-17
+
+### Changed
+
+- `PortfolioAssetCard` shows an asset as what it is, on a portrait card: an artwork is its picture with the name and origin on it; a certificate or credential is a framed sheet with the image as a seal and who issued it; a ticket is a stub with the event's day and month beside its name and organizer; a membership is a pass with the community's name and how long it is valid; a license is a sheet with the licensed work, who granted it and when it expires. The kind comes from the chain's family when the origin is known, otherwise from the collection's service. Still one link per card, with no menu, price or hover effect.
+- `PortfolioAssetCard` takes `compact` for smaller type on phones; `PortfolioAssets` passes it for the two-to-a-row grid.
+
+### Added
+
+- `portfolioCardKind(token, origin)` and the `PortfolioCardKind` type.
+
 ## [0.441.0] — 2026-12-17
 
 ### Changed
