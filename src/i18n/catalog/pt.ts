@@ -1843,9 +1843,6 @@ const pt: Catalog = {
   "Received from {name} on {date}": "Recebido de {name} em {date}",
   "Credential": "Credencial",
   "Edition": "Edição",
-  "Newest": "Mais recentes",
-  "No assets match": "Nenhum ativo encontrado",
-  "Search by name": "Buscar por nome",
 };
 
 export default pt;

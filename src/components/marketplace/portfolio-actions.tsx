@@ -1,7 +1,6 @@
 "use client";
 
-import { useState } from "react";
-import type { PortfolioAssetActions } from "../portfolio-assets.js";
+import { useState, type ReactNode } from "react";
 import type { PortfolioOrderActions } from "../portfolio-orders.js";
 import type { ApiOrder, ApiToken } from "@medialane/sdk";
 import Image from "next/image";
@@ -183,6 +182,17 @@ export function useCounterOfferActions({ refresh }: Context): PortfolioOrderActi
     ),
   };
 }
+
+/** Owner actions on assets, as the account and creator pages use them on their cards. */
+export interface PortfolioAssetActions {
+  list: (token: ApiToken) => void;
+  transfer: (token: ApiToken) => void;
+  cancel: (token: ApiToken) => void;
+  archive?: (token: ApiToken) => void;
+  dialogs?: ReactNode;
+}
+
+export type UsePortfolioAssetActions = (context: { refresh: () => void }) => PortfolioAssetActions;
 
 export function useAssetActions({ refresh }: Context): PortfolioAssetActions {
   const [selectedToken, setSelectedToken] = useState<ApiToken | null>(null);

@@ -59,6 +59,12 @@ function AccountName({ address, link }: { address: string; link: boolean }) {
   );
 }
 
+/** Whether the origin has a creator sentence to show to `viewer`; the viewer's own asset needs its creation date. */
+export function originShown(origin: AssetOrigin, viewer: string | null | undefined): boolean {
+  if (origin.family === "external" || !origin.creator) return false;
+  return !(sameAccount(origin.creator, viewer) && !origin.createdAt);
+}
+
 /** `links: false` inside something that is already a link, such as a card. */
 export function AssetOriginLine({ origin, arrival, links = true, className }: { origin: AssetOrigin; arrival?: AssetArrival | null; links?: boolean; className?: string }) {
   const t = useT();
@@ -66,7 +72,7 @@ export function AssetOriginLine({ origin, arrival, links = true, className }: { 
   const format = useFormat();
   const when = (seconds: number) => format.date(seconds * 1000, { day: "numeric", month: "short", year: "numeric" });
   const own = sameAccount(origin.creator, walletAddress);
-  const showCreator = origin.family !== "external" && origin.creator && !(own && !origin.createdAt);
+  const showCreator = originShown(origin, walletAddress);
   if (!showCreator && !arrival) return null;
 
   return (

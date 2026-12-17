@@ -1,5 +1,25 @@
 # Changelog
 
+## [0.441.0] — 2026-12-17
+
+### Changed
+
+- `PortfolioAssetCard` is the image, the title and one line under it: the type (Ticket, Membership, Edition, Credential, Archived) when it is not a plain asset, then who created or issued it, or the collection name when the creator is not known. The whole card opens the asset page, where Share, Sell, Transfer, Cancel listing, Remix and Report are. No menu, price or hover effect on the card; its props are only `token` and `origin`.
+- `PortfolioAssets` shows the cards only: one to a row on phones for up to four assets, two to a row for more, loading more on scroll. No search, filters or sort.
+- The portfolio header shows the title and the address, without the XP chip.
+
+### Added
+
+- `originShown(origin, viewer)`: whether `AssetOriginLine` has a creator sentence for that viewer.
+
+### Removed
+
+- `PortfolioAssets`' `useActions` prop and the portfolio's report dialog.
+- `PortfolioHeader`'s `score` prop and the `PortfolioHeaderScore` type.
+- `PortfolioAssetCard`'s `usdValue`, `onList`, `onTransfer`, `onCancel`, `onArchive` and `onReport` props.
+
+`PortfolioAssetActions` and `UsePortfolioAssetActions` are still exported, now from `marketplace/portfolio-actions`, for the account and creator pages.
+
 ## [0.440.0] — 2026-12-17
 
 ### Added

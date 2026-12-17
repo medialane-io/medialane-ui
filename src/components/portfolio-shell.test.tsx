@@ -78,14 +78,11 @@ test("the open tab stays visible even when it is empty", async () => {
   expect(view.getByText("Collections")).toBeTruthy();
 });
 
-test("the XP chip shows only once there is XP", async () => {
-  const none = renderShell({}, {}, { totalXp: 0 });
-  await waitFor(() => expect(none.getByText("Offers received (2)")).toBeTruthy());
+test("the portfolio header has no XP chip, even with XP", async () => {
+  const view = renderShell({}, {}, { totalXp: 20 });
+  await waitFor(() => expect(view.getByText("Offers received (2)")).toBeTruthy());
   await new Promise((r) => setTimeout(r, 20));
-  expect(none.queryByText(/XP/)).toBeNull();
-  cleanup();
-  const some = renderShell({}, {}, { totalXp: 20 });
-  await waitFor(() => expect(some.getByText("20 XP")).toBeTruthy());
+  expect(view.queryByText(/XP/)).toBeNull();
 });
 
 test("the header is titled Portfolio and does not lead with the full address", async () => {
