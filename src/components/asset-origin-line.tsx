@@ -1,7 +1,8 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { profileHref, shortenAddress } from "@medialane/sdk";
+import { profileHref } from "@medialane/sdk";
+import { shortenAddress } from "../utils/address.js";
 import type { AssetArrival, AssetFamily, AssetOrigin } from "@medialane/sdk/starknet";
 import Link from "./link.js";
 import { useCreatorProfile } from "../utils/use-profiles.js";
@@ -39,7 +40,7 @@ function AccountName({ address }: { address: string }) {
   const { profile } = useCreatorProfile(address);
   return (
     <Link href={profileHref({ address })} className="font-medium text-foreground hover:underline">
-      {profile?.name || shortenAddress("STARKNET", address)}
+      {profile?.name || shortenAddress(address)}
     </Link>
   );
 }
