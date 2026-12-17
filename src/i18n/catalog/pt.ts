@@ -730,7 +730,7 @@ const pt: Catalog = {
   "Only holders see this link.": "Só os portadores veem este link.",
   "Only the {strong} can claim.": "Só a {strong} pode coletar.",
   "Only wallets on your list can mint.": "Somente carteiras da sua lista podem emitir.",
-  "Open": "Aberto",
+  "Open": "Abrir",
   "Open for claiming": "Aberto para coleta",
   "Open Medialane in a regular browser window.": "Abra a Medialane em uma janela normal do navegador.",
   "Open POP": "Open POP",
@@ -1833,6 +1833,13 @@ const pt: Catalog = {
   "Interact with the smart contracts directly.": "Interaja diretamente com os contratos inteligentes.",
   "Contract code cannot be changed after deployment.": "O código dos contratos não pode ser alterado após a implantação.",
   "The code is public under the MIT license and open to audit.": "O código é público sob a licença MIT e aberto a auditoria.",
+  "Created by {name}": "Criado por {name}",
+  "Issued by {name}": "Emitido por {name}",
+  "Released by {name}": "Lançado por {name}",
+  "Organized by {name}": "Organizado por {name}",
+  "Licensed by {name}": "Licenciado por {name}",
+  "Received on {date}": "Recebido em {date}",
+  "Received from {name} on {date}": "Recebido de {name} em {date}",
 };
 
 export default pt;
