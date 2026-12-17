@@ -36,7 +36,7 @@ test("View shows only when the card has no Buy, Offer or Sell button", () => {
   expect(views(renderToStaticMarkup(<TokenCard token={token(true)} isOwner />))).toBe(1);
   expect(views(renderToStaticMarkup(<TokenCard token={token(false)} onOffer={() => {}} />))).toBe(0);
   expect(views(renderToStaticMarkup(<TokenCard token={token(true)} onBuy={() => {}} />))).toBe(0);
-  expect(views(renderToStaticMarkup(<TokenCard token={token(false)} isOwner onList={() => {}} />))).toBe(1);
+  expect(views(renderToStaticMarkup(<TokenCard token={token(false)} isOwner onList={() => {}} />))).toBe(0);
 });
 
 function openMenu(node: React.ReactElement) {
@@ -93,41 +93,4 @@ test("an owner's certificate shows Soulbound and offers neither Sell nor Transfe
 
 test("an owner's ERC721 without a service still offers Sell", () => {
   expect(renderToStaticMarkup(<TokenCard token={token(false)} isOwner onList={() => {}} />)).toContain("Sell");
-});
-
-const originFor = (family: string) => ({
-  family, standard: "ERC721", creator: null, createdAt: null,
-  collection: { address: "0xc1", name: null, symbol: null }, soulbound: family === "pop", window: null, license: null,
-}) as never;
-
-test("an owner's certificate card shares as its main action and never sells", () => {
-  const certificate = { ...token(false), service: "certificate-emission" } as unknown as ApiToken;
-  const html = renderToStaticMarkup(<TokenCard token={certificate} isOwner origin={originFor("pop")} onList={() => {}} />);
-  expect(html).toContain("Share");
-  expect(html).not.toContain(">Sell<");
-  expect(views(html)).toBe(0);
-});
-
-test("an owner's ticket card opens the asset as its main action", () => {
-  const html = renderToStaticMarkup(<TokenCard token={token(false)} isOwner origin={originFor("ticket")} onList={() => {}} />);
-  expect(html).toMatch(/href="[^"]*\/asset\/[^"]*"[^>]*>.*Open<\/a>/s);
-});
-
-test("a tradable owner card has View as main action and Sell on hover", () => {
-  const html = renderToStaticMarkup(<TokenCard token={token(false)} isOwner origin={originFor("ip-nft")} onList={() => {}} />);
-  expect(views(html)).toBe(1);
-  expect(html).toContain("md:group-hover:flex");
-  expect(html).toContain("Sell");
-});
-
-test("a listed owner card has no hover Sell", () => {
-  expect(renderToStaticMarkup(<TokenCard token={token(true)} isOwner onList={() => {}} />)).not.toContain("md:group-hover:flex");
-});
-
-test("the hover Sell is a button outside the asset link", () => {
-  cleanup();
-  const view = render(<TokenCard token={token(false)} isOwner onList={() => {}} />);
-  const sell = view.container.querySelector(".md\\:group-hover\\:flex button");
-  expect(sell?.textContent).toContain("Sell");
-  expect(sell?.closest("a")).toBeNull();
 });

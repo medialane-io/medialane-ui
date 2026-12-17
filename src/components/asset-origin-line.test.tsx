@@ -5,7 +5,7 @@ import type { AssetArrival, AssetOrigin, MedialaneClient } from "@medialane/sdk/
 import { MedialaneAppProvider, type MedialaneApp } from "./medialane-app.js";
 import { AssetOriginLine } from "./asset-origin-line.js";
 
-afterEach(() => cleanup());
+afterEach(() => { cleanup(); VIEWER = null; });
 
 const pad = (h: string) => "0x" + BigInt(h).toString(16).padStart(64, "0");
 const ALICE = pad("0xa11ce");
@@ -16,19 +16,20 @@ const origin = (over: Partial<AssetOrigin> = {}): AssetOrigin => ({
   collection: { address: pad("0xc1"), name: "Kittens", symbol: "KAT" }, soulbound: false, window: null, license: null, ...over,
 });
 
-const app: MedialaneApp = {
+let VIEWER: string | null = null;
+const app = {
   getClient: () =>
     ({ api: { creators: { findProfile: async (address: string) => (address === ALICE ? { name: "Alice Studio" } : null) } } }) as unknown as MedialaneClient,
   getSigner: () => { throw new Error("unused"); },
-  walletAddress: null,
+  get walletAddress() { return VIEWER; },
   onRequireWallet: () => {},
-};
+} as MedialaneApp;
 
-const show = (o: AssetOrigin, arrival?: AssetArrival | null) =>
+const show = (o: AssetOrigin, arrival?: AssetArrival | null, links = true) =>
   render(
     <SWRConfig value={{ provider: () => new Map() }}>
       <MedialaneAppProvider value={app}>
-        <AssetOriginLine origin={o} arrival={arrival} />
+        <AssetOriginLine origin={o} arrival={arrival} links={links} />
       </MedialaneAppProvider>
     </SWRConfig>,
   );
@@ -43,7 +44,7 @@ test("an IP asset reads 'Created by' the profile name, with the date", async () 
 
 test("without a profile the creator is a short address", async () => {
   const r = show(origin({ creator: BOB }));
-  await waitFor(() => expect(r.container.textContent).toMatch(/0x0+b0b|0x0000…0b0b|0b0b/));
+  await waitFor(() => expect(r.container.textContent).toContain("0xb0b"));
   expect(r.container.textContent).not.toContain(BOB);
 });
 
@@ -70,4 +71,23 @@ test("a minted arrival reads 'Received on', a transfer reads 'Received from … 
   const sent = show(origin(), { from: ALICE, operator: null, at, minted: false });
   await waitFor(() => expect(sent.container.textContent).toContain("Received from"));
   expect(sent.getAllByText("Alice Studio").length).toBeGreaterThan(0);
+});
+
+test("an address reads like the header's, without leading zeros", async () => {
+  const r = show(origin({ creator: pad("0x22d1bd9ab0f06db8b660236e142c6dcf15f2b3c20efd5806860f8065a3fe981") }));
+  await waitFor(() => expect(r.container.textContent).toContain("0x22d1…e981"));
+});
+
+test("an asset the viewer created reads 'Created on' with the date and no name", () => {
+  VIEWER = "0xa11ce";
+  const r = show(origin());
+  expect(r.container.textContent).toContain("Created on");
+  expect(r.container.textContent).not.toContain("a11ce");
+  expect(r.container.textContent).not.toContain("Alice Studio");
+});
+
+test("without links the names are plain text", async () => {
+  const r = show(origin(), null, false);
+  await waitFor(() => expect(r.container.textContent).toContain("Alice Studio"));
+  expect(r.container.querySelector("a")).toBeNull();
 });

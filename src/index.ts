@@ -280,6 +280,7 @@ export { SearchPage } from "./components/search-page.js";
 export { PortfolioOrders, type PortfolioOrdersView, type PortfolioOrderActions, type UsePortfolioOrderActions } from "./components/portfolio-orders.js";
 export { ArchiveAssetDialog, type ArchiveAssetDialogProps } from "./components/archive-asset-dialog.js";
 export { PortfolioAssets, type PortfolioAssetActions, type UsePortfolioAssetActions } from "./components/portfolio-assets.js";
+export { PortfolioAssetCard, PortfolioAssetCardSkeleton, type PortfolioAssetCardProps } from "./components/portfolio-asset-card.js";
 export { PortfolioShell, PORTFOLIO_TABS, type PortfolioTab } from "./components/portfolio-shell.js";
 export { SoulboundCard, issuedAt } from "./components/soulbound-card.js";
 export type { SoulboundCardProps } from "./components/soulbound-card.js";

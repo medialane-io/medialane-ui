@@ -1,5 +1,22 @@
 # Changelog
 
+## [0.440.0] — 2026-12-17
+
+### Added
+
+- `PortfolioAssetCard` and `PortfolioAssetCardSkeleton`: the owned asset in the portfolio. The whole card opens the asset; a type badge (Edition, Ticket, Membership, Credential, Archived) on the image only when it applies; collection name, title, price when listed and a one-line origin below; Share, Sell, Cancel listing, Transfer, Remix, View collection, Permanent archive and Report in the ⋯ menu on the image (on hover on wide screens, always on phones).
+- `AssetOriginLine` `links` option (`false` inside a card, which is already a link).
+
+### Changed
+
+- `PortfolioAssets` uses `PortfolioAssetCard`: up to four assets in a large grid (1–4 columns), more in a dense grid (2–5 columns) with search, kind filters and sort.
+- `AssetOriginLine` reads "Created on {date}" for an asset the signed-in account created, and shows addresses without the chain's zero padding, as the header does.
+
+### Removed
+
+- `PortfolioShowcase` rows and their Download link.
+- `TokenCard`'s `origin` prop, owner hover Sell and owner main action from 0.439.0, and the `TokenActions` export; `TokenCard` is as in 0.438.0.
+
 ## [0.439.0] — 2026-12-17
 
 ### Added
