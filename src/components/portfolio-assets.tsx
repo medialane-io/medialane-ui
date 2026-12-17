@@ -9,9 +9,8 @@ import { useOwnedTokens } from "../utils/use-tokens.js";
 import { originKey, useAssetOrigins } from "../utils/use-asset-origin.js";
 import { useT } from "../i18n/provider.js";
 
-/** One asset fills the width; more sit two to a row on wide screens. */
-const ONE = "grid gap-6";
-const MANY = "grid gap-6 lg:grid-cols-2";
+/** More than one asset: square cards, one to a row on phones, up to three on wide screens. */
+const GRID = "grid gap-4 sm:grid-cols-2 xl:grid-cols-3";
 
 /** The signed-in account's assets, each with what is known about it and what can be done with it. */
 export function PortfolioAssets({ address, useActions = useDefaultAssetActions }: { address: string; useActions?: UsePortfolioAssetActions }) {
@@ -32,14 +31,19 @@ export function PortfolioAssets({ address, useActions = useDefaultAssetActions }
         emptyCta={{ label: t("Create your first NFT"), href: "/launchpad/single-editions" }}
         emptyIcon={<ImageIcon className="h-7 w-7 text-muted-foreground" />}
         skeletonNode={
-          <div className={ONE}>
-            <PortfolioAssetEntrySkeleton />
-          </div>
+          <PortfolioAssetEntrySkeleton featured />
         }
       >
-        <div className={tokens.length > 1 ? MANY : ONE}>
+        <div className={tokens.length > 1 ? GRID : undefined}>
           {tokens.map((token) => (
-            <PortfolioAssetEntry key={`${token.contractAddress}-${token.tokenId}`} token={token} holder={address} origin={origins.get(originKey(token)) ?? null} actions={actions} />
+            <PortfolioAssetEntry
+              key={`${token.contractAddress}-${token.tokenId}`}
+              token={token}
+              holder={address}
+              origin={origins.get(originKey(token)) ?? null}
+              actions={actions}
+              featured={tokens.length === 1}
+            />
           ))}
         </div>
         <LoadMoreSentinel hasMore={hasMore} isLoading={isLoadingMore} onLoadMore={loadMore} />

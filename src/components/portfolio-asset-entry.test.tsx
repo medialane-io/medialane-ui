@@ -5,7 +5,7 @@ import type { ApiToken } from "@medialane/sdk";
 import type { AssetOrigin, MedialaneClient } from "@medialane/sdk/starknet";
 import type { MedialaneApp } from "./medialane-app.js";
 
-mock.module("next/image", () => ({ default: ({ alt }: { alt?: string }) => <span data-alt={alt} /> }));
+mock.module("next/image", () => ({ default: ({ alt, className }: { alt?: string; className?: string }) => <span data-alt={alt} className={className} /> }));
 
 const { PortfolioAssetEntry } = await import("./portfolio-asset-entry.js");
 const { MedialaneAppProvider } = await import("./medialane-app.js");
@@ -30,7 +30,7 @@ const origin = (over: Partial<AssetOrigin> = {}): AssetOrigin => ({
   collection: { address: pad("0xc1"), name: "Kittens", symbol: "KIT" }, soulbound: false, window: null, license: null, ...over,
 });
 
-interface Setup { origin?: AssetOrigin | null; gated?: { title: string; url: string } | null }
+interface Setup { origin?: AssetOrigin | null; gated?: { title: string; url: string } | null; featured?: boolean }
 
 function show(t: ApiToken, setup: Setup = {}) {
   const calls: string[] = [];
@@ -46,7 +46,7 @@ function show(t: ApiToken, setup: Setup = {}) {
   const view = render(
     <SWRConfig value={{ provider: () => new Map() }}>
       <MedialaneAppProvider value={app}>
-        <PortfolioAssetEntry token={t} holder={ME} origin={setup.origin === undefined ? origin() : setup.origin} actions={actions} />
+        <PortfolioAssetEntry token={t} holder={ME} origin={setup.origin === undefined ? origin() : setup.origin} actions={actions} featured={setup.featured} />
       </MedialaneAppProvider>
     </SWRConfig>,
   );
@@ -55,14 +55,37 @@ function show(t: ApiToken, setup: Setup = {}) {
 
 const fact = (view: { container: HTMLElement }, label: string) =>
   Array.from(view.container.querySelectorAll("dt")).find((dt) => dt.textContent === label)?.nextElementSibling?.textContent ?? null;
-const buttons = (view: { container: HTMLElement }) => Array.from(view.container.querySelectorAll("button")).map((b) => b.textContent);
+const buttons = (view: { container: HTMLElement }) => Array.from(view.container.querySelectorAll("button")).map((b) => b.getAttribute("aria-label") || b.textContent);
+const collectionLink = (view: { container: HTMLElement }) => Array.from(view.container.querySelectorAll("a")).find((a) => a.getAttribute("href")?.includes("/collections/"));
 
 test("an asset shows its name linking to the asset, its description and its facts", async () => {
   const { view } = show(token());
   await waitFor(() => expect(fact(view, "Created by")).toBe("Aura Farm"));
   expect(view.getByRole("heading", { name: "Loop" }).querySelector("a")?.getAttribute("href")).toContain("/asset/");
   expect(view.getByText("A short loop recorded at dawn.")).toBeTruthy();
-  expect(fact(view, "Collection")).toBe("Kittens");
+  expect(collectionLink(view)?.textContent).toContain("Kittens");
+});
+
+test("the media is square and fills its frame, as everywhere but the asset page", () => {
+  const { view } = show(token({ metadata: { name: "Loop", image: "https://example.com/loop.png", description: null, licenseType: null, commercialUse: null, ipType: null } }));
+  const frame = view.getByLabelText("Loop");
+  expect(frame.className).toContain("aspect-square");
+  expect(frame.innerHTML).toContain("object-cover");
+  expect(frame.innerHTML).not.toContain("object-contain");
+});
+
+test("several assets are cards; the only asset sits beside its details", () => {
+  const card = show(token()).view.container.querySelector("article")!.className;
+  cleanup();
+  const featured = show(token(), { featured: true }).view.container.querySelector("article")!.className;
+  expect(card).toContain("rounded-2xl");
+  expect(featured).toContain("md:grid-cols-2");
+  expect(featured).not.toContain("bg-card");
+});
+
+test("the asset's type shows as the brand pill, linking to its category", () => {
+  const { view } = show(token({ metadata: { name: "Loop", image: null, description: null, licenseType: null, commercialUse: null, ipType: "Photography" } }));
+  expect(view.getByText("Photography").closest("a")?.getAttribute("href")).toBe("/photography");
 });
 
 test("an asset the holder created shows when, not by whom", async () => {
@@ -75,6 +98,7 @@ test("a received certificate names the issuer and can only be shared", async () 
   const { view } = show(token({ service: "certificate-emission" }), { origin: origin({ family: "pop", soulbound: true }) });
   await waitFor(() => expect(fact(view, "Issued by")).toBe("Aura Farm"));
   expect(view.getByText("Certificate")).toBeTruthy();
+  expect(view.getByText("Soulbound")).toBeTruthy();
   expect(fact(view, "Created")).toBe("Dec 12, 2026");
   expect(view.getByText("Bound to this account. It can't be sent or sold.")).toBeTruthy();
   expect(buttons(view)).toEqual(["Share"]);
@@ -133,13 +157,13 @@ test("the asset's metadata details show, license traits apart", async () => {
 
 test("the collection links to its page", async () => {
   const { view } = show(token());
-  await waitFor(() => expect(fact(view, "Collection")).toBe("Kittens"));
-  expect(view.getByText("Kittens").closest("a")?.getAttribute("href")).toContain("/collections/");
+  await waitFor(() => expect(collectionLink(view)?.textContent).toContain("Kittens"));
+  expect(fact(view, "Collection")).toBeNull();
 });
 
-test("a tradable asset can be shared, sent and sold from its buttons", async () => {
+test("a tradable asset can be sold, sent and shared from its buttons", async () => {
   const { view, calls } = show(token());
-  await waitFor(() => expect(buttons(view)).toEqual(["Share", "Send", "Sell"]));
+  await waitFor(() => expect(buttons(view)).toEqual(["Sell", "Send", "Share"]));
   fireEvent.click(view.getByText("Send"));
   fireEvent.click(view.getByText("Sell"));
   expect(calls).toEqual(["send 7", "list 7"]);
@@ -148,7 +172,7 @@ test("a tradable asset can be shared, sent and sold from its buttons", async () 
 test("a listed asset shows its price and offers Cancel listing", async () => {
   const { view, calls } = show(token({ activeOrders: [{ orderHash: "o1", offer: { itemType: "ERC721" }, price: { formatted: "12", currency: "USDC" } }] }));
   await waitFor(() => expect(fact(view, "Listed for")).toBe("12.00 USDC"));
-  expect(buttons(view)).toEqual(["Share", "Send", "Cancel listing"]);
+  expect(buttons(view)).toEqual(["Cancel listing", "Send", "Share"]);
   fireEvent.click(view.getByText("Cancel listing"));
   expect(calls).toEqual(["cancel 7"]);
 });
