@@ -9,8 +9,8 @@ import { useOwnedTokens } from "../utils/use-tokens.js";
 import { originKey, useAssetOrigins } from "../utils/use-asset-origin.js";
 import { useT } from "../i18n/provider.js";
 
-/** Square cards as on the platform's other grids; on phones each is a row with a thumbnail. */
-const GRID = "grid gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3 xl:grid-cols-4";
+/** Wide cards, media beside facts: one per row up to desktop, then two. */
+const GRID = "grid gap-3 sm:gap-4 lg:grid-cols-2";
 
 /** The signed-in account's assets, each with what is known about it and what can be done with it. */
 export function PortfolioAssets({ address, useActions = useDefaultAssetActions }: { address: string; useActions?: UsePortfolioAssetActions }) {

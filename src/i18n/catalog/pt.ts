@@ -1858,6 +1858,15 @@ const pt: Catalog = {
   "Remixable": "Permite remix",
   "No AI training": "Sem treino de IA",
   "AI allowed": "IA permitida",
+  "AI training": "Treino de IA",
+  "AI training only": "Apenas treino de IA",
+  "Archive": "Arquivar",
+  "For sale": "À venda",
+  "No commercial use": "Sem uso comercial",
+  "Remix with same license": "Remix com a mesma licença",
+  "Remixing": "Remix permitido",
+  "Stop selling": "Parar de vender",
+  "Type": "Tipo",
 };
 
 export default pt;
