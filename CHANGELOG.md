@@ -16,6 +16,8 @@
 - `PortfolioHeader` shows the address compactly beside the actions, and the XP chip only when there is XP.
 - The Collections and Activity portfolio tabs are hidden while empty, unless open.
 - `AssetPage` shows the asset's origin under the collection bar, and the holder's arrival.
+- `useOwnedTokens` refetches the first page on a return visit explicitly; a re-render before swr/infinite's mount revalidation no longer skips it.
+- Peer dependency `@medialane/sdk` `>=0.257.0 <1.0.0`.
 
 ## [0.438.0] — 2026-12-14
 
