@@ -36,6 +36,7 @@ import { msg } from "../i18n/translate.js";
 import { useMarketActions as useDefaultMarketActions } from "./marketplace/market-actions.js";
 import { useAssetActions as useDefaultAssetActions } from "./marketplace/portfolio-actions.js";
 import { CARD_GRID } from "./card-classes.js";
+import { isSaleOrder, tokenSale } from "../utils/orders.js";
 
 type TabId = "assets" | "collections" | "listings" | "activity";
 
@@ -45,8 +46,6 @@ const TABS: { key: TabId; label: string }[] = [
   { key: "listings", label: msg("Listings") },
   { key: "activity", label: msg("Activity") },
 ];
-
-const isNft = (itemType: string) => itemType === "ERC721" || itemType === "ERC1155";
 
 export interface AccountPageProps {
   address: string;
@@ -73,7 +72,7 @@ export function AccountPage({ address, useAssetActions = useDefaultAssetActions,
   const actions = useAssetActions({ refresh: () => void refreshTokens() });
   const market = useMarketActions();
 
-  const listings = orders.filter((o) => o.status === "ACTIVE" && isNft(o.offer.itemType));
+  const listings = orders.filter((o) => o.status === "ACTIVE" && isSaleOrder(o));
   const counts: Partial<Record<TabId, number | undefined>> = {
     assets: total ?? undefined,
     collections: collectionsLoading ? undefined : collections.length,
@@ -107,7 +106,7 @@ export function AccountPage({ address, useAssetActions = useDefaultAssetActions,
           <>
             <div className={CARD_GRID}>
               {tokens.map((t: ApiToken) => {
-                const listing = t.activeOrders?.find((o) => isNft(o.offer.itemType));
+                const listing = tokenSale(t);
                 return (
                   <TokenCard
                     key={`${t.contractAddress}-${t.tokenId}`}

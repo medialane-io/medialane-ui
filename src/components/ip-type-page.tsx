@@ -25,6 +25,7 @@ import { useFormat } from "../i18n/use-format.js";
 import { IconTile } from "./icon-tile.js";
 import { useMarketActions as useDefaultMarketActions } from "./marketplace/market-actions.js";
 import { CARD_GRID } from "./card-classes.js";
+import { tokenSale } from "../utils/orders.js";
 
 const PAGE_SIZE = 24;
 
@@ -133,14 +134,14 @@ export function IpTypePage({ slug, useMarketActions = useDefaultMarketActions }:
   }
   if (sortOrder === "price_asc") {
     displayed = [...displayed].sort((a, b) => {
-      const pa = parseFloat(a.activeOrders?.[0]?.price?.formatted ?? "Infinity");
-      const pb = parseFloat(b.activeOrders?.[0]?.price?.formatted ?? "Infinity");
+      const pa = parseFloat(tokenSale(a)?.price?.formatted ?? "Infinity");
+      const pb = parseFloat(tokenSale(b)?.price?.formatted ?? "Infinity");
       return pa - pb;
     });
   } else if (sortOrder === "price_desc") {
     displayed = [...displayed].sort((a, b) => {
-      const pa = parseFloat(a.activeOrders?.[0]?.price?.formatted ?? "0");
-      const pb = parseFloat(b.activeOrders?.[0]?.price?.formatted ?? "0");
+      const pa = parseFloat(tokenSale(a)?.price?.formatted ?? "0");
+      const pb = parseFloat(tokenSale(b)?.price?.formatted ?? "0");
       return pb - pa;
     });
   }
@@ -335,7 +336,7 @@ export function IpTypePage({ slug, useMarketActions = useDefaultMarketActions }:
         <div className="space-y-6">
           <div className={CARD_GRID}>
             {displayed.map((token) => {
-              const listing = token.activeOrders?.find((o) => o.offer.itemType === "ERC721" || o.offer.itemType === "ERC1155");
+              const listing = tokenSale(token);
               const isOwner = !!walletAddress && !!token.owner && isSameAddress(token.owner, walletAddress);
               return (
                 <TokenCard

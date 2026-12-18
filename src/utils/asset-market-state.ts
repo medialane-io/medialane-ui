@@ -5,6 +5,7 @@ import type { ApiActivity, ApiOrder, ApiToken, ApiCollection } from "@medialane/
 import { useUsdPrices, usdPriceFor } from "./use-usd-prices.js";
 import { formatUsd } from "./format.js";
 import { checkIsOwner } from "./ownership.js";
+import { isSaleOrder, isOfferOrder } from "./orders.js";
 
 export interface AssetMarketState {
   activeListings: ApiOrder[];
@@ -24,12 +25,12 @@ export interface AssetMarketState {
 export function isSaleableListing(order: ApiOrder): boolean {
   return (
     order.status === "ACTIVE" &&
-    (order.offer.itemType === "ERC721" || order.offer.itemType === "ERC1155")
+    isSaleOrder(order)
   );
 }
 
 export function isBid(order: ApiOrder): boolean {
-  return order.status === "ACTIVE" && order.offer.itemType === "ERC20";
+  return order.status === "ACTIVE" && isOfferOrder(order);
 }
 
 export function cheapestOf(listings: ApiOrder[]): ApiOrder | undefined {

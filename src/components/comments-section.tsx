@@ -132,7 +132,7 @@ export function CommentsSection({ contract, tokenId, className }: CommentsSectio
               return (
                 <div
                   key={comment.id}
-                  className={`group flex gap-2.5 ${own ? "flex-row-reverse" : "flex-row"}`}
+                  className={`flex gap-2.5 ${own ? "flex-row-reverse" : "flex-row"}`}
                 >
 
                   <Link href={profileHref({ address: comment.author })} className="shrink-0 mt-0.5">
@@ -173,7 +173,7 @@ export function CommentsSection({ contract, tokenId, className }: CommentsSectio
                       )}
                       {!own && hasWallet && (
                         <button
-                          className="absolute -top-1 -right-5 opacity-0 group-hover:opacity-100 transition-opacity text-muted-foreground/40 hover:text-destructive/70"
+                          className="absolute -top-1 -right-5 text-muted-foreground/60 transition-colors hover:text-destructive/70"
                           title={t("Report comment")}
                           aria-label={t("Report comment")}
                           onClick={() => setReportTarget({ type: "COMMENT", commentId: comment.id })}

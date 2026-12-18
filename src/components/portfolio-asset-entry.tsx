@@ -17,13 +17,14 @@ import { LICENSE_TYPES } from "../data/ip.js";
 import { isLivingRenderCollection } from "../data/living-render-collections.js";
 import { assetAttributes } from "../utils/asset-attributes.js";
 import { formatDisplayPrice } from "../utils/format.js";
-import { isExpired } from "../utils/time.js";
 import { cn } from "../utils/cn.js";
 import { useCollectionProfile } from "../utils/use-profiles.js";
 import { useGatedContent } from "../utils/use-gated-content.js";
 import { isSameAddress } from "../utils/same-address.js";
-import { isSoulbound, tokenKind } from "../utils/token-kind.js";
+import { isRemixable, isSoulbound, tokenKind } from "../utils/token-kind.js";
 import { licenseSummary } from "../utils/license-summary.js";
+import { readLicense, type License } from "../utils/license.js";
+import { tokenSale } from "../utils/orders.js";
 import { useImageUrl } from "../utils/use-image-url.js";
 import { shareOrCopy } from "../utils/share.js";
 import { useLocale, useT } from "../i18n/provider.js";
@@ -49,8 +50,6 @@ const KIND: Partial<Record<AssetFamily, string>> = {
   license: msg("License"),
 };
 
-/** Kinds that are services of their own: they are not remixed as a work. */
-const NOT_REMIXED = new Set<AssetFamily>(["edition", "ticket", "membership", "license", "pop"]);
 
 const DETAILS_SHOWN = 3;
 
@@ -65,33 +64,15 @@ interface Row {
 
 type Term = { label: string; state: "yes" | "no" | "place" };
 
-/** What the license lets others do, read from the asset's license traits. */
-function licenseTerms(attributes: { trait_type?: string; value?: unknown }[]): Term[] {
-  const get = (key: string) => {
-    const value = attributes.find((a) => a.trait_type?.toLowerCase() === key)?.value;
-    return value === undefined || value === null || value === "" ? null : String(value);
-  };
-  const commercial = get("commercial use")?.toLowerCase();
-  const derivatives = get("derivatives")?.toLowerCase();
-  const ai = (get("ai policy") ?? get("ai & data mining"))?.toLowerCase();
-  const territory = get("territory");
+/** What the license lets others do, as the card lists it. */
+function licenseTerms(license: License): Term[] {
   const terms: Term[] = [];
-  if (commercial) terms.push(commercial === "yes" ? { label: msg("Commercial use"), state: "yes" } : { label: msg("No commercial use"), state: "no" });
-  if (derivatives) {
-    terms.push(
-      derivatives === "not allowed"
-        ? { label: msg("No remixing"), state: "no" }
-        : { label: derivatives === "share-alike" ? msg("Remix with same license") : msg("Remixing"), state: "yes" },
-    );
-  }
-  if (ai) {
-    terms.push(
-      ai.includes("not")
-        ? { label: msg("No AI training"), state: "no" }
-        : { label: ai.includes("only") ? msg("AI training only") : msg("AI training"), state: "yes" },
-    );
-  }
-  if (territory) terms.push({ label: territory, state: "place" });
+  if (license.commercial !== null) terms.push(license.commercial ? { label: msg("Commercial use"), state: "yes" } : { label: msg("No commercial use"), state: "no" });
+  if (license.derivatives === "not-allowed") terms.push({ label: msg("No remixing"), state: "no" });
+  else if (license.derivatives) terms.push({ label: license.derivatives === "share-alike" ? msg("Remix with same license") : msg("Remixing"), state: "yes" });
+  if (license.ai === "not-allowed") terms.push({ label: msg("No AI training"), state: "no" });
+  else if (license.ai) terms.push({ label: license.ai === "training-only" ? msg("AI training only") : msg("AI training"), state: "yes" });
+  if (license.territory) terms.push({ label: license.territory, state: "place" });
   return terms;
 }
 
@@ -131,19 +112,16 @@ export function PortfolioAssetEntry({ token, holder, origin, actions }: Portfoli
   const soulbound = origin?.soulbound ?? isSoulbound(token);
   const own = isSameAddress(origin?.creator, holder);
   const erc1155 = token.standard === "ERC1155";
-  const sale = archived
-    ? undefined
-    : token.activeOrders?.find(
-        (o) => (o.offer.itemType === "ERC721" || o.offer.itemType === "ERC1155") && !isExpired(o.endTime) && (!erc1155 || isSameAddress(o.offerer, holder)),
-      );
+  const sale = archived ? undefined : tokenSale(token, holder);
   const { attributes, isDisplayAttr } = assetAttributes(token.metadata?.attributes);
   const details = attributes.filter(
     (a) => isDisplayAttr(a) && a.trait_type && !UNTRUSTED_TRAITS.has(a.trait_type.toLowerCase()) && a.value !== undefined && a.value !== "" && !ADDRESS.test(String(a.value)),
   );
-  const licenseType = token.metadata?.licenseType || attributes.find((a) => a.trait_type === "License")?.value || null;
-  const named = LICENSE_TYPES.find((l) => l.value === licenseType && l.value !== "Custom");
-  const rights = named ? t(named.description) : (licenseType && licenseType !== "Custom" ? licenseType : null) ?? licenseSummary(attributes) ?? t("No license terms set");
-  const terms = licenseTerms(attributes);
+  const license = readLicense(attributes, token.metadata?.licenseType);
+  const custom = !license.type || license.type === "Custom";
+  const named = LICENSE_TYPES.find((l) => l.value === license.type && !custom);
+  const rights = named ? t(named.description) : (!custom ? license.type : null) ?? licenseSummary(attributes) ?? t("No license terms set");
+  const terms = licenseTerms(license);
   const quantity = erc1155 ? Number(token.balances?.find((b) => isSameAddress(b.owner, holder))?.amount ?? 0) : 0;
   const collectionName = origin?.collection.name || profile?.displayName || null;
   const collectionImage = resolveImage(profile?.image ?? undefined, { width: 64 });
@@ -206,7 +184,7 @@ export function PortfolioAssetEntry({ token, holder, origin, actions }: Portfoli
   const owner = !archived && !!actions;
   const tradable = owner && !soulbound;
   const canSell = tradable && !sale;
-  const canRemix = owner && !pop && !(family && NOT_REMIXED.has(family)) && tokenKind(token) === "standard";
+  const canRemix = owner && isRemixable(tokenKind(token), family);
   const canArchive = tradable && !!actions?.archive && token.standard === "ERC721";
   const canRemove = owner && pop;
 

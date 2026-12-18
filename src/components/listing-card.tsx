@@ -12,6 +12,7 @@ import { useImageUrl } from "../utils/use-image-url.js";
 import { useT } from "../i18n/provider.js";
 import { ActionButton } from "./action-button.js";
 import { CARD_MAIN_BUTTON } from "./card-classes.js";
+import { isSaleOrder } from "../utils/orders.js";
 
 type OrderWithAnimation = ApiOrder & { token: (ApiOrder["token"] & { animationUrl?: string | null }) | null };
 
@@ -31,7 +32,7 @@ export function ListingCard({ order: rawOrder, onBuy, overflowMenu, imageUrl, us
   const resolveImage = useImageUrl();
   const order = rawOrder as OrderWithAnimation;
   const [imgError, setImgError] = useState(false);
-  const isListing = order.offer.itemType === "ERC721" || order.offer.itemType === "ERC1155";
+  const isListing = isSaleOrder(order);
   const name = order.token?.name ?? `Token #${order.nftTokenId}`;
   const image = imageUrl !== undefined ? imageUrl : (order.token?.image ? resolveImage(order.token.image, { width: 480 }) : null);
 

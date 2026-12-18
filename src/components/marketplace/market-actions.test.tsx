@@ -57,3 +57,19 @@ test("accepting a counter-offer fulfils it and refreshes the portfolio", async (
   await waitFor(() => expect(refreshed).toBe(1));
   expect(control.intents.map((i) => [i.kind, i.params.orderHash, i.params.tokenStandard])).toEqual([["fulfill", "0xcounter", "ERC721"]]);
 });
+
+test("transferring from the portfolio warns about a sale, not about an offer", async () => {
+  const { useAssetActions } = await import("./portfolio-actions.js");
+  const token = (orders: unknown[]) => ({ chain: "STARKNET", contractAddress: "0xc", tokenId: "1", standard: "ERC721", metadata: { name: "Drum Loop", image: null }, activeOrders: orders }) as never;
+  const offer = { ...ORDER, orderHash: "0xbid", endTime: "0", offer: { itemType: "ERC20", startAmount: "1" } };
+  const sale = { ...ORDER, endTime: "0" };
+  for (const [orders, warned] of [[[offer], false], [[offer, sale], true]] as const) {
+    const { Wrapper } = createFakeMarketplaceApp();
+    const { result } = renderHook(() => useAssetActions({ refresh: () => {} }), { wrapper: Wrapper });
+    act(() => result.current.transfer(token([...orders])));
+    const view = render(<>{result.current.dialogs}</>, { wrapper: Wrapper });
+    await waitFor(() => expect(view.container.ownerDocument.body.textContent).toContain("Drum Loop"));
+    expect(view.container.ownerDocument.body.textContent?.includes("Cancel the active listing first.")).toBe(warned);
+    cleanup();
+  }
+});

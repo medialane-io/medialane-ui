@@ -7,6 +7,7 @@ import { TransactionDialogStates } from "../transaction-dialog-states.js";
 import { successMessages } from "../../utils/success-messages.js";
 import { useImageUrl } from "../../utils/use-image-url.js";
 import { useT } from "../../i18n/index.js";
+import { isSaleOrder } from "../../utils/orders.js";
 
 export interface CancelOrderDialogProps {
   hook: CancelOrderHook;
@@ -24,7 +25,7 @@ export function CancelOrderDialog({ hook, variant, tokenName, tokenImage }: Canc
   const { order, phase, txHash, error, retryable, confirm, dismiss } = hook;
 
   const resolvedVariant: "listing" | "offer" =
-    variant ?? (order?.offer.itemType === "ERC721" || order?.offer.itemType === "ERC1155" ? "listing" : "offer");
+    variant ?? (order && isSaleOrder(order) ? "listing" : "offer");
 
   const handleClose = (v: boolean) => {
     if (!v) dismiss();

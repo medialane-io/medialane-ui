@@ -39,3 +39,9 @@ test("an activity without a chain still links on Starknet", () => {
   expect(renderToStaticMarkup(<ActivityCard activity={noChain} />)).toContain('href="/asset/starknet/0xc/7"');
   expect(renderToStaticMarkup(<ActivityTimelineRow event={noChain} isLast />)).toContain('href="/asset/starknet/0xc/7"');
 });
+
+test("the explorer link of an activity row shows without hover", () => {
+  const html = renderToStaticMarkup(<ActivityRow activity={{ ...sale, txHash: "0x123" } as ApiActivity} showExplorer />);
+  expect(html).toContain("View transaction on explorer");
+  expect(html).not.toMatch(/group-hover|opacity-0/);
+});
