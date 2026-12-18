@@ -22,6 +22,7 @@ import { orderUsd } from "../utils/order-usd.js";
 import { isSameAddress } from "../utils/same-address.js";
 import { useT } from "../i18n/provider.js";
 import { useMarketActions as useDefaultMarketActions } from "./marketplace/market-actions.js";
+import { isSaleOrder } from "../utils/orders.js";
 
 const LAUNCHPAD_HREFS = {
   nfts: "/launchpad/single-editions",
@@ -46,7 +47,7 @@ function ListingsStrip({
   const { walletAddress } = useMedialaneApp();
   const { orders, isLoading } = useOrders(query);
   const prices = useUsdPrices();
-  const listings = orders.filter((o) => o.offer.itemType === "ERC721" || o.offer.itemType === "ERC1155").slice(0, 10);
+  const listings = orders.filter(isSaleOrder).slice(0, 10);
   if (!isLoading && listings.length === 0 && !empty) return null;
   return (
     <ScrollSection icon={heading ? icon : undefined} title={heading ? title : undefined} href={href}>

@@ -6,6 +6,7 @@ import { IPTypeDisplay } from "./ip-type-display.js";
 import { AddressDisplay } from "./address-display.js";
 import { MarkdownText } from "./markdown-text.js";
 import { licenseSummary } from "../utils/license-summary.js";
+import { readLicense } from "../utils/license.js";
 import { LICENSE_TYPES, licenseName } from "../data/ip.js";
 import { useT } from "../i18n/provider.js";
 import { Panel, Pill, type PanelColor } from "./panel.js";
@@ -87,21 +88,16 @@ export function AssetOverviewContent({
   link,
 }: AssetOverviewContentProps) {
   const t = useT();
-  const attr = (trait: string) => attributes.find((attribute) => attribute.trait_type === trait)?.value;
-  const licenseType = attr("License");
-  const commercialUse = attr("Commercial Use");
-  const derivatives = attr("Derivatives");
-  const attribution = attr("Attribution");
-  const territory = attr("Territory");
-  const aiPolicy = attr("AI Policy");
-  const royalty = attr("Royalty");
+  const license = readLicense(attributes);
+  const licenseType = license.type;
+  const { commercialUse, derivatives, attribution, territory, aiPolicy, royalty } = license.raw;
   const summary = licenseSummary(attributes);
   const hasLicenseData = !!(licenseType || commercialUse || derivatives || attribution);
   const displayAttributes = attributes.filter((attribute) => isDisplayAttr(attribute));
 
   const licenseDescription = LICENSE_TYPES.find((license) => license.value === licenseType)?.description;
 
-  const factRows: { icon: typeof Bot; label: string; value?: string; tone: PanelColor }[] = [
+  const factRows: { icon: typeof Bot; label: string; value: string | null; tone: PanelColor }[] = [
     { icon: DollarSign, label: t("Commercial use"), value: commercialUse, tone: "orange" },
     { icon: GitBranch, label: t("Derivatives"), value: derivatives, tone: "rose" },
     { icon: UserCheck, label: t("Attribution"), value: attribution, tone: "maeve" },

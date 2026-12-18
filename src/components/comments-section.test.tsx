@@ -68,6 +68,7 @@ test("a comment is posted onchain with its text trimmed", async () => {
 test("someone else's comment can be reported", async () => {
   const { view } = setup(ME);
   await waitFor(() => expect(view.getByLabelText("Report comment")).toBeTruthy());
+  expect(view.getByLabelText("Report comment").className).not.toMatch(/opacity-0|group-hover/);
   fireEvent.click(view.getByLabelText("Report comment"));
   await waitFor(() => expect(view.getByText("Submit report")).toBeTruthy());
 });

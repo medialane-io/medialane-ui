@@ -40,10 +40,9 @@ import { PageState } from "./page-state.js";
 import { useMarketActions as useDefaultMarketActions } from "./marketplace/market-actions.js";
 import { useAssetActions as useDefaultAssetActions } from "./marketplace/portfolio-actions.js";
 import { CARD_GRID } from "./card-classes.js";
+import { isSaleOrder, tokenSale } from "../utils/orders.js";
 
 type TabId = "assets" | "collections" | "listings" | "activity";
-
-const isNft = (itemType: string) => itemType === "ERC721" || itemType === "ERC1155";
 
 export interface CreatorPageProps {
   username: string;
@@ -73,7 +72,7 @@ export function CreatorPage({ username, useAssetActions = useDefaultAssetActions
   const actions = useAssetActions({ refresh: () => void refreshTokens() });
   const market = useMarketActions();
 
-  const listings = orders.filter((o) => o.status === "ACTIVE" && isNft(o.offer.itemType));
+  const listings = orders.filter((o) => o.status === "ACTIVE" && isSaleOrder(o));
   const identity = profileIdentity({ username: creator?.username, name: creator?.name, walletAddress: address });
 
   if (creatorLoading) return <CreatorLoading />;
@@ -125,7 +124,7 @@ export function CreatorPage({ username, useAssetActions = useDefaultAssetActions
           ) : (
             <div className={CARD_GRID}>
               {tokens.map((t: ApiToken) => {
-                const listing = t.activeOrders?.find((o) => isNft(o.offer.itemType));
+                const listing = tokenSale(t);
                 return (
                   <TokenCard
                     key={`${t.contractAddress}-${t.tokenId}`}

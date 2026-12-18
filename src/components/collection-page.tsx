@@ -38,6 +38,7 @@ import { ActionButton } from "./action-button.js";
 import { useMarketActions as useDefaultMarketActions } from "./marketplace/market-actions.js";
 import { useGatedContent } from "../utils/use-gated-content.js";
 import { CARD_GRID } from "./card-classes.js";
+import { isSaleOrder, isOfferOrder, tokenSale } from "../utils/orders.js";
 
 export interface CollectionMarketActions {
   buy: (order: ApiOrder) => void;
@@ -150,7 +151,7 @@ function CollectionItems({ items, activeListings, mintHref, soulbound }: { items
         <div className={CARD_GRID}>
           {visibleTokens.map((t) => {
             const listing =
-              t.activeOrders?.find((o) => o.offer.itemType === "ERC721" || o.offer.itemType === "ERC1155") ?? listingByTokenId.get(t.tokenId);
+              tokenSale(t) ?? listingByTokenId.get(t.tokenId);
             return (
               <AssetCard
                 key={`${t.contractAddress}-${t.tokenId}`}
@@ -216,8 +217,8 @@ export function CollectionPage({ contract, slots }: CollectionPageProps) {
   const usdPrices = useUsdPrices();
   const items = useCollectionItems(contract);
 
-  const activeListings = orders.filter((o) => o.status === "ACTIVE" && (o.offer.itemType === "ERC721" || o.offer.itemType === "ERC1155"));
-  const activeBids = orders.filter((o) => o.status === "ACTIVE" && o.offer.itemType === "ERC20");
+  const activeListings = orders.filter((o) => o.status === "ACTIVE" && isSaleOrder(o));
+  const activeBids = orders.filter((o) => o.status === "ACTIVE" && isOfferOrder(o));
   const isOwner = !!collection?.owner && !!walletAddress && isSameAddress(collection.owner, walletAddress);
   const mintHref = isOwner && collection ? MINT_HREFS[getService(collection.service)?.id ?? ""]?.(contract) ?? null : null;
   const { ServiceAction } = slots;

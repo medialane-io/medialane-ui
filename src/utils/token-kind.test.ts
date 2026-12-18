@@ -21,3 +21,14 @@ test("without a service the kind falls back to the token standard", () => {
   expect(tokenKind(token(undefined, "ERC1155"))).toBe("edition");
   expect(tokenKind(token("pop-protocol"))).toBe("pop");
 });
+
+test("only works can be remixed: not editions, tickets, memberships, credentials or licenses", async () => {
+  const { isRemixable } = await import("./token-kind.js");
+  expect(isRemixable("standard")).toBe(true);
+  expect(isRemixable("standard", "ip-nft")).toBe(true);
+  expect(isRemixable("standard", "drop")).toBe(true);
+  expect(isRemixable("standard", "external")).toBe(true);
+  expect(isRemixable("standard", "license")).toBe(false);
+  expect(isRemixable("standard", "pop")).toBe(false);
+  for (const kind of ["edition", "ticket", "membership", "pop"] as const) expect(isRemixable(kind)).toBe(false);
+});

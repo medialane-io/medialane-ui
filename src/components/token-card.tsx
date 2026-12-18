@@ -23,6 +23,7 @@ import { useImageUrl } from "../utils/use-image-url.js";
 import { useT } from "../i18n/provider.js";
 import { ActionButton } from "./action-button.js";
 import { CARD_ICON_BUTTON, CARD_MAIN_BUTTON } from "./card-classes.js";
+import { tokenSale } from "../utils/orders.js";
 
 
 
@@ -58,7 +59,7 @@ export function TokenCard({ token, isOwner = false, onReport, usdValue, ...handl
 
   const listingOrder = archived
     ? undefined
-    : token.activeOrders?.find((o) => o.offer.itemType === "ERC721" || o.offer.itemType === "ERC1155");
+    : tokenSale(token);
 
   const profileLink = tokenProfileLink(token);
   const hasPrimaryAction = isOwner ? !listingOrder && !!onList : listingOrder ? !!onBuy : !!onOffer;

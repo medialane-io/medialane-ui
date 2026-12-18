@@ -1,4 +1,5 @@
 import { getService, type ApiToken } from "@medialane/sdk";
+import type { AssetFamily } from "@medialane/sdk/starknet";
 import { msg } from "../i18n/translate.js";
 
 export type AssetKind = "standard" | "edition" | "ticket" | "membership" | "pop";
@@ -26,4 +27,12 @@ export function tokenKind(token: ApiToken): AssetKind {
 
 export function isSoulbound(token: ApiToken): boolean {
   return tokenKind(token) === "pop";
+}
+
+/** Families the chain names as services of their own, never remixed as a work. */
+const NOT_REMIXED = new Set<AssetFamily>(["edition", "ticket", "membership", "license", "pop"]);
+
+/** Whether an asset is a work that can be remixed, by its kind and, once known, what the chain says it is. */
+export function isRemixable(kind: AssetKind, family?: AssetFamily | null): boolean {
+  return kind === "standard" && !(family && NOT_REMIXED.has(family));
 }

@@ -21,6 +21,7 @@ import { useT } from "../i18n/provider.js";
 import { msg } from "../i18n/translate.js";
 import type { T } from "../i18n/make-t.js";
 import { useCounterOfferActions, useListingActions, useOfferActions, useReceivedOfferActions } from "./marketplace/portfolio-actions.js";
+import { isSaleOrder, isOfferOrder } from "../utils/orders.js";
 
 const DEFAULT_ORDER_ACTIONS: Record<PortfolioOrdersView, UsePortfolioOrderActions> = {
   listings: useListingActions,
@@ -75,8 +76,6 @@ const VIEWS = {
     count: null,
   },
 } as const;
-
-const isNft = (o: ApiOrder) => o.offer.itemType === "ERC721" || o.offer.itemType === "ERC1155";
 
 function expiryOf(order: ApiOrder) {
   const expired = isExpired(order.endTime);
@@ -208,9 +207,9 @@ export function PortfolioOrders({ view, address, useActions = DEFAULT_ORDER_ACTI
   const config = VIEWS[view];
 
   const orders =
-    view === "listings" ? mine.orders.filter((o) => isNft(o) && o.status === "ACTIVE")
-    : view === "offers" ? mine.orders.filter((o) => o.offer.itemType === "ERC20" && o.status === "ACTIVE")
-    : view === "counter-offers" ? mine.orders.filter((o) => o.offer.itemType === "ERC20" && isSameAddress(o.offerer, address) && o.hasActiveCounterOffer === true)
+    view === "listings" ? mine.orders.filter((o) => isSaleOrder(o) && o.status === "ACTIVE")
+    : view === "offers" ? mine.orders.filter((o) => isOfferOrder(o) && o.status === "ACTIVE")
+    : view === "counter-offers" ? mine.orders.filter((o) => isOfferOrder(o) && isSameAddress(o.offerer, address) && o.hasActiveCounterOffer === true)
     : received.orders;
 
   const seen = view === "received" ? getSeenOffers() : null;

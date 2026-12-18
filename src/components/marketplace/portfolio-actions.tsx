@@ -18,6 +18,8 @@ import { IconTile } from "../icon-tile.js";
 import { useMarketplaceTransaction } from "../../utils/marketplace/use-marketplace-transaction.js";
 import { fulfillOrder } from "../../utils/marketplace/intents.js";
 import { useImageUrl } from "../../utils/use-image-url.js";
+import { tokenSale } from "../../utils/orders.js";
+import { useMedialaneApp } from "../medialane-app.js";
 import { useT } from "../../i18n/index.js";
 
 type Context = { refresh: () => void };
@@ -195,7 +197,11 @@ export interface PortfolioAssetActions {
 
 export type UsePortfolioAssetActions = (context: { refresh: () => void }) => PortfolioAssetActions;
 
+/** The token's standard when the API knows it; otherwise the dialog reads it from the collection. */
+const standardOf = (token: ApiToken) => (token.standard === "ERC721" || token.standard === "ERC1155" ? token.standard : undefined);
+
 export function useAssetActions({ refresh }: Context): PortfolioAssetActions {
+  const { walletAddress } = useMedialaneApp();
   const [selectedToken, setSelectedToken] = useState<ApiToken | null>(null);
   const [listOpen, setListOpen] = useState(false);
   const [transferToken, setTransferToken] = useState<ApiToken | null>(null);
@@ -210,7 +216,7 @@ export function useAssetActions({ refresh }: Context): PortfolioAssetActions {
     transfer: (token) => { setTransferToken(token); setTransferOpen(true); },
     archive: setArchiveToken,
     cancel: (token, order) => {
-      const listing = order ?? token.activeOrders?.find((o) => o.offer.itemType === "ERC721" || o.offer.itemType === "ERC1155");
+      const listing = order ?? tokenSale(token, walletAddress);
       if (!listing) return;
       setCancelToken(token);
       cancelListing.select(listing);
@@ -228,11 +234,7 @@ export function useAssetActions({ refresh }: Context): PortfolioAssetActions {
             tokenId={selectedToken.tokenId}
             tokenName={selectedToken.metadata?.name ?? undefined}
             tokenImage={selectedToken.metadata?.image ?? null}
-            tokenStandard={
-              selectedToken.activeOrders?.some((o) => o.offer.itemType === "ERC1155")
-                ? "ERC1155"
-                : undefined
-            }
+            tokenStandard={standardOf(selectedToken)}
             onSuccess={handleSuccess}
           />
         )}
@@ -255,12 +257,8 @@ export function useAssetActions({ refresh }: Context): PortfolioAssetActions {
             tokenId={transferToken.tokenId}
             tokenName={transferToken.metadata?.name ?? undefined}
             tokenImage={transferToken.metadata?.image ?? null}
-            hasActiveListing={!!transferToken.activeOrders?.[0]}
-            tokenStandard={
-              transferToken.activeOrders?.some((o) => o.offer.itemType === "ERC1155")
-                ? "ERC1155"
-                : undefined
-            }
+            hasActiveListing={!!tokenSale(transferToken, walletAddress)}
+            tokenStandard={standardOf(transferToken)}
             onSuccess={handleSuccess}
           />
         )}
@@ -272,7 +270,7 @@ export function useAssetActions({ refresh }: Context): PortfolioAssetActions {
             tokenId={archiveToken.tokenId}
             tokenName={archiveToken.metadata?.name ?? undefined}
             tokenImage={archiveToken.metadata?.image ?? null}
-            hasActiveListing={!!archiveToken.activeOrders?.[0]}
+            hasActiveListing={!!tokenSale(archiveToken, walletAddress)}
             onSuccess={handleSuccess}
           />
         )}

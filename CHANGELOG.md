@@ -1,5 +1,21 @@
 # Changelog
 
+## [0.447.0] — 2026-12-18
+
+### Fixed
+
+- Transferring or archiving from the portfolio warned "Cancel the active listing first" when the asset had only an offer. The warning now follows the holder's own live sale.
+- The IP type page sorted by price using whatever order came first, an offer included; it sorts by the asset's sale.
+- Asset cards on account, creator, collection and IP type pages no longer show expired sales.
+- The report button on comments and the explorer link on activity rows show without hover.
+
+### Changed
+
+- `utils/orders`: `isSaleOrder`, `isOfferOrder` and `tokenSale(token, holder?)` replace the sale and offer checks repeated across pages, cards, counts and dialogs.
+- `utils/license`: `readLicense(attributes, licenseType?)` is the one reading of an asset's license traits, case-insensitive. `licenseSummary`, `licensePills`, the asset page's Rights section and the portfolio card use it.
+- `isRemixable(kind, family?)` in `utils/token-kind` is the one remix rule; the asset page and the portfolio card share it. The asset page's per-kind `remix` flag is gone.
+- The portfolio's Sell and Transfer dialogs get the token's standard instead of reading it from the collection.
+
 ## [0.446.0] — 2026-12-17
 
 ### Changed

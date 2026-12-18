@@ -15,6 +15,7 @@ import { emptyMessages } from "../utils/empty-messages.js";
 import { useT } from "../i18n/provider.js";
 import { useMarketActions as useDefaultMarketActions } from "./marketplace/market-actions.js";
 import { CARD_GRID } from "./card-classes.js";
+import { isSaleOrder, isOfferOrder } from "../utils/orders.js";
 
 const PAGE_SIZE = 15;
 const BACKEND_PAGE_SIZE = 50;
@@ -97,8 +98,8 @@ function ListingsGridView({ sort = "recent", currency, orderType = "", minPrice,
   }, [orders, isLoading, backendPage]);
 
   const filteredOrders = orderType === "offers"
-    ? allOrders.filter((o) => o.offer.itemType === "ERC20")
-    : allOrders.filter((o) => o.offer.itemType === "ERC721" || o.offer.itemType === "ERC1155");
+    ? allOrders.filter(isOfferOrder)
+    : allOrders.filter(isSaleOrder);
 
   const visibleLimit = visiblePages * PAGE_SIZE;
   const displayedOrders = filteredOrders.slice(0, visibleLimit);

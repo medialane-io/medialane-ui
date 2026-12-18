@@ -1,4 +1,5 @@
 import { normalizeAddress } from "@medialane/sdk";
+import { isSaleOrder, isOfferOrder } from "./orders.js";
 
 export interface CountableOrder {
   status: string;
@@ -49,17 +50,17 @@ export function derivePortfolioCounts({
   const received = (Array.isArray(receivedOffers) ? receivedOffers : []).filter(
     (o) =>
       o.status === "ACTIVE" &&
-      o.offer.itemType === "ERC20" &&
+      isOfferOrder(o) &&
       safeNormalize(o.offerer) !== addr,
   ).length;
 
   const listings = list.filter(
     (o) =>
-      (o.offer.itemType === "ERC721" || o.offer.itemType === "ERC1155") &&
+      isSaleOrder(o) &&
       o.status === "ACTIVE",
   ).length;
 
-  const offers = list.filter((o) => o.offer.itemType === "ERC20" && o.status === "ACTIVE").length;
+  const offers = list.filter((o) => isOfferOrder(o) && o.status === "ACTIVE").length;
 
   const remix = Array.isArray(remixOffers)
     ? remixOffers.filter(
@@ -69,7 +70,7 @@ export function derivePortfolioCounts({
 
   const counter = list.filter(
     (o) =>
-      o.offer.itemType === "ERC20" &&
+      isOfferOrder(o) &&
       addr !== null &&
       safeNormalize(o.offerer) === addr &&
       o.hasActiveCounterOffer === true,

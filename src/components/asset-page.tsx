@@ -28,7 +28,7 @@ import { AssetCommentsDialog } from "./asset-comments-dialog.js";
 import { ArchivedAssetNotice } from "./archived-asset-notice.js";
 import { PopBurnButton } from "./pop-burn-button.js";
 import { SoulboundCard } from "./soulbound-card.js";
-import { detectAssetKind, type AssetKind } from "../utils/token-kind.js";
+import { detectAssetKind, isRemixable, type AssetKind } from "../utils/token-kind.js";
 export { detectAssetKind, type AssetKind };
 import { MembershipPanel, TicketPanel, type AssetTypePanelProps } from "./asset-type-panels.js";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "./tabs.js";
@@ -76,16 +76,15 @@ export interface AssetMarketActions {
 interface KindConfig {
   namePrefix: string;
   market: boolean;
-  remix: boolean;
   Panel?: ComponentType<AssetTypePanelProps>;
 }
 
 const KINDS: Record<AssetKind, KindConfig> = {
-  standard: { namePrefix: "Token", market: true, remix: true },
-  edition: { namePrefix: "Edition", market: true, remix: false },
-  ticket: { namePrefix: "Ticket", market: true, remix: false, Panel: TicketPanel },
-  membership: { namePrefix: "Membership", market: true, remix: false, Panel: MembershipPanel },
-  pop: { namePrefix: "POP", market: false, remix: false },
+  standard: { namePrefix: "Token", market: true },
+  edition: { namePrefix: "Edition", market: true },
+  ticket: { namePrefix: "Ticket", market: true, Panel: TicketPanel },
+  membership: { namePrefix: "Membership", market: true, Panel: MembershipPanel },
+  pop: { namePrefix: "POP", market: false },
 };
 
 const PUBLICATION_TYPES = new Set(["publications", "posts"]);
@@ -213,6 +212,7 @@ function AssetPageView({
     viewerIsParentOwner: market.isOwner,
     dealAvailable: !!getService(collection?.service),
   });
+  const remixable = isRemixable(kind, origin?.family);
   const holders = token.balances ?? [];
   const ownerAddress = !market.isERC1155 ? (holders[0]?.owner ?? token.owner ?? null) : null;
   const marketCount = market.activeListings.length + market.activeBids.length;
@@ -250,8 +250,8 @@ function AssetPageView({
           isMarketLoading={listingsLoading}
           myListing={market.myListing}
           activeBids={market.activeBids}
-          remixEnabled={config.remix && remixPolicy.canRemixDirect}
-          showDealOption={config.remix && remixPolicy.showDealOption}
+          remixEnabled={remixable && remixPolicy.canRemixDirect}
+          showDealOption={remixable && remixPolicy.showDealOption}
           onCancelClick={actions.cancel}
           onAcceptBid={actions.acceptBid}
           onOpenListing={actions.list}

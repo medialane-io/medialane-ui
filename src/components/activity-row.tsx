@@ -100,7 +100,7 @@ export function ActivityRow({
   return (
     <div
       className={cn(
-        "flex items-center gap-3 hover:bg-muted/30 transition-colors group",
+        "flex items-center gap-3 hover:bg-muted/30 transition-colors",
         compact ? "pl-4 pr-5 py-2.5" : "pl-4 pr-5 py-3.5"
       )}
     >
@@ -202,7 +202,7 @@ export function ActivityRow({
             href={txLink}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center justify-center h-6 w-6 rounded-xl hover:bg-muted transition-colors opacity-50 sm:opacity-0 sm:group-hover:opacity-100 shrink-0"
+            className="inline-flex items-center justify-center h-6 w-6 rounded-xl hover:bg-muted transition-colors shrink-0"
             aria-label={t("View transaction on explorer")}
             title={t("View on explorer")}
           >
