@@ -5,11 +5,15 @@ import { ArrowRight } from "lucide-react";
 import { assetHref, type ApiCollection, type ApiToken, type Chain } from "@medialane/sdk";
 import Link from "./link.js";
 import { AccountName } from "./asset-origin-line.js";
-import { CertificateDocument, NonTransferableNote, type CertificateLine } from "./certificate-document.js";
+import { AddressDisplay } from "./address-display.js";
+import { AssetOverviewContent } from "./asset-overview-content.js";
+import { CERTIFICATE_LABEL, CertificateDocument, NonTransferableNote, type CertificateLine } from "./certificate-document.js";
 import { LoadMoreSentinel } from "./load-more-sentinel.js";
 import { PageBackdrop } from "./media-header.js";
 import { Skeleton } from "./skeleton.js";
 import { shortenAddress } from "../utils/address.js";
+import { assetAttributes } from "../utils/asset-attributes.js";
+import { cn } from "../utils/cn.js";
 import { certificateLabel } from "../utils/token-kind.js";
 import { useImageUrl } from "../utils/use-image-url.js";
 import { useT } from "../i18n/provider.js";
@@ -41,6 +45,42 @@ export function CertificateCollectionHero({ collection, children }: { collection
         footnote={<NonTransferableNote className="max-w-sm text-left" />}
         action={children}
       />
+    </div>
+  );
+}
+
+/**
+ * A certificate collection's overview: what the chain says about the collection — its contract, symbol, standard, issuer,
+ * when it was created, how many certificates and holders — and the certificate's own metadata and license, read from one of them
+ * since every certificate in the collection carries the same.
+ */
+export function CertificateCollectionOverview({ collection, template }: { collection: ApiCollection; template: ApiToken | null }) {
+  const t = useT();
+  const format = useFormat();
+  const facts: CertificateLine[] = [{ label: t("Contract address"), value: <AddressDisplay address={unpadded(collection.contractAddress)} /> }];
+  if (collection.symbol) facts.push({ label: t("Symbol"), value: collection.symbol });
+  if (collection.standard) facts.push({ label: t("Standard"), value: collection.standard });
+  if (collection.owner) facts.push({ label: t("Issued by"), value: <AddressDisplay address={unpadded(collection.owner)} /> });
+  const created = collection.createdAt ? Date.parse(collection.createdAt) : NaN;
+  if (Number.isFinite(created)) facts.push({ label: t("Created"), value: format.date(created, { day: "numeric", month: "short", year: "numeric" }) });
+  if (collection.totalSupply != null) facts.push({ label: t("Certificates"), value: format.number(collection.totalSupply) });
+  if (collection.holderCount != null) facts.push({ label: t("Holders"), value: format.number(collection.holderCount) });
+  const metadata = template ? assetAttributes(template.metadata?.attributes) : null;
+
+  return (
+    <div className="space-y-8">
+      <section className="space-y-3">
+        <h3 className="text-sm font-semibold text-muted-foreground">{t("Details")}</h3>
+        <dl className="panel grid gap-x-8 gap-y-5 p-5 sm:grid-cols-2 sm:p-6 lg:grid-cols-3">
+          {facts.map((fact) => (
+            <div key={fact.label} className="min-w-0">
+              <dt className={cn(CERTIFICATE_LABEL, "text-muted-foreground")}>{fact.label}</dt>
+              <dd className="mt-1.5 truncate font-medium">{fact.value}</dd>
+            </div>
+          ))}
+        </dl>
+      </section>
+      {metadata ? <AssetOverviewContent attributes={metadata.attributes} hasTemplateData={metadata.hasTemplateData} isDisplayAttr={metadata.isDisplayAttr} /> : null}
     </div>
   );
 }
@@ -101,11 +141,14 @@ export function CertificateRecipients({ tokens, isLoading, hasMore, onLoadMore, 
 
 const LIST = "grid gap-2 sm:grid-cols-2 lg:grid-cols-3";
 
-/** An account as the chain holds it, shortened, without the zeros the chain pads it with. */
-function chainAddress(address: string): string {
+/** An address without the zeros the chain pads it with. */
+function unpadded(address: string): string {
   try {
-    return shortenAddress(`0x${BigInt(address).toString(16)}`);
+    return `0x${BigInt(address).toString(16)}`;
   } catch {
-    return shortenAddress(address);
+    return address;
   }
 }
+
+/** An account as the chain holds it, shortened. */
+const chainAddress = (address: string) => shortenAddress(unpadded(address));

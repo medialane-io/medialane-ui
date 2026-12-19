@@ -111,19 +111,24 @@ test("visitors see no Collection settings link and no setup panel", async () => 
 // As the index returns them: the holder in balances, `owner` empty.
 const owned = (id: string, owner: string) => ({ ...token(id), owner: null, balances: [{ owner, amount: "1" }] }) as unknown as ApiToken;
 
-test("a certificate collection shows the certificate itself and who received it — name, number and holding account — with no market", async () => {
-  const { getByText, queryByText, container } = renderPage(
-    collection({ service: "certificate-emission", owner: "0xa11ce", name: "Gamer", description: "For gamers who write.", totalSupply: 2 }),
+test("a certificate collection shows the certificate itself, then Overview, Certificates and Provenance tabs, with no market", async () => {
+  const { getByText, getAllByText, queryByText, container } = renderPage(
+    collection({ service: "certificate-emission", owner: "0xa11ce", name: "Gamer", symbol: "GMR", description: "For gamers who write.", totalSupply: 2 }),
     [owned("1", "0xa1"), owned("2", "0xb2")],
     null,
   );
-  await waitFor(() => expect(getByText("Recipients (2)")).toBeTruthy());
+  await waitFor(() => expect(getByText("Certificates (2)")).toBeTruthy());
+  expect(Array.from(container.querySelectorAll('[role="tab"]')).map((tab) => tab.textContent)).toEqual(["Overview", "Certificates (2)", "Provenance"]);
+  expect(container.querySelector('[role="tab"][data-state="active"]')?.textContent).toBe("Overview");
   expect(container.querySelector("[data-look=certificate]")).not.toBeNull();
   expect(getByText("Certificate")).toBeTruthy();
   expect(getByText("For gamers who write.")).toBeTruthy();
-  expect(getByText("Issued by")).toBeTruthy();
+  expect(getAllByText("Issued by").length).toBeGreaterThan(0);
   expect(getByText("Immutable asset")).toBeTruthy();
   expect(getByText("app service action")).toBeTruthy();
+  expect(getByText("Contract address")).toBeTruthy();
+  expect(getByText("Symbol")).toBeTruthy();
+  fireEvent.mouseDown(getByText("Certificates (2)"), { button: 0 });
   await waitFor(() => expect(container.querySelectorAll('a[href*="/asset/"]')).toHaveLength(2));
   const row = container.querySelector('a[href*="/asset/"]')!;
   expect(row.textContent).toContain("Hero 1");
@@ -139,7 +144,8 @@ test("a credential collection is labelled a credential", async () => {
 });
 
 test("a certificate collection no one has received yet says so", async () => {
-  const { findByText } = renderPage(collection({ service: "certificate-emission", owner: "0xa11ce", totalSupply: 0 }), [], null);
+  const { findByRole, findByText } = renderPage(collection({ service: "certificate-emission", owner: "0xa11ce", totalSupply: 0 }), [], null);
+  fireEvent.mouseDown(await findByRole("tab", { name: "Certificates" }), { button: 0 });
   expect(await findByText("No recipients yet")).toBeTruthy();
 });
 
