@@ -108,9 +108,10 @@ test("visitors see no Collection settings link and no setup panel", async () => 
   expect(queryByText("Set up your collection")).toBeNull();
 });
 
-const owned = (id: string, owner: string) => ({ ...token(id), owner }) as unknown as ApiToken;
+// As the index returns them: the holder in balances, `owner` empty.
+const owned = (id: string, owner: string) => ({ ...token(id), owner: null, balances: [{ owner, amount: "1" }] }) as unknown as ApiToken;
 
-test("a certificate collection shows the certificate itself and who received it, with no market", async () => {
+test("a certificate collection shows the certificate itself and who received it — name, number and holding account — with no market", async () => {
   const { getByText, queryByText, container } = renderPage(
     collection({ service: "certificate-emission", owner: "0xa11ce", name: "Gamer", description: "For gamers who write.", totalSupply: 2 }),
     [owned("1", "0xa1"), owned("2", "0xb2")],
@@ -124,7 +125,10 @@ test("a certificate collection shows the certificate itself and who received it,
   expect(getByText("Non-transferable")).toBeTruthy();
   expect(getByText("app service action")).toBeTruthy();
   await waitFor(() => expect(container.querySelectorAll('a[href*="/asset/"]')).toHaveLength(2));
-  expect(queryByText("Hero 1")).toBeNull();
+  const row = container.querySelector('a[href*="/asset/"]')!;
+  expect(row.textContent).toContain("Hero 1");
+  expect(row.textContent).toContain("#1");
+  expect(row.textContent).toContain("0xa1");
   expect(queryByText(/^Market/)).toBeNull();
   expect(queryByText("Soulbound")).toBeNull();
 });

@@ -1,7 +1,6 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { Award } from "lucide-react";
 import { cn } from "../utils/cn.js";
 import { NonTransferableNote, SignatureLine } from "./certificate-document.js";
 import { EntryMedia, EntryTitle, FactList, LABEL, ShareButton, type EntryCommon, type Row } from "./portfolio-entry-parts.js";
@@ -19,7 +18,7 @@ export interface CertificateLayoutProps extends EntryCommon {
 
 /**
  * A certificate or credential in the portfolio, laid out as a certificate: a brand-gradient frame, its kind on top,
- * the art as an emblem with a seal, the name and collection, and the issuer and date on signature lines. It carries no license.
+ * the art, the name and collection, and the issuer and date on signature lines. It carries no license.
  */
 export function CertificateLayout({ media, archived, actions, kind, collection, signatures, extras, more, bound }: CertificateLayoutProps) {
   return (
@@ -31,11 +30,8 @@ export function CertificateLayout({ media, archived, actions, kind, collection, 
           </div>
         )}
         {kind && <p className={cn(LABEL, "text-brand-purple")}>{kind}</p>}
-        <div className="relative mt-4">
+        <div className="mt-4">
           <EntryMedia {...media} className="h-28 w-28 rounded-2xl sm:h-32 sm:w-32" sizes="128px" />
-          <span aria-hidden className="ml-certificate-seal absolute -bottom-2 -right-2 flex h-9 w-9 items-center justify-center rounded-full text-white ring-4 ring-card">
-            <Award className="h-4 w-4" />
-          </span>
         </div>
         <EntryTitle href={media.href} name={media.name} className="mt-5 max-w-md font-display text-xl sm:text-2xl" />
         {collection && <p className="mt-1 max-w-full text-sm text-muted-foreground">{collection}</p>}

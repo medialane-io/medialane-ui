@@ -1,7 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { ArrowRight, Award } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { assetHref, type ApiCollection, type ApiToken, type Chain } from "@medialane/sdk";
 import Link from "./link.js";
 import { AccountName } from "./asset-origin-line.js";
@@ -9,6 +9,7 @@ import { CertificateDocument, NonTransferableNote, type CertificateLine } from "
 import { LoadMoreSentinel } from "./load-more-sentinel.js";
 import { PageBackdrop } from "./media-header.js";
 import { Skeleton } from "./skeleton.js";
+import { shortenAddress } from "../utils/address.js";
 import { certificateLabel } from "../utils/token-kind.js";
 import { useImageUrl } from "../utils/use-image-url.js";
 import { useT } from "../i18n/provider.js";
@@ -16,7 +17,7 @@ import { useFormat } from "../i18n/use-format.js";
 
 /**
  * A certificate collection's own page header: the certificate every recipient holds, as a document — its kind, art, name,
- * what it is for, who issues it and how many have received it — with the collection's actions, such as claiming, beneath.
+ * what it is for, who issues it and how many have received it — closing with the collection's action, such as claiming.
  */
 export function CertificateCollectionHero({ collection, children }: { collection: ApiCollection; children?: ReactNode }) {
   const t = useT();
@@ -29,7 +30,7 @@ export function CertificateCollectionHero({ collection, children }: { collection
   if (collection.totalSupply != null) signatures.push({ label: t("Recipients"), value: format.number(collection.totalSupply) });
 
   return (
-    <div className="space-y-5">
+    <div>
       <PageBackdrop image={image} />
       <CertificateDocument
         kind={t(certificateLabel(collection.service))}
@@ -38,8 +39,8 @@ export function CertificateCollectionHero({ collection, children }: { collection
         description={collection.description}
         signatures={signatures}
         footnote={<NonTransferableNote className="max-w-sm text-left" />}
+        action={children}
       />
-      {children ? <div className="mx-auto flex w-full max-w-sm flex-col items-center gap-2">{children}</div> : null}
     </div>
   );
 }
@@ -53,7 +54,7 @@ export interface CertificateRecipientsProps {
   empty: ReactNode;
 }
 
-/** Who has received the certificate, each linking to their own; the certificates themselves are all alike. */
+/** Who has received the certificate: each one's name and number with the account holding it, linking to it. */
 export function CertificateRecipients({ tokens, isLoading, hasMore, onLoadMore, empty }: CertificateRecipientsProps) {
   if (isLoading && tokens.length === 0) {
     return (
@@ -71,20 +72,27 @@ export function CertificateRecipients({ tokens, isLoading, hasMore, onLoadMore, 
   return (
     <div className="space-y-3">
       <ul className={LIST}>
-        {tokens.map((token) => (
-          <li key={`${token.contractAddress}-${token.tokenId}`}>
-            <Link
-              href={assetHref(token.chain as Chain, token.contractAddress, token.tokenId)}
-              className="panel flex min-w-0 items-center gap-3 p-3 transition-colors hover:bg-muted/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-            >
-              <span aria-hidden className="ml-certificate-seal flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-white">
-                <Award className="h-4 w-4" />
-              </span>
-              <span className="min-w-0 flex-1 truncate">{token.owner ? <AccountName address={token.owner} link={false} /> : "—"}</span>
-              <ArrowRight className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />
-            </Link>
-          </li>
-        ))}
+        {tokens.map((token) => {
+          // The index keeps a certificate's holder in its balances; its `owner` stays empty.
+          const holder = token.balances?.[0]?.owner ?? token.owner;
+          return (
+            <li key={`${token.contractAddress}-${token.tokenId}`}>
+              <Link
+                href={assetHref(token.chain as Chain, token.contractAddress, token.tokenId)}
+                className="panel flex min-w-0 items-center gap-4 px-4 py-3.5 transition-colors hover:bg-muted/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              >
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate font-medium">{token.metadata?.name || `#${token.tokenId}`}</span>
+                  {token.metadata?.name ? <span className="block font-mono text-xs tabular-nums text-muted-foreground">#{token.tokenId}</span> : null}
+                </span>
+                <span className="shrink-0 font-mono text-sm" title={holder ?? undefined}>
+                  {holder ? chainAddress(holder) : "—"}
+                </span>
+                <ArrowRight className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />
+              </Link>
+            </li>
+          );
+        })}
       </ul>
       <LoadMoreSentinel hasMore={hasMore} isLoading={isLoading} onLoadMore={onLoadMore} />
     </div>
@@ -92,3 +100,12 @@ export function CertificateRecipients({ tokens, isLoading, hasMore, onLoadMore, 
 }
 
 const LIST = "grid gap-2 sm:grid-cols-2 lg:grid-cols-3";
+
+/** An account as the chain holds it, shortened, without the zeros the chain pads it with. */
+function chainAddress(address: string): string {
+  try {
+    return shortenAddress(`0x${BigInt(address).toString(16)}`);
+  } catch {
+    return shortenAddress(address);
+  }
+}
