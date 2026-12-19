@@ -15,6 +15,11 @@ export const ASSET_KIND_LABEL: Record<AssetKind, string> = {
   pop: msg("Credential"),
 };
 
+/** What a certificate is called, by the service that issued it. */
+export function certificateLabel(service: string | null | undefined): string {
+  return service === "certificate-emission" ? msg("Certificate") : msg("Credential");
+}
+
 export function detectAssetKind(service: string | null | undefined, standard: string | null | undefined): AssetKind {
   const variant = getService(service)?.uiVariant;
   if (variant) return VARIANT_KINDS[variant] ?? "standard";

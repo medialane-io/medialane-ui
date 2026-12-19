@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.449.0] — 2026-12-19
+
+### Changed
+
+- Certificate and credential collections show the certificate itself instead of a grid of identical assets: a `CertificateDocument` with the collection's art, name, description, issuer and number of recipients, the collection's service action (claiming) beneath, and a Recipients tab listing who received it, each linking to their certificate. No Market tab or filters.
+- A certificate's or credential's asset page is a certificate document: kind, art with seal, name, who it was presented to, description, issuer and issue date on signature lines, when the holder received it, and a non-transferable note. The collection strip, POP and NFT badges, market panel and license section are gone; a link to the collection, the share/report/explorer icons, the remove button for its holder, and Overview and Provenance tabs remain.
+- "Soulbound" reads "Non-transferable" with a plain explanation everywhere it is shown: asset cards, token cards, `SoulboundCard` and the portfolio.
+- New `certificate-document` (`CertificateDocument`, `CertificateEmblem`, `SignatureLine`, `NonTransferableNote`) and `certificate-collection` (`CertificateCollectionHero`, `CertificateRecipients`); the portfolio certificate card shares the signature line and note.
+- `certificateLabel(service)` in `utils/token-kind`; `ArrivalLine` in `asset-origin-line`; `AssetOverviewContent` takes `rights={false}`.
+
 ## [0.448.0] — 2026-12-19
 
 ### Changed

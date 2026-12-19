@@ -11,11 +11,11 @@ import { AccountName } from "./asset-origin-line.js";
 import { CurrencyIcon } from "./currency-icon.js";
 import { IP_TYPE_CONFIG } from "./ip-type-badge.js";
 import { PopBurnButton } from "./pop-burn-button.js";
+import { NonTransferableNote } from "./certificate-document.js";
 import { CertificateLayout } from "./portfolio-certificate.js";
 import { TicketLayout } from "./portfolio-ticket.js";
 import {
   ArchivedLabel,
-  BoundNote,
   EntryMedia,
   EntryTitle,
   FactList,
@@ -36,7 +36,7 @@ import { formatDisplayPrice } from "../utils/format.js";
 import { useCollectionProfile } from "../utils/use-profiles.js";
 import { useGatedContent } from "../utils/use-gated-content.js";
 import { isSameAddress } from "../utils/same-address.js";
-import { isRemixable, isSoulbound, tokenKind } from "../utils/token-kind.js";
+import { certificateLabel, isRemixable, isSoulbound, tokenKind } from "../utils/token-kind.js";
 import { licenseSummary } from "../utils/license-summary.js";
 import { readLicense, type License } from "../utils/license.js";
 import { tokenSale } from "../utils/orders.js";
@@ -130,7 +130,7 @@ export function PortfolioAssetEntry({ token, holder, origin, actions }: Portfoli
 
   const ipType = IP_TYPE_CONFIG.find((c) => c.label === token.metadata?.ipType || c.apiValue === token.metadata?.ipType);
   const type = pop
-    ? token.service === "certificate-emission" ? t("Certificate") : t("Credential")
+    ? t(certificateLabel(token.service))
     : family && KIND[family]
       ? t(KIND[family]!)
       : ipType
@@ -300,7 +300,7 @@ function AssetLayout({ media, archived, actions, rows, more, rights, terms, boun
           <FactList rows={rows} />
           {more}
           <RightsSection rights={rights} terms={terms} className="mt-4 border-t border-border/60 pt-4" />
-          {bound && <BoundNote className="mt-4" />}
+          {bound && <NonTransferableNote short className="mt-4" />}
         </div>
       </div>
 

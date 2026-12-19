@@ -82,13 +82,13 @@ test("an archived token is labelled and offers no actions to its owner or to vis
   for (const label of ["Sell", "Transfer", "Permanent archive"]) expect(screen.queryByText(label)).toBeNull();
 });
 
-test("an owner's certificate shows Soulbound and offers neither Sell nor Transfer", async () => {
+test("an owner's certificate shows Non-transferable and offers neither Sell nor Transfer", async () => {
   const certificate = { ...token(false), service: "pop-protocol" } as unknown as ApiToken;
   openMenu(<TokenCard token={certificate} isOwner onList={() => {}} onTransfer={() => {}} onArchive={() => {}} />);
   await screen.findByText("Permanent archive");
   expect(screen.queryByText("Sell")).toBeNull();
   expect(screen.queryByText("Transfer")).toBeNull();
-  expect(screen.getByText("Soulbound")).toBeTruthy();
+  expect(screen.getByText("Non-transferable")).toBeTruthy();
 });
 
 test("an owner's ERC721 without a service still offers Sell", () => {

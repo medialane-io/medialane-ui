@@ -3,7 +3,8 @@
 import type { ReactNode } from "react";
 import { Award } from "lucide-react";
 import { cn } from "../utils/cn.js";
-import { BoundNote, EntryMedia, EntryTitle, FactList, LABEL, ShareButton, type EntryCommon, type Row } from "./portfolio-entry-parts.js";
+import { NonTransferableNote, SignatureLine } from "./certificate-document.js";
+import { EntryMedia, EntryTitle, FactList, LABEL, ShareButton, type EntryCommon, type Row } from "./portfolio-entry-parts.js";
 
 export interface CertificateLayoutProps extends EntryCommon {
   /** Certificate or Credential, printed on top. */
@@ -41,25 +42,16 @@ export function CertificateLayout({ media, archived, actions, kind, collection, 
         {signatures.length > 0 && (
           <dl className="mt-6 flex w-full max-w-sm justify-center gap-6 text-sm">
             {signatures.map((row) => (
-              <Signature key={row.label} {...row} />
+              <SignatureLine key={row.label} {...row} />
             ))}
           </dl>
         )}
         <FactList rows={extras} className="mt-5 w-full max-w-sm text-left" />
         {more}
-        {bound && <BoundNote className="mt-5" />}
+        {bound && <NonTransferableNote short className="mt-5 justify-center text-left" />}
       </div>
       {actions && <footer className="space-y-3 p-3 pt-1 sm:px-5 sm:pb-4 sm:pt-1">{actions}</footer>}
     </article>
   );
 }
 
-/** What was signed, over a rule, with its label beneath. */
-function Signature({ label, value }: Row) {
-  return (
-    <div className="flex min-w-0 max-w-[12rem] flex-1 flex-col-reverse gap-1.5">
-      <dt className={cn(LABEL, "justify-center text-muted-foreground")}>{label}</dt>
-      <dd className="truncate border-b border-foreground/20 pb-1.5 font-medium">{value}</dd>
-    </div>
-  );
-}

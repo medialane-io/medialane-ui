@@ -1,9 +1,10 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
-import { Archive, Ban, Check, Fingerprint, Globe, Loader2, Share2 } from "lucide-react";
+import { Archive, Ban, Check, Globe, Loader2, Share2 } from "lucide-react";
 import Link from "./link.js";
 import { AnimatedTokenMedia } from "./animated-token-media.js";
+import { CERTIFICATE_LABEL } from "./certificate-document.js";
 import { cn } from "../utils/cn.js";
 import { shareOrCopy } from "../utils/share.js";
 import { useT } from "../i18n/provider.js";
@@ -18,7 +19,7 @@ export interface Row {
 export type Term = { label: string; state: "yes" | "no" | "place" };
 
 /** The small caps a certificate or ticket prints its kind and fields in. */
-export const LABEL = "flex items-center gap-1.5 text-2xs font-bold uppercase tracking-[0.14em]";
+export const LABEL = CERTIFICATE_LABEL;
 
 export interface EntryMediaProps {
   href: string;
@@ -147,16 +148,6 @@ export function RightsSection({ rights, terms, className }: { rights: string; te
         </ul>
       )}
     </section>
-  );
-}
-
-export function BoundNote({ className }: { className?: string }) {
-  const t = useT();
-  return (
-    <p className={cn("flex items-center gap-1.5 text-xs text-muted-foreground", className)}>
-      <Fingerprint className="h-3.5 w-3.5 shrink-0 text-brand-purple" aria-hidden />
-      {t("Bound to this account. It can't be sent or sold.")}
-    </p>
   );
 }
 

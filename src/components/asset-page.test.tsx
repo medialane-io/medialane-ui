@@ -98,23 +98,31 @@ test("a ticket shows its ticket panel", async () => {
   expect(queryByText(/valid/i)).toBeNull();
 });
 
-test("a POP has no marketplace", async () => {
-  const { getByText, queryByText } = renderPage(token(), collection({ service: "pop-protocol" }));
-  await waitFor(() => expect(getByText("Stones")).toBeTruthy());
-  expect(getByText("POP")).toBeTruthy();
-  expect(queryByText("Markets")).toBeNull();
+const look = (view: { container: HTMLElement }) => view.container.querySelector("[data-look=certificate]");
+
+test("a credential's page reads as a certificate, with no market, collection strip or license", async () => {
+  const view = renderPage(token({ metadata: { name: "Stones", description: "We could be heroes", image: null, attributes: [{ trait_type: "License", value: "CC BY-SA" }, { trait_type: "Commercial Use", value: "Yes" }] } } as never), collection({ service: "pop-protocol" }));
+  await waitFor(() => expect(look(view)).not.toBeNull());
+  expect(view.getByText("Credential")).toBeTruthy();
+  expect(view.getByRole("heading", { level: 1 }).textContent).toBe("Stones");
+  expect(view.getByText("We could be heroes")).toBeTruthy();
+  expect(view.getByText("Presented to")).toBeTruthy();
+  expect(view.getByText("Non-transferable")).toBeTruthy();
+  expect(view.queryByText("Markets")).toBeNull();
+  expect(view.queryByText("POP")).toBeNull();
+  expect(view.queryByText("Soulbound")).toBeNull();
+  expect(view.queryByText("Rights")).toBeNull();
+  expect(view.container.querySelector('a[href*="/collections/"]')?.textContent).toContain("Heroes");
 });
 
-test("POP assets, events and certificates alike, feature the soulbound card; other assets do not", async () => {
-  const pop = renderPage(token(), collection({ service: "pop-protocol" }));
-  await waitFor(() => expect(pop.getByLabelText("Soulbound asset")).toBeTruthy());
-  cleanup();
+test("certificates and credentials read as a certificate; other assets do not", async () => {
   const certificate = renderPage(token(), collection({ service: "certificate-emission" }));
-  await waitFor(() => expect(certificate.getByLabelText("Soulbound asset")).toBeTruthy());
+  await waitFor(() => expect(look(certificate)).not.toBeNull());
+  expect(certificate.getByText("Certificate")).toBeTruthy();
   cleanup();
   const standard = renderPage(token(), collection());
   await waitFor(() => expect(standard.getByText("Stones")).toBeTruthy());
-  expect(standard.queryByLabelText("Soulbound asset")).toBeNull();
+  expect(look(standard)).toBeNull();
 });
 
 test("the explorer, share and report icons sit below the collection card", async () => {

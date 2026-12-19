@@ -89,15 +89,21 @@ export function AssetOriginLine({ origin, arrival, links = true, className }: { 
           )}
         </p>
       )}
-      {arrival && (
-        <p>
-          {arrival.minted ? (
-            t("Received on {date}", { date: when(arrival.at) })
-          ) : (
-            place(t("Received from {name} on {date}", { name: MARK, date: when(arrival.at) }), <AccountName address={arrival.from} link={links} />)
-          )}
-        </p>
-      )}
+      {arrival && <ArrivalLine arrival={arrival} links={links} />}
     </div>
+  );
+}
+
+/** When the asset reached its holder, and from whom unless it was minted to them. */
+export function ArrivalLine({ arrival, links = true, className }: { arrival: AssetArrival; links?: boolean; className?: string }) {
+  const t = useT();
+  const format = useFormat();
+  const when = format.date(arrival.at * 1000, { day: "numeric", month: "short", year: "numeric" });
+  return (
+    <p className={className}>
+      {arrival.minted
+        ? t("Received on {date}", { date: when })
+        : place(t("Received from {name} on {date}", { name: MARK, date: when }), <AccountName address={arrival.from} link={links} />)}
+    </p>
   );
 }

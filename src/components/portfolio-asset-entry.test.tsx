@@ -118,7 +118,8 @@ test("a received certificate reads as a certificate: its kind on top, issuer and
   expect(fact(view, "Created")).toBeNull();
   expect(fact(view, "Collection")).toBeNull();
   expect(view.getByText("Kittens")).toBeTruthy();
-  expect(view.getByText("Bound to this account. It can't be sent or sold.")).toBeTruthy();
+  expect(view.getByText("Non-transferable")).toBeTruthy();
+  expect(view.container.textContent).toContain("It stays with this account and can't be sold or given away.");
   expect(buttons(view)).toEqual(["Share", "Remove from my account"]);
 });
 

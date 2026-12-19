@@ -100,7 +100,7 @@ export function AssetCard({
               {soulbound && (
                 <span className="inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-medium text-white bg-black/30 backdrop-blur-md">
                   <Fingerprint className="h-3 w-3" aria-hidden />
-                  {t("Soulbound")}
+                  {t("Non-transferable")}
                 </span>
               )}
               {archived && (
