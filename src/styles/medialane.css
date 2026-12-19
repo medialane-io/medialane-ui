@@ -186,15 +186,12 @@ input[type="number"] { -moz-appearance: textfield; }
   .group:hover .card-media { transform: scale(1.04); }
 }
 
-/* A certificate: framed by the brand gradient, with a seal in the same colours. */
+/* A certificate: framed by the brand gradient. */
 .ml-certificate-frame {
   border: 1.5px solid transparent;
   background:
     linear-gradient(hsl(var(--card)), hsl(var(--card))) padding-box,
     linear-gradient(120deg, hsl(var(--brand-blue)), hsl(var(--brand-purple)), hsl(var(--brand-rose)), hsl(var(--brand-orange))) border-box;
-}
-.ml-certificate-seal {
-  background: linear-gradient(120deg, hsl(var(--brand-blue)), hsl(var(--brand-purple)), hsl(var(--brand-rose)), hsl(var(--brand-orange)));
 }
 
 /* A ticket's perforation between the ticket and its stub, with a half notch punched where it meets each edge of the card.

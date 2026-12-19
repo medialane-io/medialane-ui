@@ -100,18 +100,19 @@ test("a ticket shows its ticket panel", async () => {
 
 const look = (view: { container: HTMLElement }) => view.container.querySelector("[data-look=certificate]");
 
-test("a credential's page reads as a certificate, with no market, collection strip or license", async () => {
+test("a credential's page reads as a certificate, with no market or collection strip, and its metadata and license in Overview", async () => {
   const view = renderPage(token({ metadata: { name: "Stones", description: "We could be heroes", image: null, attributes: [{ trait_type: "License", value: "CC BY-SA" }, { trait_type: "Commercial Use", value: "Yes" }] } } as never), collection({ service: "pop-protocol" }));
   await waitFor(() => expect(look(view)).not.toBeNull());
   expect(view.getByText("Credential")).toBeTruthy();
   expect(view.getByRole("heading", { level: 1 }).textContent).toBe("Stones");
   expect(view.getByText("We could be heroes")).toBeTruthy();
   expect(view.getByText("Presented to")).toBeTruthy();
-  expect(view.getByText("Non-transferable")).toBeTruthy();
+  expect(view.getByText("Immutable asset")).toBeTruthy();
   expect(view.queryByText("Markets")).toBeNull();
   expect(view.queryByText("POP")).toBeNull();
   expect(view.queryByText("Soulbound")).toBeNull();
-  expect(view.queryByText("Rights")).toBeNull();
+  expect(view.getByText("Overview")).toBeTruthy();
+  await waitFor(() => expect(view.getByText("Rights")).toBeTruthy());
   expect(view.container.querySelector('a[href*="/collections/"]')?.textContent).toContain("Heroes");
 });
 

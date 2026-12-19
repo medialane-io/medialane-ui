@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useRef, useState, type ComponentType, type ReactNode } from "react";
-import { ArrowRight, Award } from "lucide-react";
 import { assetHref, collectionHref, getDerivativesTerm, getService, resolveRemixPolicy, type ApiActivity, type ApiCollection, type ApiOrder, type ApiToken, type Chain } from "@medialane/sdk";
 import { useRouter } from "./router.js";
 import { PageContainer } from "./page-container.js";
@@ -17,7 +16,6 @@ import { AssetOwnersPanel } from "./asset-owners-panel.js";
 import { AssetCollectionBar } from "./asset-collection-bar.js";
 import { AccountName, ArrivalLine, AssetOriginLine } from "./asset-origin-line.js";
 import { CertificateDocument, NonTransferableNote, type CertificateLine } from "./certificate-document.js";
-import Link from "./link.js";
 import { useAssetOrigin } from "../utils/use-asset-origin.js";
 import { AssetOverviewContent } from "./asset-overview-content.js";
 import { AssetMarketsTab } from "./asset-markets-tab.js";
@@ -319,7 +317,6 @@ function AssetPageView({
     const signatures: CertificateLine[] = [];
     if (issuer) signatures.push({ label: t("Issued by"), value: <AccountName address={issuer} link /> });
     if (issued) signatures.push({ label: t("Issued"), value: issued });
-    const collectionImage = resolveImage(collection?.image);
 
     return (
       <div className="relative z-0 min-h-screen">
@@ -327,7 +324,7 @@ function AssetPageView({
         <PageBackdrop image={image} />
 
         <PageContainer className="pt-20 pb-8 space-y-6">
-          {token.isArchived ? <div className="mx-auto max-w-3xl"><ArchivedAssetNotice /></div> : null}
+          {token.isArchived ? <div className="mx-auto max-w-6xl"><ArchivedAssetNotice /></div> : null}
 
           <CertificateDocument
             kind={t(certificateLabel(collection?.service ?? token.service))}
@@ -336,6 +333,7 @@ function AssetPageView({
             recipient={ownerAddress ? <AccountName address={ownerAddress} link /> : null}
             description={description}
             signatures={signatures}
+            issuer={{ name: publisherName, image: resolveImage(collection?.image) ?? null, href: collectionHref("STARKNET", contract) }}
             footnote={
               <>
                 {arrival ? <ArrivalLine arrival={arrival} className="mb-3 text-xs text-muted-foreground" /> : null}
@@ -344,12 +342,7 @@ function AssetPageView({
             }
           />
 
-          <div className="mx-auto flex max-w-3xl flex-wrap items-center justify-between gap-3">
-            <Link href={collectionHref("STARKNET", contract)} className="inline-flex min-w-0 items-center gap-2 rounded-full bg-muted/60 py-1.5 pl-1.5 pr-3 text-sm font-medium transition-colors hover:bg-muted">
-              {collectionImage ? <img src={collectionImage} alt="" className="h-7 w-7 shrink-0 rounded-full object-cover" /> : <Award className="h-4 w-4 shrink-0 text-brand-purple" aria-hidden />}
-              <span className="truncate">{publisherName}</span>
-              <ArrowRight className="h-3.5 w-3.5 shrink-0 text-muted-foreground" aria-hidden />
-            </Link>
+          <div className="mx-auto flex max-w-6xl justify-end">
             <div className="-mr-3">
               <AssetUtilityIcons
                 contractExplorerHref={`${EXPLORER_URL}/contract/${token.contractAddress}`}
@@ -360,18 +353,18 @@ function AssetPageView({
           </div>
 
           {market.isOwner && !token.isArchived ? (
-            <div className="mx-auto max-w-3xl">
+            <div className="mx-auto max-w-6xl">
               <PopBurnButton collectionAddress={contract} tokenId={tokenId} />
             </div>
           ) : null}
 
-          <Tabs defaultValue="overview" className="mx-auto max-w-3xl pt-2">
+          <Tabs defaultValue="overview" className="mx-auto max-w-6xl pt-2">
             <TabsList>
               <TabsTrigger value="overview">{t("Overview")}</TabsTrigger>
               <TabsTrigger value="provenance">{t("Provenance")} {history.length > 0 && `(${history.length})`}</TabsTrigger>
             </TabsList>
             <TabsContent value="overview">
-              <AssetOverviewContent attributes={overview.attributes} hasTemplateData={overview.hasTemplateData} isDisplayAttr={overview.isDisplayAttr} link={overviewLink} rights={false} />
+              <AssetOverviewContent attributes={overview.attributes} hasTemplateData={overview.hasTemplateData} isDisplayAttr={overview.isDisplayAttr} link={overviewLink} />
             </TabsContent>
             <TabsContent value="provenance">
               <AssetProvenanceTab history={history as ApiActivity[]} contract={contract} tokenId={tokenId} remixCount={remixCount} />

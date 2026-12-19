@@ -7,7 +7,7 @@ import Link from "./link.js";
 import { AssetCard, AssetCardSkeleton } from "./asset-card.js";
 import { detectAssetKind } from "./asset-page.js";
 import { CollectionHeader } from "./collection-header.js";
-import { CertificateCollectionHero, CertificateRecipients } from "./certificate-collection.js";
+import { CertificateCollectionHero, CertificateCollectionOverview, CertificateRecipients } from "./certificate-collection.js";
 import { CollectionFiltersDialog, CollectionActiveFilters } from "./collection-filters-dialog.js";
 import { MoreMenu } from "./more-menu.js";
 import { EXPLORER_URL } from "../utils/explorer-url.js";
@@ -210,7 +210,7 @@ export function CollectionPage({ contract, slots }: CollectionPageProps) {
   const { orders, isLoading: ordersLoading } = useOrders({ collection: contract, status: "ACTIVE", sort: "recent", limit: 100 });
 
   const [reportOpen, setReportOpen] = useState(false);
-  const [activeTab, setActiveTab] = useState("assets");
+  const [chosenTab, setActiveTab] = useState<string | null>(null);
   const [marketTab, setMarketTab] = useState<"listings" | "offers">("listings");
   const [listingsSort, setListingsSort] = useState<OrderSort>("recent");
   const [offersSort, setOffersSort] = useState<OrderSort>("recent");
@@ -223,6 +223,8 @@ export function CollectionPage({ contract, slots }: CollectionPageProps) {
   const mintHref = isOwner && collection ? MINT_HREFS[getService(collection.service)?.id ?? ""]?.(contract) ?? null : null;
   // Every certificate in a collection is alike: its page shows the certificate itself and who has received it, with no market.
   const certificate = !!collection && detectAssetKind(collection.service, collection.standard) === "pop";
+  // A certificate collection opens on its overview; other collections on their assets.
+  const activeTab = chosenTab ?? (certificate ? "overview" : "assets");
   const { ServiceAction } = slots;
 
   const listingGrid = (items: ApiOrder[], sort: OrderSort, buyable: boolean) => (
@@ -264,8 +266,9 @@ export function CollectionPage({ contract, slots }: CollectionPageProps) {
         <Tabs value={activeTab} onValueChange={setActiveTab}>
           <div className="flex items-center gap-2 pt-3 pb-1">
             <TabsList className="min-w-0 flex-1 justify-start overflow-x-auto sm:flex-none">
+              {certificate ? <TabsTrigger value="overview" className="flex-1 sm:flex-none">{t("Overview")}</TabsTrigger> : null}
               <TabsTrigger value="assets" className="flex-1 sm:flex-none">
-                {certificate ? t("Recipients") : t("Assets")}{collection?.totalSupply ? ` (${intl.number(collection.totalSupply)})` : ""}
+                {certificate ? t("Certificates") : t("Assets")}{collection?.totalSupply ? ` (${intl.number(collection.totalSupply)})` : ""}
               </TabsTrigger>
               {certificate ? null : (
                 <TabsTrigger value="market" className="flex-1 sm:flex-none">
@@ -294,6 +297,12 @@ export function CollectionPage({ contract, slots }: CollectionPageProps) {
               ) : null}
             </div>
           </div>
+
+          {certificate && collection ? (
+            <TabsContent value="overview" className="mt-4">
+              <CertificateCollectionOverview collection={collection} template={items.allTokens[0] ?? null} />
+            </TabsContent>
+          ) : null}
 
           <TabsContent value="assets" className="mt-4">
             {certificate ? (

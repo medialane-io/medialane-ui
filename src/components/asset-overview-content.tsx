@@ -23,8 +23,6 @@ interface AssetOverviewContentProps {
   isDisplayAttr: (attribute: AssetAttribute) => boolean;
   content?: string | null;
   link?: string | null;
-  /** Whether to show the license; a certificate carries none. */
-  rights?: boolean;
 }
 
 const isAddressLike = (v?: unknown): boolean =>
@@ -88,14 +86,13 @@ export function AssetOverviewContent({
   isDisplayAttr,
   content,
   link,
-  rights = true,
 }: AssetOverviewContentProps) {
   const t = useT();
   const license = readLicense(attributes);
   const licenseType = license.type;
   const { commercialUse, derivatives, attribution, territory, aiPolicy, royalty } = license.raw;
   const summary = licenseSummary(attributes);
-  const hasLicenseData = rights && !!(licenseType || commercialUse || derivatives || attribution);
+  const hasLicenseData = !!(licenseType || commercialUse || derivatives || attribution);
   const displayAttributes = attributes.filter((attribute) => isDisplayAttr(attribute));
 
   const licenseDescription = LICENSE_TYPES.find((license) => license.value === licenseType)?.description;

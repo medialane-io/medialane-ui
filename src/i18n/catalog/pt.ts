@@ -1863,12 +1863,13 @@ const pt: Catalog = {
   "Stop selling": "Parar de vender",
   "Type": "Tipo",
   "Certificates appear here once issued.": "Os certificados aparecem aqui assim que forem emitidos.",
-  "It stays with the account it was issued to and can't be sold or given away.": "Fica na conta para a qual foi emitido e não pode ser vendido nem repassado.",
-  "It stays with this account and can't be sold or given away.": "Fica nesta conta e não pode ser vendido nem repassado.",
   "No recipients yet": "Ainda sem destinatários",
   "Non-transferable": "Intransferível",
   "Presented to": "Concedido a",
   "Recipients": "Destinatários",
+  "Immutable asset": "Ativo imutável",
+  "A soulbound certificate is permanent on the account it was issued": "Um certificado soulbound é permanente na conta para a qual foi emitido",
+  "Certificates": "Certificados",
 };
 
 export default pt;
