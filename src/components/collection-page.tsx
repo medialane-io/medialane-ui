@@ -7,6 +7,7 @@ import Link from "./link.js";
 import { AssetCard, AssetCardSkeleton } from "./asset-card.js";
 import { detectAssetKind } from "./asset-page.js";
 import { CollectionHeader } from "./collection-header.js";
+import { CertificateCollectionHero, CertificateRecipients } from "./certificate-collection.js";
 import { CollectionFiltersDialog, CollectionActiveFilters } from "./collection-filters-dialog.js";
 import { MoreMenu } from "./more-menu.js";
 import { EXPLORER_URL } from "../utils/explorer-url.js";
@@ -114,7 +115,7 @@ function useCollectionItems(contract: string) {
 
 type CollectionItemsState = ReturnType<typeof useCollectionItems>;
 
-function CollectionItems({ items, activeListings, mintHref, soulbound }: { items: CollectionItemsState; activeListings: ApiOrder[]; mintHref: string | null; soulbound: boolean }) {
+function CollectionItems({ items, activeListings, mintHref }: { items: CollectionItemsState; activeListings: ApiOrder[]; mintHref: string | null }) {
   const t = useT();
   const { meta, isLoading, setPage, sort, handleSortChange, allTokens, selectedFilters, setSelectedFilters } = items;
   const usdPrices = useUsdPrices();
@@ -163,7 +164,6 @@ function CollectionItems({ items, activeListings, mintHref, soulbound }: { items
                 price={listing ? { ...listing.price, usdValue: usdFor(listing, usdPrices) } : null}
                 fallbackId={t.tokenId}
                 indexing={t.metadataStatus === "PENDING" || t.metadataStatus === "FETCHING"}
-                soulbound={soulbound}
                 archived={t.isArchived}
               />
             );
@@ -221,6 +221,8 @@ export function CollectionPage({ contract, slots }: CollectionPageProps) {
   const activeBids = orders.filter((o) => o.status === "ACTIVE" && isOfferOrder(o));
   const isOwner = !!collection?.owner && !!walletAddress && isSameAddress(collection.owner, walletAddress);
   const mintHref = isOwner && collection ? MINT_HREFS[getService(collection.service)?.id ?? ""]?.(contract) ?? null : null;
+  // Every certificate in a collection is alike: its page shows the certificate itself and who has received it, with no market.
+  const certificate = !!collection && detectAssetKind(collection.service, collection.standard) === "pop";
   const { ServiceAction } = slots;
 
   const listingGrid = (items: ApiOrder[], sort: OrderSort, buyable: boolean) => (
@@ -245,10 +247,16 @@ export function CollectionPage({ contract, slots }: CollectionPageProps) {
       {(collection as { isHidden?: boolean } | null | undefined)?.isHidden ? <HiddenContentBanner /> : null}
 
       <div className="px-4 sm:px-6 pt-20 pb-6 space-y-4">
-        <CollectionHeader collection={collection} loading={collectionLoading}>
-          {collection && isOwner ? <OwnerActions collection={collection} /> : null}
-          {collection ? <ServiceAction service={collection.service} contractAddress={collection.contractAddress} /> : null}
-        </CollectionHeader>
+        {certificate && collection ? (
+          <CertificateCollectionHero collection={collection}>
+            <ServiceAction service={collection.service} contractAddress={collection.contractAddress} />
+          </CertificateCollectionHero>
+        ) : (
+          <CollectionHeader collection={collection} loading={collectionLoading}>
+            {collection && isOwner ? <OwnerActions collection={collection} /> : null}
+            {collection ? <ServiceAction service={collection.service} contractAddress={collection.contractAddress} /> : null}
+          </CollectionHeader>
+        )}
         {collection && profile ? <GatedContentHero profile={profile} state={gatedState} onViewExclusive={() => setActiveTab("exclusive")} /> : null}
       </div>
 
@@ -257,11 +265,13 @@ export function CollectionPage({ contract, slots }: CollectionPageProps) {
           <div className="flex items-center gap-2 pt-3 pb-1">
             <TabsList className="min-w-0 flex-1 justify-start overflow-x-auto sm:flex-none">
               <TabsTrigger value="assets" className="flex-1 sm:flex-none">
-                {t("Assets")}{collection?.totalSupply ? ` (${intl.number(collection.totalSupply)})` : ""}
+                {certificate ? t("Recipients") : t("Assets")}{collection?.totalSupply ? ` (${intl.number(collection.totalSupply)})` : ""}
               </TabsTrigger>
-              <TabsTrigger value="market" className="flex-1 sm:flex-none">
-                {t("Market")}{!ordersLoading && activeListings.length + activeBids.length > 0 && ` (${activeListings.length + activeBids.length})`}
-              </TabsTrigger>
+              {certificate ? null : (
+                <TabsTrigger value="market" className="flex-1 sm:flex-none">
+                  {t("Market")}{!ordersLoading && activeListings.length + activeBids.length > 0 && ` (${activeListings.length + activeBids.length})`}
+                </TabsTrigger>
+              )}
               <TabsTrigger value="provenance" className="flex-1 sm:flex-none">{t("Provenance")}</TabsTrigger>
               {profile?.hasGatedContent ? (
                 <TabsTrigger value="exclusive" className="flex-1 sm:flex-none gap-1.5">
@@ -271,7 +281,7 @@ export function CollectionPage({ contract, slots }: CollectionPageProps) {
               ) : null}
             </TabsList>
             <div className="ml-auto flex shrink-0 items-center gap-2">
-              {activeTab === "assets" && items.allTokens.length > 0 ? (
+              {activeTab === "assets" && !certificate && items.allTokens.length > 0 ? (
                 <CollectionFiltersDialog tokens={items.allTokens} selected={items.selectedFilters} onChange={items.setSelectedFilters} sort={items.sort} onSortChange={items.handleSortChange} chips={false} />
               ) : null}
               {collection ? (
@@ -286,7 +296,19 @@ export function CollectionPage({ contract, slots }: CollectionPageProps) {
           </div>
 
           <TabsContent value="assets" className="mt-4">
-            {collection ? <CollectionItems items={items} activeListings={activeListings} mintHref={mintHref} soulbound={detectAssetKind(collection.service, collection.standard) === "pop"} /> : collectionLoading ? <div className={CARD_GRID}>{Array.from({ length: 8 }).map((_, i) => <AssetCardSkeleton key={i} />)}</div> : null}
+            {certificate ? (
+              <CertificateRecipients
+                tokens={items.allTokens}
+                isLoading={items.isLoading}
+                hasMore={items.meta ? items.allTokens.length < (items.meta.total ?? 0) : false}
+                onLoadMore={() => items.setPage((p) => p + 1)}
+                empty={<EmptyState title={t("No recipients yet")} body={t("Certificates appear here once issued.")} />}
+              />
+            ) : collection ? (
+              <CollectionItems items={items} activeListings={activeListings} mintHref={mintHref} />
+            ) : collectionLoading ? (
+              <div className={CARD_GRID}>{Array.from({ length: 8 }).map((_, i) => <AssetCardSkeleton key={i} />)}</div>
+            ) : null}
           </TabsContent>
 
           <TabsContent value="market" className="mt-4">

@@ -74,10 +74,10 @@ test("nothing is offered when the wallet already holds the certificate", async (
 test("removing a certificate asks first, then burns it", async () => {
   let burned = 0;
   const { view, intents } = setup(<PopBurnButton collectionAddress={C} tokenId="4" onBurned={() => { burned++; }} />);
-  fireEvent.click(view.getByText("Remove from my wallet"));
+  fireEvent.click(view.getByText("Remove from my account"));
   expect(intents).toEqual([]);
   fireEvent.click(view.getByText("Remove"));
-  await waitFor(() => expect(view.getByText("Removed from your wallet.")).toBeTruthy());
+  await waitFor(() => expect(view.getByText("Removed from this account.")).toBeTruthy());
   expect(intents[0]).toEqual({ kind: "pop-burn", params: { owner: ME, collection: C, tokenId: "4" } });
   await waitFor(() => expect(burned).toBe(1));
 });

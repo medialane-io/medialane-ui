@@ -108,16 +108,42 @@ test("visitors see no Collection settings link and no setup panel", async () => 
   expect(queryByText("Set up your collection")).toBeNull();
 });
 
-test("items of a soulbound collection carry the Soulbound badge", async () => {
-  const { getByText, getAllByText } = renderPage(collection({ service: "pop-protocol" }), [token("1"), token("2")], null);
-  await waitFor(() => expect(getByText("Hero 1")).toBeTruthy());
-  expect(getAllByText("Soulbound")).toHaveLength(2);
+const owned = (id: string, owner: string) => ({ ...token(id), owner }) as unknown as ApiToken;
+
+test("a certificate collection shows the certificate itself and who received it, with no market", async () => {
+  const { getByText, queryByText, container } = renderPage(
+    collection({ service: "certificate-emission", owner: "0xa11ce", name: "Gamer", description: "For gamers who write.", totalSupply: 2 }),
+    [owned("1", "0xa1"), owned("2", "0xb2")],
+    null,
+  );
+  await waitFor(() => expect(getByText("Recipients (2)")).toBeTruthy());
+  expect(container.querySelector("[data-look=certificate]")).not.toBeNull();
+  expect(getByText("Certificate")).toBeTruthy();
+  expect(getByText("For gamers who write.")).toBeTruthy();
+  expect(getByText("Issued by")).toBeTruthy();
+  expect(getByText("Non-transferable")).toBeTruthy();
+  expect(getByText("app service action")).toBeTruthy();
+  await waitFor(() => expect(container.querySelectorAll('a[href*="/asset/"]')).toHaveLength(2));
+  expect(queryByText("Hero 1")).toBeNull();
+  expect(queryByText(/^Market/)).toBeNull();
+  expect(queryByText("Soulbound")).toBeNull();
 });
 
-test("items of other collections carry no Soulbound badge", async () => {
-  const { getByText, queryByText } = renderPage(collection(), [token("1")], null);
+test("a credential collection is labelled a credential", async () => {
+  const { findByText } = renderPage(collection({ service: "pop-protocol", owner: "0xa11ce" }), [owned("1", "0xa1")], null);
+  expect(await findByText("Credential")).toBeTruthy();
+});
+
+test("a certificate collection no one has received yet says so", async () => {
+  const { findByText } = renderPage(collection({ service: "certificate-emission", owner: "0xa11ce", totalSupply: 0 }), [], null);
+  expect(await findByText("No recipients yet")).toBeTruthy();
+});
+
+test("other collections keep the header, the items and the market", async () => {
+  const { getByText, container } = renderPage(collection(), [token("1")], null);
   await waitFor(() => expect(getByText("Hero 1")).toBeTruthy());
-  expect(queryByText("Soulbound")).toBeNull();
+  expect(container.querySelector("[data-look=certificate]")).toBeNull();
+  expect(getByText(/^Market/)).toBeTruthy();
 });
 
 test("a collection that is not on Medialane offers to add it instead of loading forever", async () => {

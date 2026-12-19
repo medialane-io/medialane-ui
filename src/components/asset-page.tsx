@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type ComponentType, type ReactNode } from "react";
-import { Award } from "lucide-react";
+import { ArrowRight, Award } from "lucide-react";
 import { assetHref, collectionHref, getDerivativesTerm, getService, resolveRemixPolicy, type ApiActivity, type ApiCollection, type ApiOrder, type ApiToken, type Chain } from "@medialane/sdk";
 import { useRouter } from "./router.js";
 import { PageContainer } from "./page-container.js";
@@ -15,7 +15,9 @@ import { AssetUtilityIcons } from "./asset-utility-icons.js";
 import { AssetMarketplacePanel } from "./asset-marketplace-panel.js";
 import { AssetOwnersPanel } from "./asset-owners-panel.js";
 import { AssetCollectionBar } from "./asset-collection-bar.js";
-import { AssetOriginLine } from "./asset-origin-line.js";
+import { AccountName, ArrivalLine, AssetOriginLine } from "./asset-origin-line.js";
+import { CertificateDocument, NonTransferableNote, type CertificateLine } from "./certificate-document.js";
+import Link from "./link.js";
 import { useAssetOrigin } from "../utils/use-asset-origin.js";
 import { AssetOverviewContent } from "./asset-overview-content.js";
 import { AssetMarketsTab } from "./asset-markets-tab.js";
@@ -27,8 +29,8 @@ import { DropTokenLink } from "./drop/drop-token-link.js";
 import { AssetCommentsDialog } from "./asset-comments-dialog.js";
 import { ArchivedAssetNotice } from "./archived-asset-notice.js";
 import { PopBurnButton } from "./pop-burn-button.js";
-import { SoulboundCard } from "./soulbound-card.js";
-import { detectAssetKind, isRemixable, type AssetKind } from "../utils/token-kind.js";
+import { issuedAt } from "./soulbound-card.js";
+import { certificateLabel, detectAssetKind, isRemixable, type AssetKind } from "../utils/token-kind.js";
 export { detectAssetKind, type AssetKind };
 import { MembershipPanel, TicketPanel, type AssetTypePanelProps } from "./asset-type-panels.js";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "./tabs.js";
@@ -47,7 +49,8 @@ import { isLivingRenderCollection } from "../data/living-render-collections.js";
 import { EXPLORER_URL } from "../utils/explorer-url.js";
 import { profileHref } from "@medialane/sdk";
 import { useImageUrl } from "../utils/use-image-url.js";
-import { useT } from "../i18n/provider.js";
+import { useLocale, useT } from "../i18n/provider.js";
+import { formatDate } from "../i18n/format.js";
 import { useAssetMarketActions } from "./marketplace/asset-market-actions.js";
 
 
@@ -84,7 +87,7 @@ const KINDS: Record<AssetKind, KindConfig> = {
   edition: { namePrefix: "Edition", market: true },
   ticket: { namePrefix: "Ticket", market: true, Panel: TicketPanel },
   membership: { namePrefix: "Membership", market: true, Panel: MembershipPanel },
-  pop: { namePrefix: "POP", market: false },
+  pop: { namePrefix: "Certificate", market: false },
 };
 
 const PUBLICATION_TYPES = new Set(["publications", "posts"]);
@@ -158,6 +161,7 @@ function AssetPageView({
   useMarketActions: NonNullable<AssetPageProps["useMarketActions"]>;
 }) {
   const t = useT();
+  const locale = useLocale();
   const resolveImage = useImageUrl();
   const config = KINDS[kind];
   const router = useRouter();
@@ -262,8 +266,6 @@ function AssetPageView({
         />
       ) : null}
 
-      {kind === "pop" && market.isOwner ? <PopBurnButton collectionAddress={contract} tokenId={tokenId} /> : null}
-
       {market.isERC1155 && holders.length > 0 ? (
         <AssetOwnersPanel balances={holders} total={token.holderCount} editions={Number(token.supply ?? 0)} />
       ) : null}
@@ -274,9 +276,6 @@ function AssetPageView({
     <div className="pt-5 space-y-5">
       <AssetOwnerRow ownerAddress={ownerAddress} ownerHref={ownerAddress ? profileHref({ address: ownerAddress }) : undefined} ipType={token.metadata?.ipType} />
       {collection?.service === "drop-collection" ? <DropTokenLink contract={contract} name={collection.name ?? null} /> : null}
-      {kind === "pop" ? (
-        <SoulboundCard history={history as ApiActivity[]} ownerAddress={ownerAddress} />
-      ) : null}
       <AssetCollectionBar
         collectionName={publisherName}
         collectionImage={resolveImage(collection?.image)}
@@ -299,6 +298,91 @@ function AssetPageView({
       </div>
     </div>
   );
+
+  const comments = (
+    <>
+      <FloatingCommentsButton onClick={() => setCommentOpen(true)} commentTotal={commentTotal} />
+      <AssetCommentsDialog
+        open={commentOpen}
+        onOpenChange={setCommentOpen}
+        contract={contract}
+        tokenId={tokenId}
+        commentTotal={commentTotal}
+      />
+      <ReportDialog open={reportOpen} onOpenChange={setReportOpen} target={{ type: "TOKEN", contract: token.contractAddress, tokenId: token.tokenId, name }} />
+    </>
+  );
+
+  if (kind === "pop") {
+    const issuer = origin && origin.family !== "external" ? origin.creator : collection?.owner ?? null;
+    const issued = origin?.createdAt ? formatDate(origin.createdAt * 1000, locale, { day: "numeric", month: "short", year: "numeric" }) : issuedAt(history as ApiActivity[], locale);
+    const signatures: CertificateLine[] = [];
+    if (issuer) signatures.push({ label: t("Issued by"), value: <AccountName address={issuer} link /> });
+    if (issued) signatures.push({ label: t("Issued"), value: issued });
+    const collectionImage = resolveImage(collection?.image);
+
+    return (
+      <div className="relative z-0 min-h-screen">
+        {token.isHidden ? <HiddenContentBanner /> : null}
+        <PageBackdrop image={image} />
+
+        <PageContainer className="pt-20 pb-8 space-y-6">
+          {token.isArchived ? <div className="mx-auto max-w-3xl"><ArchivedAssetNotice /></div> : null}
+
+          <CertificateDocument
+            kind={t(certificateLabel(collection?.service ?? token.service))}
+            art={{ image, animationUrl: token.metadata?.animationUrl, live: isLivingRenderCollection(token.chain as Chain, token.contractAddress), alt: name }}
+            name={name}
+            recipient={ownerAddress ? <AccountName address={ownerAddress} link /> : null}
+            description={description}
+            signatures={signatures}
+            footnote={
+              <>
+                {arrival ? <ArrivalLine arrival={arrival} className="mb-3 text-xs text-muted-foreground" /> : null}
+                <NonTransferableNote className="max-w-sm text-left" />
+              </>
+            }
+          />
+
+          <div className="mx-auto flex max-w-3xl flex-wrap items-center justify-between gap-3">
+            <Link href={collectionHref("STARKNET", contract)} className="inline-flex min-w-0 items-center gap-2 rounded-full bg-muted/60 py-1.5 pl-1.5 pr-3 text-sm font-medium transition-colors hover:bg-muted">
+              {collectionImage ? <img src={collectionImage} alt="" className="h-7 w-7 shrink-0 rounded-full object-cover" /> : <Award className="h-4 w-4 shrink-0 text-brand-purple" aria-hidden />}
+              <span className="truncate">{publisherName}</span>
+              <ArrowRight className="h-3.5 w-3.5 shrink-0 text-muted-foreground" aria-hidden />
+            </Link>
+            <div className="-mr-3">
+              <AssetUtilityIcons
+                contractExplorerHref={`${EXPLORER_URL}/contract/${token.contractAddress}`}
+                shareTitle={name}
+                onReportClick={() => setReportOpen(true)}
+              />
+            </div>
+          </div>
+
+          {market.isOwner && !token.isArchived ? (
+            <div className="mx-auto max-w-3xl">
+              <PopBurnButton collectionAddress={contract} tokenId={tokenId} />
+            </div>
+          ) : null}
+
+          <Tabs defaultValue="overview" className="mx-auto max-w-3xl pt-2">
+            <TabsList>
+              <TabsTrigger value="overview">{t("Overview")}</TabsTrigger>
+              <TabsTrigger value="provenance">{t("Provenance")} {history.length > 0 && `(${history.length})`}</TabsTrigger>
+            </TabsList>
+            <TabsContent value="overview">
+              <AssetOverviewContent attributes={overview.attributes} hasTemplateData={overview.hasTemplateData} isDisplayAttr={overview.isDisplayAttr} link={overviewLink} rights={false} />
+            </TabsContent>
+            <TabsContent value="provenance">
+              <AssetProvenanceTab history={history as ApiActivity[]} contract={contract} tokenId={tokenId} remixCount={remixCount} />
+            </TabsContent>
+          </Tabs>
+        </PageContainer>
+
+        {comments}
+      </div>
+    );
+  }
 
   return (
     <div className="relative z-0 min-h-screen">
@@ -413,12 +497,6 @@ function AssetPageView({
               name={name}
               description={token.metadata?.description}
               parent={parentContract && parentTokenId ? { chain: token.chain as Chain, contract: parentContract, tokenId: parentTokenId } : null}
-              badges={kind === "pop" ? (
-                <span className="inline-flex items-center gap-1 text-2xs font-semibold px-2.5 py-1 rounded-full bg-brand-purple/15 text-brand-purple dark:bg-brand-purple/25">
-                  <Award className="h-3 w-3" />
-                  {t("POP")}
-                </span>
-              ) : null}
             />
 
             {marketBlock}
@@ -465,15 +543,7 @@ function AssetPageView({
         </Tabs>
       </PageContainer>
 
-      <FloatingCommentsButton onClick={() => setCommentOpen(true)} commentTotal={commentTotal} />
-      <AssetCommentsDialog
-        open={commentOpen}
-        onOpenChange={setCommentOpen}
-        contract={contract}
-        tokenId={tokenId}
-        commentTotal={commentTotal}
-      />
-      <ReportDialog open={reportOpen} onOpenChange={setReportOpen} target={{ type: "TOKEN", contract: token.contractAddress, tokenId: token.tokenId, name }} />
+      {comments}
       {actions.dialogs}
     </div>
   );

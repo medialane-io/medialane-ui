@@ -21,7 +21,7 @@ export function SoulboundBadge() {
   return (
     <span className="inline-flex items-center gap-1 text-xs font-semibold text-brand-purple">
       <Fingerprint className="h-3.5 w-3.5" aria-hidden />
-      {t("Soulbound")}
+      {t("Non-transferable")}
     </span>
   );
 }
@@ -36,22 +36,19 @@ export function SoulboundCard({ history = [], ownerAddress }: SoulboundCardProps
   const locale = useLocale();
   const issued = issuedAt(history, locale);
   return (
-    <section aria-label={t("Soulbound asset")} className="panel flex items-center gap-4 overflow-hidden p-4">
+    <section aria-label={t("Non-transferable")} className="panel flex items-center gap-4 overflow-hidden p-4">
       <Fingerprint className="h-7 w-7 shrink-0 text-brand-purple" strokeWidth={1.5} aria-hidden />
       <div className="min-w-0 flex-1">
-        <h3 className="font-display text-base font-bold leading-tight text-foreground">{t("Soulbound")}</h3>
-        <p className="mt-0.5 truncate text-xs text-muted-foreground">
-          {ownerAddress ? (
-            <>
-              {t("Permanently bound to")}{" "}
-              <Link href={profileHref({ address: ownerAddress })} title={ownerAddress} className="font-mono font-medium text-foreground transition-colors hover:text-primary">
-                {shortenAddress(ownerAddress)}
-              </Link>
-            </>
-          ) : (
-            t("Permanently bound to the wallet it was issued to.")
-          )}
-        </p>
+        <h3 className="font-display text-base font-bold leading-tight text-foreground">{t("Non-transferable")}</h3>
+        <p className="mt-0.5 text-xs text-muted-foreground">{t("It stays with the account it was issued to and can't be sold or given away.")}</p>
+        {ownerAddress ? (
+          <p className="mt-1 truncate text-xs text-muted-foreground">
+            {t("Presented to")}{" "}
+            <Link href={profileHref({ address: ownerAddress })} title={ownerAddress} className="font-mono font-medium text-foreground transition-colors hover:text-primary">
+              {shortenAddress(ownerAddress)}
+            </Link>
+          </p>
+        ) : null}
       </div>
       {issued ? (
         <div className="shrink-0 text-right">

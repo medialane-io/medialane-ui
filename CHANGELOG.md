@@ -1,5 +1,27 @@
 # Changelog
 
+## [0.449.0] — 2026-12-19
+
+### Changed
+
+- Certificate and credential collections show the certificate itself instead of a grid of identical assets: a `CertificateDocument` with the collection's art, name, description, issuer and number of recipients, the collection's service action (claiming) beneath, and a Recipients tab listing who received it, each linking to their certificate. No Market tab or filters.
+- A certificate's or credential's asset page is a certificate document: kind, art with seal, name, who it was presented to, description, issuer and issue date on signature lines, when the holder received it, and a non-transferable note. The collection strip, POP and NFT badges, market panel and license section are gone; a link to the collection, the share/report/explorer icons, the remove button for its holder, and Overview and Provenance tabs remain.
+- "Soulbound" reads "Non-transferable" with a plain explanation everywhere it is shown: asset cards, token cards, `SoulboundCard` and the portfolio.
+- New `certificate-document` (`CertificateDocument`, `CertificateEmblem`, `SignatureLine`, `NonTransferableNote`) and `certificate-collection` (`CertificateCollectionHero`, `CertificateRecipients`); the portfolio certificate card shares the signature line and note.
+- `certificateLabel(service)` in `utils/token-kind`; `ArrivalLine` in `asset-origin-line`; `AssetOverviewContent` takes `rights={false}`.
+
+## [0.448.0] — 2026-12-19
+
+### Changed
+
+- Portfolio certificates and credentials read as certificates: a brand-gradient frame, the kind printed on top, the art as an emblem with a seal, issuer and issue date on signature lines. No license section.
+- Portfolio tickets read as tickets: the kind and the event status (upcoming, happening now, ended), the event fields beside the art, and a perforated stub with the event date and the number held. No license section.
+- Other portfolio assets keep the media-beside-facts card.
+- The certificate remove button reads "Remove from my account"; its confirmation no longer says "burning".
+- The portfolio card picks a layout by asset kind: `CertificateLayout` (`portfolio-certificate`), `TicketLayout` (`portfolio-ticket`) and the default asset layout share media, title, share, facts, rights and bound-note parts from `portfolio-entry-parts`.
+- `utils/event-window`: `windowStatus(start, end)` is the one upcoming / active / ended / always rule; the asset page's ticket and membership panels and the portfolio ticket share it.
+- `medialane.css`: `.ml-certificate-frame`, `.ml-certificate-seal` and `.ml-ticket-perforation` (dashed rule with edge notches, across on phones, down from 640px).
+
 ## [0.447.0] — 2026-12-18
 
 ### Fixed

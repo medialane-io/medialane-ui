@@ -26,14 +26,14 @@ export function PopBurnButton({ collectionAddress, tokenId, onBurned }: PopBurnB
   }, [tx.phase, onBurned]);
 
   if (tx.phase === "success") {
-    return <p className="text-xs text-muted-foreground">{t("Removed from your wallet.")}</p>;
+    return <p className="text-xs text-muted-foreground">{t("Removed from this account.")}</p>;
   }
 
   if (!confirming) {
     return (
       <Button variant="ghost" size="sm" className="text-muted-foreground" onClick={() => setConfirming(true)}>
         <Trash2 className="h-3.5 w-3.5 mr-1.5" />
-        {t("Remove from my wallet")}
+        {t("Remove from my account")}
       </Button>
     );
   }
@@ -46,7 +46,7 @@ export function PopBurnButton({ collectionAddress, tokenId, onBurned }: PopBurnB
   return (
     <div className="panel space-y-2 p-3">
       <p className="text-xs text-muted-foreground">
-        {t("Burning removes this certificate permanently.")}
+        {t("This removes it from the account for good.")}
       </p>
       {tx.phase === "error" && <p className="text-xs text-destructive">{tx.error}</p>}
       <div className="flex gap-2">

@@ -185,3 +185,40 @@ input[type="number"] { -moz-appearance: textfield; }
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
   .group:hover .card-media { transform: scale(1.04); }
 }
+
+/* A certificate: framed by the brand gradient, with a seal in the same colours. */
+.ml-certificate-frame {
+  border: 1.5px solid transparent;
+  background:
+    linear-gradient(hsl(var(--card)), hsl(var(--card))) padding-box,
+    linear-gradient(120deg, hsl(var(--brand-blue)), hsl(var(--brand-purple)), hsl(var(--brand-rose)), hsl(var(--brand-orange))) border-box;
+}
+.ml-certificate-seal {
+  background: linear-gradient(120deg, hsl(var(--brand-blue)), hsl(var(--brand-purple)), hsl(var(--brand-rose)), hsl(var(--brand-orange)));
+}
+
+/* A ticket's perforation between the ticket and its stub, with a half notch punched where it meets each edge of the card.
+   Across the card on phones, down it from 640px. The notches sit on the card's 1px border, 1rem from the perforation's ends. */
+.ml-ticket-perforation {
+  position: relative;
+  margin: 0 1rem;
+  border-top: 2px dashed hsl(var(--border));
+}
+.ml-ticket-perforation::before,
+.ml-ticket-perforation::after {
+  content: "";
+  position: absolute;
+  top: -13px;
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: 9999px;
+  border: 1px solid hsl(var(--border) / 0.6);
+  background: hsl(var(--background));
+}
+.ml-ticket-perforation::before { left: -29px; clip-path: inset(0 0 0 50%); }
+.ml-ticket-perforation::after { right: -29px; clip-path: inset(0 50% 0 0); }
+@media (min-width: 640px) {
+  .ml-ticket-perforation { margin: 1rem 0; border-top: 0; border-left: 2px dashed hsl(var(--border)); }
+  .ml-ticket-perforation::before { top: -29px; left: -13px; clip-path: inset(50% 0 0 0); }
+  .ml-ticket-perforation::after { top: auto; bottom: -29px; left: -13px; right: auto; clip-path: inset(0 0 50% 0); }
+}

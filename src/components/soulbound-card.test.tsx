@@ -17,25 +17,26 @@ test("the issue date is the earliest mint, ignoring other events", () => {
 
 const OWNER = "0x02bc1234567890abcdef1234567890abcdef1234567890abcdef1234567890dc87";
 
-test("it names the wallet the asset is bound to and shows the issue date", () => {
+test("it explains in plain words that the asset stays with its holder, names the holder and shows the issue date", () => {
   const view = render(<SoulboundCard history={[event("mint", "2026-10-12T12:00:00Z")]} ownerAddress={OWNER} />);
-  expect(view.getByText("Soulbound")).toBeTruthy();
+  expect(view.getByText("Non-transferable")).toBeTruthy();
+  expect(view.getByText("It stays with the account it was issued to and can't be sold or given away.")).toBeTruthy();
   const link = view.getByRole("link");
   expect(link.textContent).toBe(shortenAddress(OWNER));
   expect(link.getAttribute("href")).toBe(profileHref({ address: OWNER }));
-  expect(view.container.textContent).toContain(`Permanently bound to ${shortenAddress(OWNER)}`);
+  expect(view.container.textContent).toContain(`Presented to ${shortenAddress(OWNER)}`);
   expect(view.getByText("Issued")).toBeTruthy();
   expect(view.getByText("Oct 12, 2026")).toBeTruthy();
 });
 
-test("without an owner address it keeps the generic line", () => {
+test("without an owner address it names no one", () => {
   const view = render(<SoulboundCard history={[event("mint", "2026-10-12T12:00:00Z")]} />);
-  expect(view.getByText("Permanently bound to the wallet it was issued to.")).toBeTruthy();
+  expect(view.queryByText(/Presented to/)).toBeNull();
   expect(view.queryByRole("link")).toBeNull();
 });
 
 test("without history it shows no issue date", () => {
   const view = render(<SoulboundCard />);
-  expect(view.getByText("Soulbound")).toBeTruthy();
+  expect(view.getByText("Non-transferable")).toBeTruthy();
   expect(view.queryByText(/Issued/)).toBeNull();
 });
