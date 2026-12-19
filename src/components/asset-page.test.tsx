@@ -107,7 +107,7 @@ test("a credential's page reads as a certificate, with no market or collection s
   expect(view.getByRole("heading", { level: 1 }).textContent).toBe("Stones");
   expect(view.getByText("We could be heroes")).toBeTruthy();
   expect(view.getByText("Presented to")).toBeTruthy();
-  expect(view.getByText("Non-transferable")).toBeTruthy();
+  expect(view.getByText("Immutable asset")).toBeTruthy();
   expect(view.queryByText("Markets")).toBeNull();
   expect(view.queryByText("POP")).toBeNull();
   expect(view.queryByText("Soulbound")).toBeNull();

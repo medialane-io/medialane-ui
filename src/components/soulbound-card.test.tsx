@@ -17,10 +17,10 @@ test("the issue date is the earliest mint, ignoring other events", () => {
 
 const OWNER = "0x02bc1234567890abcdef1234567890abcdef1234567890abcdef1234567890dc87";
 
-test("it explains in plain words that the asset stays with its holder, names the holder and shows the issue date", () => {
+test("it says the certificate is permanent on its account, names the holder and shows the issue date", () => {
   const view = render(<SoulboundCard history={[event("mint", "2026-10-12T12:00:00Z")]} ownerAddress={OWNER} />);
-  expect(view.getByText("Non-transferable")).toBeTruthy();
-  expect(view.getByText("It stays with the account it was issued to and can't be sold or given away.")).toBeTruthy();
+  expect(view.getByText("Immutable asset")).toBeTruthy();
+  expect(view.getByText("A soulbound certificate is permanent on the account it was issued")).toBeTruthy();
   const link = view.getByRole("link");
   expect(link.textContent).toBe(shortenAddress(OWNER));
   expect(link.getAttribute("href")).toBe(profileHref({ address: OWNER }));
@@ -37,6 +37,6 @@ test("without an owner address it names no one", () => {
 
 test("without history it shows no issue date", () => {
   const view = render(<SoulboundCard />);
-  expect(view.getByText("Non-transferable")).toBeTruthy();
+  expect(view.getByText("Immutable asset")).toBeTruthy();
   expect(view.queryByText(/Issued/)).toBeNull();
 });

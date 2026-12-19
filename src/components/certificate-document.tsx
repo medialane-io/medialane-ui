@@ -50,16 +50,16 @@ export function CertificateEmblem({ art, className, sizes }: { art: CertificateA
   );
 }
 
-/** Says, in plain words, that a certificate stays with the account it was issued to. */
-export function NonTransferableNote({ className, short = false }: { className?: string; short?: boolean }) {
+/** Says that a certificate is permanent on the account it was issued to. */
+export function NonTransferableNote({ className }: { className?: string }) {
   const t = useT();
   return (
     <p className={cn("flex items-start gap-1.5 text-xs text-muted-foreground", className)}>
       <Fingerprint className="mt-px h-3.5 w-3.5 shrink-0 text-brand-purple" aria-hidden />
       <span>
-        <span className="font-semibold text-foreground">{t("Non-transferable")}</span>
+        <span className="font-semibold text-foreground">{t("Immutable asset")}</span>
         {" · "}
-        {short ? t("It stays with this account and can't be sold or given away.") : t("It stays with the account it was issued to and can't be sold or given away.")}
+        {t("A soulbound certificate is permanent on the account it was issued")}
       </span>
     </p>
   );

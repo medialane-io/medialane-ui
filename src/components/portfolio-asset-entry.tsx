@@ -300,7 +300,7 @@ function AssetLayout({ media, archived, actions, rows, more, rights, terms, boun
           <FactList rows={rows} />
           {more}
           <RightsSection rights={rights} terms={terms} className="mt-4 border-t border-border/60 pt-4" />
-          {bound && <NonTransferableNote short className="mt-4" />}
+          {bound && <NonTransferableNote className="mt-4" />}
         </div>
       </div>
 

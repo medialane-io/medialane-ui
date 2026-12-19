@@ -10,6 +10,7 @@
 - `SignatureLine` takes `align` (`center` or `start`).
 - `CertificateDocument` takes an `issuer` (the collection): it heads the certificate's text as a linked block with the collection's image and name. The certificate asset page passes its collection there and drops the separate collection pill.
 - The certificate's art, the portfolio certificate card and the recipient rows carry no decorative seal; `.ml-certificate-seal` is removed.
+- The non-transferable note reads "Immutable asset · A soulbound certificate is permanent on the account it was issued" on the certificate page, collection page, portfolio cards and `SoulboundCard`; `NonTransferableNote` drops its `short` variant.
 - Recipient rows list each certificate's name and number with the holding account's address. The holder comes from the token's balances, where the index keeps it (the list's `owner` is empty), and the address is shown as is, with no profile lookup per row.
 
 ## [0.449.0] — 2026-12-19

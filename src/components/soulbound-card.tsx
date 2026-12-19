@@ -36,11 +36,11 @@ export function SoulboundCard({ history = [], ownerAddress }: SoulboundCardProps
   const locale = useLocale();
   const issued = issuedAt(history, locale);
   return (
-    <section aria-label={t("Non-transferable")} className="panel flex items-center gap-4 overflow-hidden p-4">
+    <section aria-label={t("Immutable asset")} className="panel flex items-center gap-4 overflow-hidden p-4">
       <Fingerprint className="h-7 w-7 shrink-0 text-brand-purple" strokeWidth={1.5} aria-hidden />
       <div className="min-w-0 flex-1">
-        <h3 className="font-display text-base font-bold leading-tight text-foreground">{t("Non-transferable")}</h3>
-        <p className="mt-0.5 text-xs text-muted-foreground">{t("It stays with the account it was issued to and can't be sold or given away.")}</p>
+        <h3 className="font-display text-base font-bold leading-tight text-foreground">{t("Immutable asset")}</h3>
+        <p className="mt-0.5 text-xs text-muted-foreground">{t("A soulbound certificate is permanent on the account it was issued")}</p>
         {ownerAddress ? (
           <p className="mt-1 truncate text-xs text-muted-foreground">
             {t("Presented to")}{" "}

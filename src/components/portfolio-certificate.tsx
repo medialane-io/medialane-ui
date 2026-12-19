@@ -44,7 +44,7 @@ export function CertificateLayout({ media, archived, actions, kind, collection, 
         )}
         <FactList rows={extras} className="mt-5 w-full max-w-sm text-left" />
         {more}
-        {bound && <NonTransferableNote short className="mt-5 justify-center text-left" />}
+        {bound && <NonTransferableNote className="mt-5 justify-center text-left" />}
       </div>
       {actions && <footer className="space-y-3 p-3 pt-1 sm:px-5 sm:pb-4 sm:pt-1">{actions}</footer>}
     </article>

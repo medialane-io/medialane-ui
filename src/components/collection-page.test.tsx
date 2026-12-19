@@ -122,7 +122,7 @@ test("a certificate collection shows the certificate itself and who received it 
   expect(getByText("Certificate")).toBeTruthy();
   expect(getByText("For gamers who write.")).toBeTruthy();
   expect(getByText("Issued by")).toBeTruthy();
-  expect(getByText("Non-transferable")).toBeTruthy();
+  expect(getByText("Immutable asset")).toBeTruthy();
   expect(getByText("app service action")).toBeTruthy();
   await waitFor(() => expect(container.querySelectorAll('a[href*="/asset/"]')).toHaveLength(2));
   const row = container.querySelector('a[href*="/asset/"]')!;
