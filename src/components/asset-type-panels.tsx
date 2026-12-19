@@ -5,20 +5,15 @@ import { CalendarX2, CheckCircle2, Clock, Infinity as InfinityIcon, Ticket, User
 import { useIsMemberOf, useMembershipOnchain, useTicketOnchain, type TierOnchain } from "../utils/use-tiers.js";
 import { useMedialaneApp } from "./medialane-app.js";
 import { cn } from "../utils/cn.js";
+import { windowStatus, type WindowStatus } from "../utils/event-window.js";
 import { useT } from "../i18n/provider.js";
 import { Panel, Pill } from "./panel.js";
 import type { T } from "../i18n/make-t.js";
 import { useFormat, type Format } from "../i18n/use-format.js";
 
-type TierStatus = "upcoming" | "active" | "ended" | "always";
+type TierStatus = WindowStatus;
 
-function tierStatus(t: TierOnchain): TierStatus {
-  if (t.startTime == null && t.endTime == null) return "always";
-  const now = Date.now() / 1000;
-  if (t.startTime != null && now < t.startTime) return "upcoming";
-  if (t.endTime != null && now >= t.endTime) return "ended";
-  return "active";
-}
+const tierStatus = (t: TierOnchain): TierStatus => windowStatus(t.startTime, t.endTime);
 
 const STYLED = { dateStyle: "medium", timeStyle: "short" } as const;
 

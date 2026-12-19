@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.448.0] — 2026-12-19
+
+### Changed
+
+- Portfolio certificates and credentials read as certificates: a brand-gradient frame, the kind printed on top, the art as an emblem with a seal, issuer and issue date on signature lines. No license section.
+- Portfolio tickets read as tickets: the kind and the event status (upcoming, happening now, ended), the event fields beside the art, and a perforated stub with the event date and the number held. No license section.
+- Other portfolio assets keep the media-beside-facts card.
+- The certificate remove button reads "Remove from my account"; its confirmation no longer says "burning".
+- The portfolio card picks a layout by asset kind: `CertificateLayout` (`portfolio-certificate`), `TicketLayout` (`portfolio-ticket`) and the default asset layout share media, title, share, facts, rights and bound-note parts from `portfolio-entry-parts`.
+- `utils/event-window`: `windowStatus(start, end)` is the one upcoming / active / ended / always rule; the asset page's ticket and membership panels and the portfolio ticket share it.
+- `medialane.css`: `.ml-certificate-frame`, `.ml-certificate-seal` and `.ml-ticket-perforation` (dashed rule with edge notches, across on phones, down from 640px).
+
 ## [0.447.0] — 2026-12-18
 
 ### Fixed

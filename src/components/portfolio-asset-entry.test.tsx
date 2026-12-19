@@ -103,21 +103,72 @@ test("an asset the holder created shows when, not by whom", async () => {
   expect(fact(view, "Created by")).toBeNull();
 });
 
-test("a received certificate names the issuer and can only be shared", async () => {
+const rights = (view: { container: HTMLElement }) => view.container.querySelector("[data-rights]");
+const terms = (view: { container: HTMLElement }) => Array.from(view.container.querySelectorAll("[data-term]")).map((li) => [li.textContent, li.getAttribute("data-term")]);
+const look = (view: { container: HTMLElement }) => view.container.querySelector("article")?.getAttribute("data-look") ?? null;
+const SHARE_ALIKE = [{ trait_type: "Commercial Use", value: "Yes" }, { trait_type: "Derivatives", value: "Share-Alike" }];
+
+test("a received certificate reads as a certificate: its kind on top, issuer and date on signature lines, and can only be shared or removed", async () => {
   const { view } = show(token({ service: "certificate-emission" }), { origin: origin({ family: "pop", soulbound: true }) });
   await waitFor(() => expect(fact(view, "Issued by")).toBe("Aura Farm"));
-  expect(fact(view, "Type")).toBe("Certificate");
+  expect(look(view)).toBe("certificate");
+  expect(view.getByText("Certificate")).toBeTruthy();
+  expect(fact(view, "Type")).toBeNull();
   expect(fact(view, "Issued")).toBe("Dec 12, 2026");
   expect(fact(view, "Created")).toBeNull();
+  expect(fact(view, "Collection")).toBeNull();
+  expect(view.getByText("Kittens")).toBeTruthy();
   expect(view.getByText("Bound to this account. It can't be sent or sold.")).toBeTruthy();
-  expect(buttons(view)).toEqual(["Share", "Remove from my wallet"]);
+  expect(buttons(view)).toEqual(["Share", "Remove from my account"]);
 });
 
-test("a ticket shows when the event starts and ends", async () => {
-  const { view } = show(token({ service: "ip-tickets", standard: "ERC1155" }), { origin: origin({ family: "ticket", window: { start: SEC(2027, 0, 9), end: SEC(2027, 0, 10) } }) });
+test("a credential is labelled a credential", () => {
+  const { view } = show(token(), { origin: origin({ family: "pop", soulbound: true }) });
+  expect(look(view)).toBe("certificate");
+  expect(view.getByText("Credential")).toBeTruthy();
+});
+
+test("a certificate shows no license, even when its metadata carries one", () => {
+  const { view } = show(token({ metadata: { name: "Loop", image: null, description: null, attributes: SHARE_ALIKE, licenseType: "CC BY-SA", commercialUse: true, ipType: null } }), { origin: origin({ family: "pop", soulbound: true }) });
+  expect(rights(view)).toBeNull();
+  expect(view.container.textContent).not.toContain("Use with credit");
+});
+
+test("a ticket reads as a ticket: its fields, a perforated stub with the event date and how many are held", async () => {
+  const { view } = show(token({ service: "ip-tickets", standard: "ERC1155", balances: [{ owner: ME, amount: "2" }] }), { origin: origin({ family: "ticket", window: { start: SEC(2027, 0, 9), end: SEC(2027, 0, 10) } }) });
   await waitFor(() => expect(fact(view, "Organized by")).toBe("Aura Farm"));
+  expect(look(view)).toBe("ticket");
   expect(fact(view, "Event")).toContain("Jan 9, 2027");
   expect(fact(view, "Ends")).toContain("Jan 10, 2027");
+  expect(fact(view, "Quantity")).toBeNull();
+  const stub = view.container.querySelector("[data-stub]")!;
+  expect(stub.textContent).toContain("Jan");
+  expect(stub.textContent).toContain("09");
+  expect(stub.textContent).toContain("Tickets2");
+  expect(view.container.querySelector(".ml-ticket-perforation")).not.toBeNull();
+});
+
+test("a ticket says where its event stands", () => {
+  const hour = 3600;
+  const now = Math.floor(Date.now() / 1000);
+  const at = (start: number, end: number) => show(token({ service: "ip-tickets", standard: "ERC1155" }), { origin: origin({ family: "ticket", window: { start, end } }) }).view;
+  expect(at(now + 24 * hour, now + 26 * hour).getByText("Upcoming")).toBeTruthy();
+  cleanup();
+  expect(at(now - hour, now + hour).getByText("Happening now")).toBeTruthy();
+  cleanup();
+  expect(at(now - 26 * hour, now - 24 * hour).getByText("Ended")).toBeTruthy();
+});
+
+test("a ticket shows no license, even when its metadata carries one", () => {
+  const { view } = show(token({ service: "ip-tickets", standard: "ERC1155", metadata: { name: "Loop", image: null, description: null, attributes: SHARE_ALIKE, licenseType: "CC BY-SA", commercialUse: true, ipType: null } }), { origin: origin({ family: "ticket" }) });
+  expect(rights(view)).toBeNull();
+  expect(view.container.textContent).not.toContain("Use with credit");
+});
+
+test("other assets keep the media-beside-facts card", () => {
+  const { view } = show(token());
+  expect(look(view)).toBeNull();
+  expect(rights(view)).not.toBeNull();
 });
 
 test("a ticket ending on its start day shows only the end time", async () => {
@@ -142,8 +193,6 @@ test("an edition held more than once shows the quantity", async () => {
   await waitFor(() => expect(fact(view, "Quantity")).toBe("3"));
 });
 
-const rights = (view: { container: HTMLElement }) => view.container.querySelector("[data-rights]");
-const terms = (view: { container: HTMLElement }) => Array.from(view.container.querySelectorAll("[data-term]")).map((li) => [li.textContent, li.getAttribute("data-term")]);
 
 test("the license reads in plain words, never as its code", () => {
   const attributes = [{ trait_type: "Commercial Use", value: "No" }, { trait_type: "Derivatives", value: "Not Allowed" }, { trait_type: "AI Policy", value: "Not Allowed" }, { trait_type: "Territory", value: "Worldwide" }];
