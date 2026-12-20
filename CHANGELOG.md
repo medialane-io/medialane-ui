@@ -1,6 +1,8 @@
 # Changelog
 
-## 0.451.0
+## [0.451.0] — 2026-12-20
+
+### Changed
 
 - Certificates are no longer labelled "Credential". `certificateLabel(service, ipType)` returns Certificate for the certificate service; for other POP items, the asset's own type from its metadata (`ipType`), or `null` when it names none. The certificate page, the portfolio card and the collection hero print no label then.
 - `CertificateDocument`'s `kind` is optional. `CertificateCollectionHero` takes a `template` token to read the type from.
