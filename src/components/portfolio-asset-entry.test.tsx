@@ -73,7 +73,8 @@ test("an asset shows its name linking to the asset, and its facts", async () => 
 test("on wide screens the media sits beside the facts, with the actions across the bottom", () => {
   const { view } = show(token());
   const top = view.getByLabelText("Loop").parentElement!;
-  expect(top.className).toContain("sm:grid-cols-2");
+  expect(top.className).toContain("sm:grid-cols-[minmax(0,44%)_minmax(0,1fr)]");
+  expect(view.container.querySelector("footer")?.textContent).toContain("Transfer");
 });
 
 test("the media is square and fills its frame, as everywhere but the asset page", () => {
@@ -84,16 +85,17 @@ test("the media is square and fills its frame, as everywhere but the asset page"
   expect(frame.innerHTML).not.toContain("object-contain");
 });
 
-test("on phones the media is a thumbnail beside the name; from sm it fills its half of the card", () => {
+test("the media fills its column: the card's width on phones, its side from sm", () => {
   const { view } = show(token());
   const frame = view.getByLabelText("Loop");
-  expect(frame.className).toContain("w-24");
-  expect(frame.className).toContain("sm:w-full");
+  expect(frame.className).toContain("w-full");
+  expect(frame.className).toContain("rounded-2xl");
 });
 
-test("the asset's type is one of its facts, in plain text", () => {
+test("the asset's type is a pill above its name, not one of its facts", () => {
   const { view } = show(token({ metadata: { name: "Loop", image: null, description: null, licenseType: null, commercialUse: null, ipType: "Photography" } }));
-  expect(fact(view, "Type")).toBe("Photography");
+  expect(fact(view, "Type")).toBeNull();
+  expect(view.getByText("Photography").className).toContain("pill");
   expect(view.container.innerHTML).not.toContain("text-brand-orange");
 });
 
@@ -202,18 +204,18 @@ test("an edition held more than once shows the quantity", async () => {
 });
 
 
-test("the license reads in plain words, never as its code", () => {
+test("the license shows by name, its terms in plain words", () => {
   const attributes = [{ trait_type: "Commercial Use", value: "No" }, { trait_type: "Derivatives", value: "Not Allowed" }, { trait_type: "AI Policy", value: "Not Allowed" }, { trait_type: "Territory", value: "Worldwide" }];
   const { view } = show(token({ metadata: { name: "Loop", image: null, description: null, attributes, licenseType: "CC BY-NC", commercialUse: false, ipType: null } }));
-  expect(rights(view)?.textContent).toContain("Free for non-commercial use with attribution.");
-  expect(view.container.textContent).not.toContain("CC BY-NC");
+  expect(rights(view)?.querySelector("p")?.textContent).toBe("Creative Commons Attribution-NonCommercial (CC BY-NC)");
+  expect(view.container.textContent).not.toContain("Free for non-commercial use with attribution.");
   expect(terms(view)).toEqual([["No commercial use", "no"], ["No remixing", "no"], ["No AI training", "no"], ["Worldwide", "place"]]);
 });
 
 test("allowed terms read as allowed, share-alike as remix under the same license", () => {
   const attributes = [{ trait_type: "Commercial Use", value: "Yes" }, { trait_type: "Derivatives", value: "Share-Alike" }, { trait_type: "AI Policy", value: "Allowed" }];
   const { view } = show(token({ metadata: { name: "Loop", image: null, description: null, attributes, licenseType: "CC BY-SA", commercialUse: true, ipType: null } }));
-  expect(rights(view)?.textContent).toContain("Use with credit under the same license.");
+  expect(rights(view)?.querySelector("p")?.textContent).toBe("Creative Commons Attribution-ShareAlike (CC BY-SA)");
   expect(terms(view)).toEqual([["Commercial use", "yes"], ["Remix with same license", "yes"], ["AI training", "yes"]]);
 });
 
@@ -238,18 +240,18 @@ test("the asset's metadata details show, license traits apart", async () => {
   expect(fact(view, "Commercial Use")).toBeNull();
 });
 
-test("the collection is one of the facts, linking to its page", async () => {
+test("the collection sits under the name, linking to its page", async () => {
   const { view } = show(token());
-  await waitFor(() => expect(fact(view, "Collection")).toBe("Kittens"));
-  expect(collectionLink(view)?.textContent).toBe("Kittens");
-  expect(view.getByRole("heading", { name: "Loop" }).parentElement?.textContent).not.toContain("Kittens");
+  await waitFor(() => expect(collectionLink(view)?.textContent).toBe("Kittens"));
+  expect(fact(view, "Collection")).toBeNull();
+  expect(view.getByRole("heading", { name: "Loop" }).nextElementSibling?.textContent).toBe("Kittens");
 });
 
 const links = (view: { container: HTMLElement }) => Array.from(view.container.querySelectorAll("footer a")).map((a) => [a.textContent, a.getAttribute("href")]);
 
 test("an asset the holder can trade has every owner action as a visible button", () => {
   const { view, calls } = show(token());
-  expect(buttons(view)).toEqual(["Share", "Sell", "Transfer", "Archive"]);
+  expect(buttons(view)).toEqual(["Sell", "Transfer", "Archive"]);
   expect(links(view)).toEqual([["Remix", "/create/remix/0xc1/7"]]);
   fireEvent.click(view.getByText("Sell"));
   fireEvent.click(view.getByText("Transfer"));
@@ -259,7 +261,7 @@ test("an asset the holder can trade has every owner action as a visible button",
 
 test("an edition can be sold and transferred, not remixed or archived", () => {
   const { view } = show(token({ standard: "ERC1155", balances: [{ owner: ME, amount: "1" }] }), { origin: origin({ family: "edition", standard: "ERC1155" }) });
-  expect(buttons(view)).toEqual(["Share", "Sell", "Transfer"]);
+  expect(buttons(view)).toEqual(["Sell", "Transfer"]);
   expect(links(view)).toEqual([]);
 });
 
@@ -268,9 +270,9 @@ test("an asset for sale shows its price beside the button that stops the sale", 
   const sale = view.container.querySelector("[data-sale]")!;
   expect(sale.textContent).toContain("For sale");
   expect(sale.textContent).toContain("12.00 USDC");
-  expect(sale.querySelector("button")?.textContent).toBe("Stop selling");
+  expect(sale.nextElementSibling?.textContent).toBe("Stop selling");
   expect(view.container.textContent).not.toContain("Listed for");
-  expect(buttons(view)).toEqual(["Share", "Stop selling", "Transfer", "Archive"]);
+  expect(buttons(view)).toEqual(["Stop selling", "Transfer", "Archive"]);
   fireEvent.click(view.getByText("Stop selling"));
   expect(calls).toEqual(["cancel 7 o1"]);
 });
