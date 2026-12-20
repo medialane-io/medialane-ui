@@ -318,6 +318,7 @@ function AssetPageView({
     if (issuer) signatures.push({ label: t("Issued by"), value: <AccountName address={issuer} link /> });
     if (issued) signatures.push({ label: t("Issued"), value: issued });
 
+    const certificateKind = certificateLabel(collection?.service ?? token.service, token.metadata?.ipType);
     return (
       <div className="relative z-0 min-h-screen">
         {token.isHidden ? <HiddenContentBanner /> : null}
@@ -327,7 +328,7 @@ function AssetPageView({
           {token.isArchived ? <div className="mx-auto max-w-6xl"><ArchivedAssetNotice /></div> : null}
 
           <CertificateDocument
-            kind={t(certificateLabel(collection?.service ?? token.service))}
+            kind={certificateKind ? t(certificateKind) : null}
             art={{ image, animationUrl: token.metadata?.animationUrl, live: isLivingRenderCollection(token.chain as Chain, token.contractAddress), alt: name }}
             name={name}
             recipient={ownerAddress ? <AccountName address={ownerAddress} link /> : null}

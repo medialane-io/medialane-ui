@@ -66,8 +66,8 @@ export function NonTransferableNote({ className }: { className?: string }) {
 }
 
 export interface CertificateDocumentProps {
-  /** Certificate or Credential, printed on top. */
-  kind: string;
+  /** Printed above the name; left out when there is none. */
+  kind?: string | null;
   art: CertificateArt;
   name: string;
   /** Who it was presented to; left out where there is no one recipient, as on the collection's page. */
@@ -110,7 +110,7 @@ export function CertificateDocument({ kind, art, name, recipient, description, s
               <ArrowUpRight className="h-4 w-4 shrink-0 text-muted-foreground transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" aria-hidden />
             </Link>
           ) : null}
-          <p className={cn(CERTIFICATE_LABEL, "text-brand-purple")}>{kind}</p>
+          {kind ? <p className={cn(CERTIFICATE_LABEL, "text-brand-purple")}>{kind}</p> : null}
           <h1 className="mt-3 text-balance font-display text-3xl font-bold leading-tight sm:text-4xl lg:text-5xl">{name}</h1>
           {recipient ? (
             <div className="mt-6">

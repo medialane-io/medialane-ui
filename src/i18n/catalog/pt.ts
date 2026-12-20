@@ -1837,7 +1837,6 @@ const pt: Catalog = {
   "Received on {date}": "Recebido em {date}",
   "Created on {date}": "Criado em {date}",
   "Received from {name} on {date}": "Recebido de {name} em {date}",
-  "Credential": "Credencial",
   "Edition": "Edição",
   "Created by": "Criado por",
   "Issued by": "Emitido por",

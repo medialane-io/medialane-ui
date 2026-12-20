@@ -1,6 +1,7 @@
 import { getService, type ApiToken } from "@medialane/sdk";
 import type { AssetFamily } from "@medialane/sdk/starknet";
 import { msg } from "../i18n/translate.js";
+import { IP_TYPE_DATA } from "../data/ip-types.js";
 
 export type AssetKind = "standard" | "edition" | "ticket" | "membership" | "pop";
 
@@ -12,12 +13,17 @@ export const ASSET_KIND_LABEL: Record<AssetKind, string> = {
   edition: msg("Edition"),
   ticket: msg("Ticket"),
   membership: msg("Membership"),
-  pop: msg("Credential"),
+  pop: msg("Certificate"),
 };
 
-/** What a certificate is called, by the service that issued it. */
-export function certificateLabel(service: string | null | undefined): string {
-  return service === "certificate-emission" ? msg("Certificate") : msg("Credential");
+/**
+ * The label printed above a certificate's name: Certificate when the certificate service issued it; otherwise the asset's
+ * own type from its metadata, since these can be any kind of asset; nothing when the metadata names no type.
+ */
+export function certificateLabel(service: string | null | undefined, ipType?: string | null): string | null {
+  if (service === "certificate-emission") return msg("Certificate");
+  if (!ipType) return null;
+  return IP_TYPE_DATA.find((type) => type.label === ipType || type.apiValue === ipType)?.label ?? null;
 }
 
 export function detectAssetKind(service: string | null | undefined, standard: string | null | undefined): AssetKind {

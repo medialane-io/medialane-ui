@@ -23,12 +23,14 @@ import { useFormat } from "../i18n/use-format.js";
  * A certificate collection's own page header: the certificate every recipient holds, as a document — its kind, art, name,
  * what it is for, who issues it and how many have received it — closing with the collection's action, such as claiming.
  */
-export function CertificateCollectionHero({ collection, children }: { collection: ApiCollection; children?: ReactNode }) {
+export function CertificateCollectionHero({ collection, template, children }: { collection: ApiCollection; template?: ApiToken | null; children?: ReactNode }) {
   const t = useT();
   const format = useFormat();
   const resolveImage = useImageUrl();
   const image = resolveImage(collection.image) ?? null;
   const name = collection.name ?? t("Certificate");
+  // Every certificate in the collection is alike, so one of them says what type of asset they are.
+  const kind = certificateLabel(collection.service, template?.metadata?.ipType);
   const signatures: CertificateLine[] = [];
   if (collection.owner) signatures.push({ label: t("Issued by"), value: <AccountName address={collection.owner} link /> });
   if (collection.totalSupply != null) signatures.push({ label: t("Recipients"), value: format.number(collection.totalSupply) });
@@ -37,7 +39,7 @@ export function CertificateCollectionHero({ collection, children }: { collection
     <div>
       <PageBackdrop image={image} />
       <CertificateDocument
-        kind={t(certificateLabel(collection.service))}
+        kind={kind ? t(kind) : null}
         art={{ image, alt: name }}
         name={name}
         description={collection.description}

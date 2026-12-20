@@ -129,8 +129,9 @@ export function PortfolioAssetEntry({ token, holder, origin, actions }: Portfoli
   const dateTime = (seconds: number) => format.dateTime(seconds * 1000, { day: "numeric", month: "short", year: "numeric", hour: "numeric", minute: "2-digit" });
 
   const ipType = IP_TYPE_CONFIG.find((c) => c.label === token.metadata?.ipType || c.apiValue === token.metadata?.ipType);
+  const certificateKind = pop ? certificateLabel(token.service, token.metadata?.ipType) : null;
   const type = pop
-    ? t(certificateLabel(token.service))
+    ? certificateKind && t(certificateKind)
     : family && KIND[family]
       ? t(KIND[family]!)
       : ipType
