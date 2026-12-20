@@ -6,7 +6,7 @@ import { NonTransferableNote, SignatureLine } from "./certificate-document.js";
 import { EntryMedia, EntryTitle, FactList, LABEL, ShareButton, type EntryCommon, type Row } from "./portfolio-entry-parts.js";
 
 export interface CertificateLayoutProps extends EntryCommon {
-  /** Certificate or Credential, printed on top. */
+  /** Certificate, or the asset's own type, printed on top; left out when there is none. */
   kind: string | null;
   collection: ReactNode;
   /** Who issued it and when, each on its signature line. */

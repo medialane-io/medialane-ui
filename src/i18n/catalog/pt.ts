@@ -1837,7 +1837,6 @@ const pt: Catalog = {
   "Received on {date}": "Recebido em {date}",
   "Created on {date}": "Criado em {date}",
   "Received from {name} on {date}": "Recebido de {name} em {date}",
-  "Credential": "Credencial",
   "Edition": "Edição",
   "Created by": "Criado por",
   "Issued by": "Emitido por",
@@ -1870,6 +1869,10 @@ const pt: Catalog = {
   "Immutable asset": "Ativo imutável",
   "A soulbound certificate is permanent on the account it was issued": "Um certificado soulbound é permanente na conta para a qual foi emitido",
   "Certificates": "Certificados",
+  "Soulbound": "Soulbound",
+  "Permanent": "Permanente",
+  "No. {id} of {total}": "Nº {id} de {total}",
+  "No. {id}": "Nº {id}",
 };
 
 export default pt;

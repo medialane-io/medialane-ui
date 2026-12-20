@@ -138,9 +138,11 @@ test("a certificate collection shows the certificate itself, then Overview, Cert
   expect(queryByText("Soulbound")).toBeNull();
 });
 
-test("a credential collection is labelled a credential", async () => {
-  const { findByText } = renderPage(collection({ service: "pop-protocol", owner: "0xa11ce" }), [owned("1", "0xa1")], null);
-  expect(await findByText("Credential")).toBeTruthy();
+test("a POP collection is labelled with its certificates' own type", async () => {
+  const typed = { ...owned("1", "0xa1"), metadata: { name: "Hero 1", image: null, attributes: [], ipType: "Photography" } } as unknown as ApiToken;
+  const { findByText, queryByText } = renderPage(collection({ service: "pop-protocol", owner: "0xa11ce" }), [typed], null);
+  expect(await findByText("Photography")).toBeTruthy();
+  expect(queryByText("Credential")).toBeNull();
 });
 
 test("a certificate collection no one has received yet says so", async () => {

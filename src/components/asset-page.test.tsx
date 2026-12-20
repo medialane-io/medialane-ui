@@ -100,10 +100,13 @@ test("a ticket shows its ticket panel", async () => {
 
 const look = (view: { container: HTMLElement }) => view.container.querySelector("[data-look=certificate]");
 
-test("a credential's page reads as a certificate, with no market or collection strip, and its metadata and license in Overview", async () => {
-  const view = renderPage(token({ metadata: { name: "Stones", description: "We could be heroes", image: null, attributes: [{ trait_type: "License", value: "CC BY-SA" }, { trait_type: "Commercial Use", value: "Yes" }] } } as never), collection({ service: "pop-protocol" }));
+test("a POP item's page reads as a certificate labelled with the asset's own type, with no market or collection strip, and its metadata and license in Overview", async () => {
+  const view = renderPage(token({ metadata: { name: "Stones", description: "We could be heroes", image: null, ipType: "Art", attributes: [{ trait_type: "License", value: "CC BY-SA" }, { trait_type: "Commercial Use", value: "Yes" }] } } as never), collection({ service: "pop-protocol" }));
   await waitFor(() => expect(look(view)).not.toBeNull());
-  expect(view.getByText("Credential")).toBeTruthy();
+  expect(view.getByText("Art")).toBeTruthy();
+  expect(view.container.textContent).toContain("Soulbound • Permanent •");
+  expect(view.container.textContent).toMatch(/No\. \d+/);
+  expect(view.queryByText("Credential")).toBeNull();
   expect(view.getByRole("heading", { level: 1 }).textContent).toBe("Stones");
   expect(view.getByText("We could be heroes")).toBeTruthy();
   expect(view.getByText("Presented to")).toBeTruthy();

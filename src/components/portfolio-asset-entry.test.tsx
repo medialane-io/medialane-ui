@@ -123,10 +123,14 @@ test("a received certificate reads as a certificate: its kind on top, issuer and
   expect(buttons(view)).toEqual(["Share", "Remove from my account"]);
 });
 
-test("a credential is labelled a credential", () => {
-  const { view } = show(token(), { origin: origin({ family: "pop", soulbound: true }) });
-  expect(look(view)).toBe("certificate");
-  expect(view.getByText("Credential")).toBeTruthy();
+test("a POP item is labelled with the asset's own type, and with nothing when it names none", () => {
+  const typed = show(token({ metadata: { name: "Loop", image: null, description: null, attributes: [], ipType: "Audio" } }), { origin: origin({ family: "pop", soulbound: true }) });
+  expect(look(typed.view)).toBe("certificate");
+  expect(typed.view.getByText("Audio")).toBeTruthy();
+  typed.view.unmount();
+  const untyped = show(token({ metadata: { name: "Loop", image: null, description: null, attributes: [], ipType: null } }), { origin: origin({ family: "pop", soulbound: true }) });
+  expect(look(untyped.view)).toBe("certificate");
+  expect(untyped.view.queryByText("Credential")).toBeNull();
 });
 
 test("a certificate shows no license, even when its metadata carries one", () => {

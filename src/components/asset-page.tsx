@@ -15,7 +15,7 @@ import { AssetMarketplacePanel } from "./asset-marketplace-panel.js";
 import { AssetOwnersPanel } from "./asset-owners-panel.js";
 import { AssetCollectionBar } from "./asset-collection-bar.js";
 import { AccountName, ArrivalLine, AssetOriginLine } from "./asset-origin-line.js";
-import { CertificateDocument, NonTransferableNote, type CertificateLine } from "./certificate-document.js";
+import { CertificateDocument, type CertificateLine } from "./certificate-document.js";
 import { useAssetOrigin } from "../utils/use-asset-origin.js";
 import { AssetOverviewContent } from "./asset-overview-content.js";
 import { AssetMarketsTab } from "./asset-markets-tab.js";
@@ -48,7 +48,7 @@ import { EXPLORER_URL } from "../utils/explorer-url.js";
 import { profileHref } from "@medialane/sdk";
 import { useImageUrl } from "../utils/use-image-url.js";
 import { useLocale, useT } from "../i18n/provider.js";
-import { formatDate } from "../i18n/format.js";
+import { formatDate, formatNumber } from "../i18n/format.js";
 import { useAssetMarketActions } from "./marketplace/asset-market-actions.js";
 
 
@@ -318,6 +318,7 @@ function AssetPageView({
     if (issuer) signatures.push({ label: t("Issued by"), value: <AccountName address={issuer} link /> });
     if (issued) signatures.push({ label: t("Issued"), value: issued });
 
+    const certificateKind = certificateLabel(collection?.service ?? token.service, token.metadata?.ipType);
     return (
       <div className="relative z-0 min-h-screen">
         {token.isHidden ? <HiddenContentBanner /> : null}
@@ -327,19 +328,15 @@ function AssetPageView({
           {token.isArchived ? <div className="mx-auto max-w-6xl"><ArchivedAssetNotice /></div> : null}
 
           <CertificateDocument
-            kind={t(certificateLabel(collection?.service ?? token.service))}
+            kind={certificateKind ? t(certificateKind) : null}
             art={{ image, animationUrl: token.metadata?.animationUrl, live: isLivingRenderCollection(token.chain as Chain, token.contractAddress), alt: name }}
             name={name}
             recipient={ownerAddress ? <AccountName address={ownerAddress} link /> : null}
             description={description}
             signatures={signatures}
             issuer={{ name: publisherName, image: resolveImage(collection?.image) ?? null, href: collectionHref("STARKNET", contract) }}
-            footnote={
-              <>
-                {arrival ? <ArrivalLine arrival={arrival} className="mb-3 text-xs text-muted-foreground" /> : null}
-                <NonTransferableNote className="max-w-sm text-left" />
-              </>
-            }
+            serial={collection?.totalSupply ? t("No. {id} of {total}", { id: token.tokenId, total: formatNumber(collection.totalSupply, locale) }) : t("No. {id}", { id: token.tokenId })}
+            footnote={arrival ? <ArrivalLine arrival={arrival} className="text-xs text-muted-foreground" /> : null}
           />
 
           <div className="mx-auto flex max-w-6xl justify-end">
