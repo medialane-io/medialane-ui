@@ -220,7 +220,11 @@ export function PortfolioAssetEntry({ token, holder, origin, actions }: Portfoli
               {t("Archive")}
             </ActionButton>
           )}
-          {canRemove && <PopBurnButton collectionAddress={token.contractAddress} tokenId={token.tokenId} />}
+          {canRemove && (
+            <div className="col-span-2 flex justify-end sm:ml-auto">
+              <PopBurnButton collectionAddress={token.contractAddress} tokenId={token.tokenId} />
+            </div>
+          )}
         </div>
       )}
     </>
@@ -240,7 +244,7 @@ export function PortfolioAssetEntry({ token, holder, origin, actions }: Portfoli
 
   if (pop) {
     const signatures = [by, made].filter((row): row is Row => !!row);
-    return <CertificateLayout {...common} kind={type} collection={collection} signatures={signatures} extras={extras} more={more} bound={bound} />;
+    return <CertificateLayout {...common} kind={type} serial={t("No. {id}", { id: token.tokenId })} collection={collection} signatures={signatures} extras={extras} more={more} bound={bound} />;
   }
 
   if (ticket) {
