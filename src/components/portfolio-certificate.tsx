@@ -59,7 +59,7 @@ export function CertificateLayout({ media, archived, actions, kind, serial, coll
         </div>
       </div>
       {bound && <NonTransferableNote className="px-4 sm:px-5" />}
-      {actions && <footer className="p-3 pt-2 sm:px-5 sm:pb-4">{actions}</footer>}
+      {actions && <footer className="px-4 pb-4 pt-3 sm:px-5 sm:pb-5">{actions}</footer>}
     </article>
   );
 }

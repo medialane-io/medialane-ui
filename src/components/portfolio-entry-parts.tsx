@@ -1,9 +1,10 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
-import { Archive, Ban, Check, Globe, Loader2, Share2 } from "lucide-react";
+import { Archive, Check, Loader2, Share2 } from "lucide-react";
 import Link from "./link.js";
 import { AnimatedTokenMedia } from "./animated-token-media.js";
+import { Pill } from "./panel.js";
 import { CERTIFICATE_LABEL } from "./certificate-document.js";
 import { cn } from "../utils/cn.js";
 import { shareOrCopy } from "../utils/share.js";
@@ -99,15 +100,15 @@ export function ShareButton({ href, name }: { href: string; name: string }) {
   );
 }
 
-/** Facts as label and value on one line. */
+/** Facts in two columns, each a small-caps label over its value, as on the asset page's Overview. */
 export function FactList({ rows, className }: { rows: Row[]; className?: string }) {
   if (rows.length === 0) return null;
   return (
-    <dl className={cn("space-y-2 text-sm", className)}>
+    <dl className={cn("grid grid-cols-2 gap-x-4 gap-y-3 text-sm", className)}>
       {rows.map((row) => (
-        <div key={row.label} className="flex min-w-0 items-baseline justify-between gap-4">
-          <dt className="shrink-0 text-muted-foreground">{row.label}</dt>
-          <dd className="min-w-0 truncate text-right font-medium">{row.value}</dd>
+        <div key={row.label} className="min-w-0">
+          <dt className={cn(LABEL, "text-muted-foreground")}>{row.label}</dt>
+          <dd className="mt-1 truncate font-medium">{row.value}</dd>
         </div>
       ))}
     </dl>
@@ -125,26 +126,22 @@ export function MoreDetails({ href, count }: { href: string; count: number }) {
   );
 }
 
-const TERM_ICON = { yes: Check, no: Ban, place: Globe } as const;
-
-/** What the license lets others do, in plain words. */
+/** The license by name, then what it lets others do, each term in a pill, the ones it rules out muted. */
 export function RightsSection({ rights, terms, className }: { rights: string; terms: Term[]; className?: string }) {
   const t = useT();
   return (
     <section data-rights className={className}>
-      <h4 className="text-sm text-muted-foreground">{t("Rights")}</h4>
-      <p className="mt-1 text-sm font-medium leading-snug">{rights}</p>
+      <h4 className={cn(LABEL, "text-muted-foreground")}>{t("Rights")}</h4>
+      <p className="mt-1.5 text-sm font-medium leading-snug">{rights}</p>
       {terms.length > 0 && (
-        <ul className="mt-3 grid grid-cols-2 gap-x-3 gap-y-2 text-xs">
-          {terms.map((term) => {
-            const Icon = TERM_ICON[term.state];
-            return (
-              <li key={term.label} data-term={term.state} className={cn("flex min-w-0 items-start gap-1.5 leading-4", term.state === "no" ? "text-muted-foreground" : "text-foreground")}>
-                <Icon className={cn("h-3.5 w-3.5 shrink-0", term.state === "no" && "opacity-70")} aria-hidden />
-                <span className="min-w-0 break-words">{term.state === "place" ? term.label : t(term.label)}</span>
-              </li>
-            );
-          })}
+        <ul className="mt-3 flex flex-wrap gap-1.5">
+          {terms.map((term) => (
+            <li key={term.label} data-term={term.state}>
+              <Pill className={cn("whitespace-nowrap bg-muted", term.state !== "no" && "text-foreground")}>
+                {term.state === "place" ? term.label : t(term.label)}
+              </Pill>
+            </li>
+          ))}
         </ul>
       )}
     </section>

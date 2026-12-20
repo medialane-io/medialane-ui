@@ -12,6 +12,7 @@ import { CurrencyIcon } from "./currency-icon.js";
 import { IP_TYPE_CONFIG } from "./ip-type-badge.js";
 import { PopBurnButton } from "./pop-burn-button.js";
 import { NonTransferableNote } from "./certificate-document.js";
+import { Pill } from "./panel.js";
 import { CertificateLayout } from "./portfolio-certificate.js";
 import { TicketLayout } from "./portfolio-ticket.js";
 import {
@@ -21,14 +22,13 @@ import {
   FactList,
   MoreDetails,
   RightsSection,
-  ShareButton,
   type EntryCommon,
   type EntryMediaProps,
   type Row,
   type Term,
 } from "./portfolio-entry-parts.js";
 import type { PortfolioAssetActions } from "./marketplace/portfolio-actions.js";
-import { LICENSE_TYPES } from "../data/ip.js";
+import { licenseName } from "../data/ip.js";
 import { isLivingRenderCollection } from "../data/living-render-collections.js";
 import { assetAttributes } from "../utils/asset-attributes.js";
 import { windowStatus } from "../utils/event-window.js";
@@ -37,7 +37,6 @@ import { useCollectionProfile } from "../utils/use-profiles.js";
 import { useGatedContent } from "../utils/use-gated-content.js";
 import { isSameAddress } from "../utils/same-address.js";
 import { certificateLabel, isRemixable, isSoulbound, tokenKind } from "../utils/token-kind.js";
-import { licenseSummary } from "../utils/license-summary.js";
 import { readLicense, type License } from "../utils/license.js";
 import { tokenSale } from "../utils/orders.js";
 import { useImageUrl } from "../utils/use-image-url.js";
@@ -90,8 +89,6 @@ export interface PortfolioAssetEntryProps {
   origin: AssetOrigin | null;
   actions?: Pick<PortfolioAssetActions, "list" | "transfer" | "cancel" | "archive">;
 }
-
-const BUTTON = "flex-1 min-w-0 px-2";
 
 /**
  * An owned asset as a card, laid out by what it is. A certificate or credential reads as a certificate and a ticket as a ticket
@@ -177,57 +174,53 @@ export function PortfolioAssetEntry({ token, holder, origin, actions }: Portfoli
   const canRemix = owner && isRemixable(tokenKind(token), family);
   const canArchive = tradable && !!actions?.archive && token.standard === "ERC721";
   const canRemove = owner && pop;
-  const hasButtons = canSell || tradable || canRemix || canArchive || canRemove;
+  const hasButtons = !!sale || canSell || tradable || canRemix || canArchive || canRemove;
 
   const ownerActions = owner && (sale?.price.formatted || hasButtons) && (
-    <>
+    <div className="grid grid-cols-2 items-center gap-2 sm:flex sm:flex-wrap sm:justify-end">
       {sale?.price.formatted && (
-        <div data-sale className="flex items-center justify-between gap-3">
-          <p className="min-w-0 text-sm">
-            <span className="text-muted-foreground">{t("For sale")}</span>
-            <span className="ml-2 inline-flex items-center gap-1.5 align-bottom font-semibold">
-              <CurrencyIcon symbol={sale.price.currency} size={14} />
-              {formatDisplayPrice(`${sale.price.formatted} ${sale.price.currency ?? ""}`.trim(), locale)}
-            </span>
-          </p>
-          <ActionButton small icon={<XCircle className="h-4 w-4" aria-hidden />} className="shrink-0" onClick={() => actions!.cancel(token, sale)}>
-            {t("Stop selling")}
-          </ActionButton>
+        <p data-sale className="col-span-2 min-w-0 text-sm sm:mr-auto">
+          <span className="text-muted-foreground">{t("For sale")}</span>
+          <span className="ml-2 inline-flex items-center gap-1.5 align-bottom font-semibold">
+            <CurrencyIcon symbol={sale.price.currency} size={14} />
+            {formatDisplayPrice(`${sale.price.formatted} ${sale.price.currency ?? ""}`.trim(), locale)}
+          </span>
+        </p>
+      )}
+      {sale && (
+        <ActionButton small icon={<XCircle className="h-4 w-4" aria-hidden />} onClick={() => actions!.cancel(token, sale)}>
+          {t("Stop selling")}
+        </ActionButton>
+      )}
+      {canSell && (
+        <ActionButton ring small icon={<Tag className="h-4 w-4" aria-hidden />} onClick={() => actions!.list(token)}>
+          {t("Sell")}
+        </ActionButton>
+      )}
+      {tradable && (
+        <ActionButton small icon={<ArrowRightLeft className="h-4 w-4" aria-hidden />} onClick={() => actions!.transfer(token)}>
+          {t("Transfer")}
+        </ActionButton>
+      )}
+      {canRemix && (
+        <ActionButton small asChild>
+          <Link href={`/create/remix/${token.contractAddress}/${token.tokenId}`}>
+            <GitBranch className="h-4 w-4" aria-hidden />
+            {t("Remix")}
+          </Link>
+        </ActionButton>
+      )}
+      {canArchive && (
+        <ActionButton small icon={<Archive className="h-4 w-4" aria-hidden />} onClick={() => actions!.archive!(token)}>
+          {t("Archive")}
+        </ActionButton>
+      )}
+      {canRemove && (
+        <div className="col-span-2 flex justify-end">
+          <PopBurnButton collectionAddress={token.contractAddress} tokenId={token.tokenId} />
         </div>
       )}
-      {hasButtons && (
-        <div className="grid grid-cols-2 gap-2 sm:flex">
-          {canSell && (
-            <ActionButton ring small icon={<Tag className="h-4 w-4" aria-hidden />} className={BUTTON} onClick={() => actions!.list(token)}>
-              {t("Sell")}
-            </ActionButton>
-          )}
-          {tradable && (
-            <ActionButton small icon={<ArrowRightLeft className="h-4 w-4" aria-hidden />} className={BUTTON} onClick={() => actions!.transfer(token)}>
-              {t("Transfer")}
-            </ActionButton>
-          )}
-          {canRemix && (
-            <ActionButton small asChild className={BUTTON}>
-              <Link href={`/create/remix/${token.contractAddress}/${token.tokenId}`}>
-                <GitBranch className="h-4 w-4" aria-hidden />
-                {t("Remix")}
-              </Link>
-            </ActionButton>
-          )}
-          {canArchive && (
-            <ActionButton small icon={<Archive className="h-4 w-4" aria-hidden />} className={BUTTON} onClick={() => actions!.archive!(token)}>
-              {t("Archive")}
-            </ActionButton>
-          )}
-          {canRemove && (
-            <div className="col-span-2 flex justify-end sm:ml-auto">
-              <PopBurnButton collectionAddress={token.contractAddress} tokenId={token.tokenId} />
-            </div>
-          )}
-        </div>
-      )}
-    </>
+    </div>
   );
 
   const media: EntryMediaProps = {
@@ -261,20 +254,21 @@ export function PortfolioAssetEntry({ token, holder, origin, actions }: Portfoli
   }
 
   const license = readLicense(attributes, token.metadata?.licenseType);
-  const custom = !license.type || license.type === "Custom";
-  const named = LICENSE_TYPES.find((l) => l.value === license.type && !custom);
-  const rights = named ? t(named.description) : (!custom ? license.type : null) ?? licenseSummary(attributes) ?? t("No license terms set");
+  const terms = licenseTerms(license);
+  /** The license by name, as the asset page names it; terms without a named license are a custom one. */
+  const rights = license.type ? t(licenseName(license.type)) : terms.length > 0 ? t("Custom license") : t("No license terms set");
   const rows: Row[] = [];
-  if (type) rows.push({ label: t("Type"), value: type });
-  if (collection) rows.push({ label: t("Collection"), value: collection });
   if (by) rows.push(by);
   if (made) rows.push(made);
   rows.push(...extras);
 
-  return <AssetLayout {...common} rows={rows} more={more} rights={rights} terms={licenseTerms(license)} bound={bound} />;
+  return <AssetLayout {...common} kind={type} collection={collection} rows={rows} more={more} rights={rights} terms={terms} bound={bound} />;
 }
 
 interface AssetLayoutProps extends EntryCommon {
+  /** The asset's type or kind, in a pill above its name; left out when there is none. */
+  kind: string | null;
+  collection: ReactNode;
   rows: Row[];
   more: ReactNode;
   rights: string;
@@ -282,53 +276,47 @@ interface AssetLayoutProps extends EntryCommon {
   bound: boolean;
 }
 
-/** Any other asset: the square media beside its facts and rights; on phones a thumbnail beside the name. */
-function AssetLayout({ media, archived, actions, rows, more, rights, terms, bound }: AssetLayoutProps) {
+/**
+ * Any other asset, built like the certificate card: its art large on one side, and on the other its type, name and collection,
+ * its facts and its rights. On phones the art sits on top. Sharing is on its page.
+ */
+function AssetLayout({ media, archived, actions, kind, collection, rows, more, rights, terms, bound }: AssetLayoutProps) {
   return (
-    <article className="flex min-w-0 flex-col overflow-hidden rounded-2xl border border-border/60 bg-card">
-      <div className="grid flex-1 grid-cols-[6rem_minmax(0,1fr)] gap-x-3 p-3 sm:grid-cols-2 sm:grid-rows-[auto_1fr] sm:gap-x-0 sm:p-0">
-        <EntryMedia
-          {...media}
-          className="aspect-square w-24 self-start rounded-xl sm:row-span-2 sm:w-full sm:rounded-none"
-          sizes="(max-width: 640px) 96px, (max-width: 1024px) 50vw, 25vw"
-        />
-
-        <header className="flex min-w-0 items-start gap-2 sm:px-5 sm:pt-5">
-          <div className="min-w-0 flex-1">
-            {archived && <ArchivedLabel />}
-            <EntryTitle href={media.href} name={media.name} className="text-lg" />
-          </div>
-          {!archived && <ShareButton href={media.href} name={media.name} />}
-        </header>
-
-        <div className="col-span-2 min-w-0 pt-3 sm:col-span-1 sm:col-start-2 sm:px-5 sm:pb-5">
-          <FactList rows={rows} />
+    <article className="flex min-w-0 flex-col overflow-hidden rounded-3xl border border-border/60 bg-card">
+      <div className="grid flex-1 gap-5 p-4 sm:grid-cols-[minmax(0,44%)_minmax(0,1fr)] sm:gap-6 sm:p-5">
+        <EntryMedia {...media} className="aspect-square w-full rounded-2xl" sizes="(max-width: 640px) 100vw, (max-width: 1024px) 44vw, 22vw" />
+        <div className="flex min-w-0 flex-col sm:py-1">
+          {archived && <ArchivedLabel />}
+          {kind && <Pill className="bg-muted font-semibold">{kind}</Pill>}
+          <EntryTitle href={media.href} name={media.name} className="mt-2 text-balance font-display text-2xl" />
+          {collection && <p className="mt-1 min-w-0 truncate text-sm text-muted-foreground">{collection}</p>}
+          <FactList rows={rows} className="mt-5" />
           {more}
-          <RightsSection rights={rights} terms={terms} className="mt-4 border-t border-border/60 pt-4" />
+          <RightsSection rights={rights} terms={terms} className="mt-5 border-t border-border/60 pt-4" />
           {bound && <NonTransferableNote className="mt-4" />}
         </div>
       </div>
-
-      {actions && <footer className="space-y-3 border-t border-border/60 p-3 sm:px-5 sm:py-4">{actions}</footer>}
+      {actions && <footer className="px-4 pb-4 sm:px-5 sm:pb-5">{actions}</footer>}
     </article>
   );
 }
 
 export function PortfolioAssetEntrySkeleton() {
   return (
-    <div className="flex flex-col overflow-hidden rounded-2xl border border-border/60 bg-card">
-      <div className="grid grid-cols-[6rem_minmax(0,1fr)] gap-x-3 p-3 sm:grid-cols-2 sm:gap-x-0 sm:p-0">
-        <div className="aspect-square w-24 animate-pulse rounded-xl bg-foreground/[0.05] sm:w-full sm:rounded-none" />
-        <div className="space-y-3 sm:p-5">
-          <div className="h-5 w-2/3 animate-pulse rounded bg-muted" />
-          <div className="h-4 w-full animate-pulse rounded bg-muted" />
+    <div className="flex flex-col overflow-hidden rounded-3xl border border-border/60 bg-card">
+      <div className="grid gap-5 p-4 sm:grid-cols-[minmax(0,44%)_minmax(0,1fr)] sm:gap-6 sm:p-5">
+        <div className="aspect-square w-full animate-pulse rounded-2xl bg-foreground/[0.05]" />
+        <div className="space-y-3 sm:py-1">
+          <div className="h-6 w-20 animate-pulse rounded-full bg-muted" />
+          <div className="h-7 w-2/3 animate-pulse rounded bg-muted" />
+          <div className="h-4 w-1/3 animate-pulse rounded bg-muted" />
           <div className="h-4 w-full animate-pulse rounded bg-muted" />
           <div className="h-4 w-1/2 animate-pulse rounded bg-muted" />
         </div>
       </div>
-      <div className="flex gap-2 border-t border-border/60 p-3 sm:px-5 sm:py-4">
-        <div className="h-10 flex-1 animate-pulse rounded-xl bg-muted" />
-        <div className="h-10 flex-1 animate-pulse rounded-xl bg-muted" />
+      <div className="flex justify-end gap-2 px-4 pb-4 sm:px-5 sm:pb-5">
+        <div className="h-10 w-24 animate-pulse rounded-xl bg-muted" />
+        <div className="h-10 w-24 animate-pulse rounded-xl bg-muted" />
       </div>
     </div>
   );

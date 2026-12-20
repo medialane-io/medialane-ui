@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.455.0] — 2026-12-20
+
+### Changed
+
+- The portfolio asset card is built like the certificate card: the art inset in a 44% column (full width on phones), the type in a `Pill` above the name, the collection under it, the facts in two columns of small-caps labels over values, then the rights. Type and Collection are no longer fact rows.
+- Rights shows the license by name (`licenseName`), as the asset page does; terms without a named license read "Custom license". Each term is a `Pill`, the ruled-out ones muted, with no icons.
+- `FactList` lays facts out in two columns, small-caps label over value; this applies to the certificate card's extra facts too.
+- Owner actions sit in one row at the right with the price at its start; on phones they form a two-column grid. Buttons no longer stretch.
+- The asset card drops its Share button; sharing is on the asset page.
+
 ## [0.454.0] — 2026-12-20
 
 ### Changed

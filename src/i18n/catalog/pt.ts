@@ -1860,7 +1860,6 @@ const pt: Catalog = {
   "Remix with same license": "Remix com a mesma licença",
   "Remixing": "Remix permitido",
   "Stop selling": "Parar de vender",
-  "Type": "Tipo",
   "Certificates appear here once issued.": "Os certificados aparecem aqui assim que forem emitidos.",
   "No recipients yet": "Ainda sem destinatários",
   "Non-transferable": "Intransferível",
