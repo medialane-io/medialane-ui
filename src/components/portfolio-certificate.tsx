@@ -23,7 +23,7 @@ export interface CertificateLayoutProps extends EntryCommon {
 export function CertificateLayout({ media, archived, actions, kind, collection, signatures, extras, more, bound }: CertificateLayoutProps) {
   return (
     <article data-look="certificate" className="ml-certificate-frame flex min-w-0 flex-col overflow-hidden rounded-2xl">
-      <div className="panel relative m-2 flex flex-1 flex-col items-center justify-center border border-border/60 px-5 pb-6 pt-5 text-center sm:m-3 sm:px-8">
+      <div className="relative flex flex-1 flex-col items-center justify-center px-5 pb-6 pt-5 text-center sm:px-8">
         {!archived && (
           <div className="absolute right-3 top-3">
             <ShareButton href={media.href} name={media.name} />

@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.452.0] — 2026-12-20
+
+### Changed
+
+- Certificate pages use the page's full width like every other page: `CertificateDocument` and the asset page's certificate layout drop `max-w-6xl`. The art column is capped at `80vh` and the text column at `max-w-3xl`.
+- The certificate has one border, its brand-gradient frame: the inner panel border and fine rule are removed from `CertificateDocument` and the portfolio certificate card.
+- `certificateLabel` ignores the default `NFT` type, so a certificate is never labelled NFT.
+
 ## [0.451.0] — 2026-12-20
 
 ### Changed

@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 import type { ApiToken } from "@medialane/sdk";
-import { isSoulbound, tokenKind } from "./token-kind.js";
+import { certificateLabel, isSoulbound, tokenKind } from "./token-kind.js";
 
 const token = (service?: string | null, standard = "ERC721") =>
   ({ contractAddress: "0xc1", tokenId: "1", standard, ...(service === undefined ? {} : { service }) }) as unknown as ApiToken;
@@ -31,4 +31,11 @@ test("only works can be remixed: not editions, tickets, memberships, credentials
   expect(isRemixable("standard", "license")).toBe(false);
   expect(isRemixable("standard", "pop")).toBe(false);
   for (const kind of ["edition", "ticket", "membership", "pop"] as const) expect(isRemixable(kind)).toBe(false);
+});
+
+test("a certificate is labelled Certificate by its service, otherwise by its own type, never by the default NFT", () => {
+  expect(certificateLabel("certificate-emission", "NFT")).toBe("Certificate");
+  expect(certificateLabel("pop-protocol", "Art")).toBe("Art");
+  expect(certificateLabel("pop-protocol", "NFT")).toBeNull();
+  expect(certificateLabel("pop-protocol", null)).toBeNull();
 });
