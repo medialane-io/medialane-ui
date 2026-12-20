@@ -1873,6 +1873,7 @@ const pt: Catalog = {
   "Permanent": "Permanente",
   "No. {id} of {total}": "Nº {id} de {total}",
   "No. {id}": "Nº {id}",
+  "Certificate collection": "Coleção de certificados",
 };
 
 export default pt;

@@ -121,7 +121,7 @@ test("a certificate collection shows the certificate itself, then Overview, Cert
   expect(Array.from(container.querySelectorAll('[role="tab"]')).map((tab) => tab.textContent)).toEqual(["Overview", "Certificates (2)", "Provenance"]);
   expect(container.querySelector('[role="tab"][data-state="active"]')?.textContent).toBe("Overview");
   expect(container.querySelector("[data-look=certificate]")).not.toBeNull();
-  expect(getByText("Certificate")).toBeTruthy();
+  expect(getByText("Certificate collection")).toBeTruthy();
   expect(getByText("For gamers who write.")).toBeTruthy();
   expect(getAllByText("Issued by").length).toBeGreaterThan(0);
   expect(getByText("Immutable asset")).toBeTruthy();
@@ -138,10 +138,9 @@ test("a certificate collection shows the certificate itself, then Overview, Cert
   expect(queryByText("Soulbound")).toBeNull();
 });
 
-test("a POP collection is labelled with its certificates' own type", async () => {
-  const typed = { ...owned("1", "0xa1"), metadata: { name: "Hero 1", image: null, attributes: [], ipType: "Photography" } } as unknown as ApiToken;
-  const { findByText, queryByText } = renderPage(collection({ service: "pop-protocol", owner: "0xa11ce" }), [typed], null);
-  expect(await findByText("Photography")).toBeTruthy();
+test("every certificate collection says it is a collection of certificates", async () => {
+  const { findByText, queryByText } = renderPage(collection({ service: "pop-protocol", owner: "0xa11ce" }), [owned("1", "0xa1")], null);
+  expect(await findByText("Certificate collection")).toBeTruthy();
   expect(queryByText("Credential")).toBeNull();
 });
 
