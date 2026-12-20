@@ -325,7 +325,7 @@ function AssetPageView({
         <PageBackdrop image={image} />
 
         <PageContainer className="pt-20 pb-8 space-y-6">
-          {token.isArchived ? <div className="mx-auto max-w-6xl"><ArchivedAssetNotice /></div> : null}
+          {token.isArchived ? <ArchivedAssetNotice /> : null}
 
           <CertificateDocument
             kind={certificateKind ? t(certificateKind) : null}
@@ -339,7 +339,7 @@ function AssetPageView({
             footnote={arrival ? <ArrivalLine arrival={arrival} className="text-xs text-muted-foreground" /> : null}
           />
 
-          <div className="mx-auto flex max-w-6xl justify-end">
+          <div className="flex justify-end">
             <div className="-mr-3">
               <AssetUtilityIcons
                 contractExplorerHref={`${EXPLORER_URL}/contract/${token.contractAddress}`}
@@ -349,13 +349,9 @@ function AssetPageView({
             </div>
           </div>
 
-          {market.isOwner && !token.isArchived ? (
-            <div className="mx-auto max-w-6xl">
-              <PopBurnButton collectionAddress={contract} tokenId={tokenId} />
-            </div>
-          ) : null}
+          {market.isOwner && !token.isArchived ? <PopBurnButton collectionAddress={contract} tokenId={tokenId} /> : null}
 
-          <Tabs defaultValue="overview" className="mx-auto max-w-6xl pt-2">
+          <Tabs defaultValue="overview" className="pt-2">
             <TabsList>
               <TabsTrigger value="overview">{t("Overview")}</TabsTrigger>
               <TabsTrigger value="provenance">{t("Provenance")} {history.length > 0 && `(${history.length})`}</TabsTrigger>

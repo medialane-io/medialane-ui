@@ -117,20 +117,19 @@ export interface CertificateDocumentProps {
 }
 
 /**
- * A certificate as a landscape document, framed in the brand gradient with a fine rule inside: its art large on one side,
+ * A certificate as a landscape document, framed in the brand gradient: its art large on one side,
  * and on the other its kind and number, name, who it was presented to, what it is for, the issuer and date on signature lines,
  * and the soulbound stamp with a note saying what it means. On phones the art sits on top.
  */
 export function CertificateDocument({ kind, art, name, recipient, description, signatures, serial, footnote, action, issuer }: CertificateDocumentProps) {
   const t = useT();
   return (
-    <article data-look="certificate" className="ml-certificate-frame mx-auto w-full max-w-6xl overflow-hidden rounded-3xl">
-      <div className="panel relative m-2 grid border border-border/60 sm:m-3 lg:grid-cols-2">
-        <div aria-hidden className="pointer-events-none absolute inset-1.5 rounded-xl border border-foreground/10 sm:inset-2" />
+    <article data-look="certificate" className="ml-certificate-frame w-full overflow-hidden rounded-3xl">
+      <div className="grid lg:grid-cols-[minmax(0,min(50%,80vh))_minmax(0,1fr)]">
         <div className="p-4 pb-5 sm:p-6 sm:pb-7 lg:pb-6">
-          <CertificateEmblem art={art} className="aspect-square w-full rounded-2xl" sizes="(max-width: 1024px) 100vw, 576px" />
+          <CertificateEmblem art={art} className="aspect-square w-full rounded-2xl" sizes="(max-width: 1024px) 100vw, 50vw" />
         </div>
-        <div className="flex min-w-0 flex-col justify-center px-5 pb-8 sm:px-8 lg:py-12 lg:pl-6 lg:pr-12">
+        <div className="flex min-w-0 max-w-3xl flex-col justify-center px-5 pb-8 sm:px-8 lg:py-12 lg:pl-6 lg:pr-12">
           {issuer ? (
             <Link
               href={issuer.href}

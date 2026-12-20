@@ -18,12 +18,13 @@ export const ASSET_KIND_LABEL: Record<AssetKind, string> = {
 
 /**
  * The label printed above a certificate's name: Certificate when the certificate service issued it; otherwise the asset's
- * own type from its metadata, since these can be any kind of asset; nothing when the metadata names no type.
+ * own type from its metadata, since these can be any kind of asset; nothing when the metadata names none, or only the default "NFT".
  */
 export function certificateLabel(service: string | null | undefined, ipType?: string | null): string | null {
   if (service === "certificate-emission") return msg("Certificate");
-  if (!ipType) return null;
-  return IP_TYPE_DATA.find((type) => type.label === ipType || type.apiValue === ipType)?.label ?? null;
+  const type = ipType ? IP_TYPE_DATA.find((entry) => entry.label === ipType || entry.apiValue === ipType) : null;
+  // "NFT" is the type an asset gets by default, and a word our collectors don't use: it names nothing about the asset.
+  return type && type.slug !== "nft" ? type.label : null;
 }
 
 export function detectAssetKind(service: string | null | undefined, standard: string | null | undefined): AssetKind {
