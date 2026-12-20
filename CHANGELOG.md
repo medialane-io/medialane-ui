@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.454.0] — 2026-12-20
+
+### Changed
+
+- The portfolio certificate card (`CertificateLayout`) follows the certificate page at card size: the art fills about half the card (the full width on phones), and beside it the kind as a tinted `Pill`, the number ("No. {id}"), name, collection, and the issuer and date on signature lines next to the `SoulboundStamp`. `CertificateLayout` takes `serial`.
+- The certificate card drops its Share button; sharing is on the asset page. An archived certificate shows the Archived label.
+- "Remove from my account" spans its row on phones and sits at the right of the card.
+
 ## [0.453.0] — 2026-12-20
 
 ### Changed

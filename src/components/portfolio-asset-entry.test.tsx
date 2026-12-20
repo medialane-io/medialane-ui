@@ -108,7 +108,7 @@ const terms = (view: { container: HTMLElement }) => Array.from(view.container.qu
 const look = (view: { container: HTMLElement }) => view.container.querySelector("article")?.getAttribute("data-look") ?? null;
 const SHARE_ALIKE = [{ trait_type: "Commercial Use", value: "Yes" }, { trait_type: "Derivatives", value: "Share-Alike" }];
 
-test("a received certificate reads as a certificate: its kind on top, issuer and date on signature lines, and can only be shared or removed", async () => {
+test("a received certificate reads as a certificate: its kind on top, issuer and date on signature lines beside the soulbound stamp, and can only be removed; sharing is on its page", async () => {
   const { view } = show(token({ service: "certificate-emission" }), { origin: origin({ family: "pop", soulbound: true }) });
   await waitFor(() => expect(fact(view, "Issued by")).toBe("Aura Farm"));
   expect(look(view)).toBe("certificate");
@@ -120,7 +120,10 @@ test("a received certificate reads as a certificate: its kind on top, issuer and
   expect(view.getByText("Kittens")).toBeTruthy();
   expect(view.getByText("Immutable asset")).toBeTruthy();
   expect(view.container.textContent).toContain("A soulbound certificate is permanent on the account it was issued");
-  expect(buttons(view)).toEqual(["Share", "Remove from my account"]);
+  expect(view.container.textContent).toContain("Soulbound • Permanent •");
+  expect(view.getByText("No. 7")).toBeTruthy();
+  expect(view.getByLabelText("Loop").className).toContain("aspect-square");
+  expect(buttons(view)).toEqual(["Remove from my account"]);
 });
 
 test("a POP item is labelled with the asset's own type, and with nothing when it names none", () => {
