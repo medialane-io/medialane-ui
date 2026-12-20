@@ -1869,6 +1869,10 @@ const pt: Catalog = {
   "Immutable asset": "Ativo imutável",
   "A soulbound certificate is permanent on the account it was issued": "Um certificado soulbound é permanente na conta para a qual foi emitido",
   "Certificates": "Certificados",
+  "Soulbound": "Soulbound",
+  "Permanent": "Permanente",
+  "No. {id} of {total}": "Nº {id} de {total}",
+  "No. {id}": "Nº {id}",
 };
 
 export default pt;

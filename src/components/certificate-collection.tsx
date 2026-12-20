@@ -7,7 +7,7 @@ import Link from "./link.js";
 import { AccountName } from "./asset-origin-line.js";
 import { AddressDisplay } from "./address-display.js";
 import { AssetOverviewContent } from "./asset-overview-content.js";
-import { CERTIFICATE_LABEL, CertificateDocument, NonTransferableNote, type CertificateLine } from "./certificate-document.js";
+import { CERTIFICATE_LABEL, CertificateDocument, type CertificateLine } from "./certificate-document.js";
 import { LoadMoreSentinel } from "./load-more-sentinel.js";
 import { PageBackdrop } from "./media-header.js";
 import { Skeleton } from "./skeleton.js";
@@ -44,7 +44,6 @@ export function CertificateCollectionHero({ collection, template, children }: { 
         name={name}
         description={collection.description}
         signatures={signatures}
-        footnote={<NonTransferableNote className="max-w-sm text-left" />}
         action={children}
       />
     </div>
