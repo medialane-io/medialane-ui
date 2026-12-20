@@ -6,31 +6,29 @@ import { assetHref, type ApiCollection, type ApiToken, type Chain } from "@media
 import Link from "./link.js";
 import { AccountName } from "./asset-origin-line.js";
 import { AddressDisplay } from "./address-display.js";
-import { AssetOverviewContent } from "./asset-overview-content.js";
-import { CERTIFICATE_LABEL, CertificateDocument, type CertificateLine } from "./certificate-document.js";
+import { AssetOverviewContent, type OverviewFact } from "./asset-overview-content.js";
+import { CertificateDocument, type CertificateLine } from "./certificate-document.js";
 import { LoadMoreSentinel } from "./load-more-sentinel.js";
 import { PageBackdrop } from "./media-header.js";
 import { Skeleton } from "./skeleton.js";
 import { shortenAddress } from "../utils/address.js";
 import { assetAttributes } from "../utils/asset-attributes.js";
-import { cn } from "../utils/cn.js";
-import { certificateLabel } from "../utils/token-kind.js";
+import { isSameAddress } from "../utils/same-address.js";
 import { useImageUrl } from "../utils/use-image-url.js";
 import { useT } from "../i18n/provider.js";
 import { useFormat } from "../i18n/use-format.js";
 
 /**
- * A certificate collection's own page header: the certificate every recipient holds, as a document — its kind, art, name,
- * what it is for, who issues it and how many have received it — closing with the collection's action, such as claiming.
+ * A certificate collection's own page header: the certificate every recipient holds, as a document labelled a certificate
+ * collection — its art, name, what it is for, who issues it and how many have received it — closing with the collection's
+ * action, such as claiming.
  */
-export function CertificateCollectionHero({ collection, template, children }: { collection: ApiCollection; template?: ApiToken | null; children?: ReactNode }) {
+export function CertificateCollectionHero({ collection, children }: { collection: ApiCollection; children?: ReactNode }) {
   const t = useT();
   const format = useFormat();
   const resolveImage = useImageUrl();
   const image = resolveImage(collection.image) ?? null;
   const name = collection.name ?? t("Certificate");
-  // Every certificate in the collection is alike, so one of them says what type of asset they are.
-  const kind = certificateLabel(collection.service, template?.metadata?.ipType);
   const signatures: CertificateLine[] = [];
   if (collection.owner) signatures.push({ label: t("Issued by"), value: <AccountName address={collection.owner} link /> });
   if (collection.totalSupply != null) signatures.push({ label: t("Recipients"), value: format.number(collection.totalSupply) });
@@ -39,7 +37,7 @@ export function CertificateCollectionHero({ collection, template, children }: { 
     <div>
       <PageBackdrop image={image} />
       <CertificateDocument
-        kind={kind ? t(kind) : null}
+        kind={t("Certificate collection")}
         art={{ image, alt: name }}
         name={name}
         description={collection.description}
@@ -51,38 +49,30 @@ export function CertificateCollectionHero({ collection, template, children }: { 
 }
 
 /**
- * A certificate collection's overview: what the chain says about the collection — its contract, symbol, standard, issuer,
- * when it was created, how many certificates and holders — and the certificate's own metadata and license, read from one of them
- * since every certificate in the collection carries the same.
+ * A certificate collection's overview: its contract, symbol, issuer, when it was created and how many certificates it has issued,
+ * with the certificate's own traits and license, read from one of them since every certificate in the collection carries the same.
  */
 export function CertificateCollectionOverview({ collection, template }: { collection: ApiCollection; template: ApiToken | null }) {
   const t = useT();
   const format = useFormat();
-  const facts: CertificateLine[] = [{ label: t("Contract address"), value: <AddressDisplay address={unpadded(collection.contractAddress)} /> }];
+  const facts: OverviewFact[] = [{ label: t("Contract address"), value: <AddressDisplay address={unpadded(collection.contractAddress)} className="font-sans text-base" /> }];
   if (collection.symbol) facts.push({ label: t("Symbol"), value: collection.symbol });
-  if (collection.standard) facts.push({ label: t("Standard"), value: collection.standard });
-  if (collection.owner) facts.push({ label: t("Issued by"), value: <AddressDisplay address={unpadded(collection.owner)} /> });
+  if (collection.owner) facts.push({ label: t("Issued by"), value: <AddressDisplay address={unpadded(collection.owner)} className="font-sans text-base" /> });
   const created = collection.createdAt ? Date.parse(collection.createdAt) : NaN;
   if (Number.isFinite(created)) facts.push({ label: t("Created"), value: format.date(created, { day: "numeric", month: "short", year: "numeric" }) });
   if (collection.totalSupply != null) facts.push({ label: t("Certificates"), value: format.number(collection.totalSupply) });
-  if (collection.holderCount != null) facts.push({ label: t("Holders"), value: format.number(collection.holderCount) });
   const metadata = template ? assetAttributes(template.metadata?.attributes) : null;
+  // The certificate's Creator is the collection's issuer, already listed.
+  const isDisplayAttr = (attribute: { trait_type?: string; value?: string }) =>
+    !!metadata?.isDisplayAttr(attribute) && !(attribute.trait_type === "Creator" && collection.owner && isSameAddress(attribute.value, collection.owner));
 
   return (
-    <div className="space-y-8">
-      <section className="space-y-3">
-        <h3 className="text-sm font-semibold text-muted-foreground">{t("Details")}</h3>
-        <dl className="panel grid gap-x-8 gap-y-5 p-5 sm:grid-cols-2 sm:p-6 lg:grid-cols-3">
-          {facts.map((fact) => (
-            <div key={fact.label} className="min-w-0">
-              <dt className={cn(CERTIFICATE_LABEL, "text-muted-foreground")}>{fact.label}</dt>
-              <dd className="mt-1.5 truncate font-medium">{fact.value}</dd>
-            </div>
-          ))}
-        </dl>
-      </section>
-      {metadata ? <AssetOverviewContent attributes={metadata.attributes} hasTemplateData={metadata.hasTemplateData} isDisplayAttr={metadata.isDisplayAttr} /> : null}
-    </div>
+    <AssetOverviewContent
+      attributes={metadata?.attributes ?? []}
+      hasTemplateData={metadata?.hasTemplateData ?? false}
+      isDisplayAttr={isDisplayAttr}
+      facts={facts}
+    />
   );
 }
 

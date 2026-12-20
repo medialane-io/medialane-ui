@@ -9,7 +9,9 @@ import { licenseSummary } from "../utils/license-summary.js";
 import { readLicense } from "../utils/license.js";
 import { LICENSE_TYPES, licenseName } from "../data/ip.js";
 import { useT } from "../i18n/provider.js";
-import { Panel, Pill, type PanelColor } from "./panel.js";
+import { Panel, type PanelColor } from "./panel.js";
+import { BRAND } from "../data/brand.js";
+import { cn } from "../utils/cn.js";
 import { IconTile } from "./icon-tile.js";
 
 interface AssetAttribute {
@@ -23,69 +25,62 @@ interface AssetOverviewContentProps {
   isDisplayAttr: (attribute: AssetAttribute) => boolean;
   content?: string | null;
   link?: string | null;
+  /** Facts shown before the traits in Details, such as a collection's contract and issuer. */
+  facts?: OverviewFact[];
 }
 
 const isAddressLike = (v?: unknown): boolean =>
   typeof v === "string" && /^0x[0-9a-fA-F]{16,}$/.test(v.trim());
 
-function fillSpans(units: number[], cols: number): number[] {
-  const out = units.map((unit) => Math.min(unit, cols));
-  const rest = out.reduce((sum, unit) => sum + unit, 0) % cols;
-  if (rest && out.length) out[out.length - 1] += cols - rest;
-  return out;
+/** A fact about an asset or collection: a small-caps label over its value. */
+export interface OverviewFact {
+  label: string;
+  value: ReactNode;
+  icon?: ReactNode;
 }
 
-function bentoSpans(count: number): number[] {
-  const out: number[] = [];
-  const rows = [[2, 1], [1, 2]];
-  for (let row = 0; out.length < count; row++) {
-    const left = count - out.length;
-    if (left === 1) out.push(3);
-    else out.push(...rows[row % 2]);
-  }
-  return out;
-}
+const FACT_LABEL = "flex items-start gap-1.5 text-2xs font-bold uppercase tracking-[0.14em] text-muted-foreground";
 
-const SPAN_2: Record<number, string> = { 1: "col-span-1", 2: "col-span-2" };
-const SPAN_SM_4: Record<number, string> = {
-  1: "sm:col-span-1",
-  2: "sm:col-span-2",
-  3: "sm:col-span-3",
-  4: "sm:col-span-4",
-};
-const SPAN_LG_3: Record<number, string> = {
-  1: "lg:col-span-1",
-  2: "lg:col-span-2",
-  3: "lg:col-span-3",
-};
+/** On wide screens, up to six facts share one row; more wrap four to a row. */
+const WIDE_COLUMNS: Record<number, string> = { 1: "lg:grid-cols-1", 2: "lg:grid-cols-2", 3: "lg:grid-cols-3", 4: "lg:grid-cols-4", 5: "lg:grid-cols-5", 6: "lg:grid-cols-6" };
 
-function detailSpans(count: number): number[] {
-  const out: number[] = [];
-  while (out.length < count) {
-    const left = count - out.length;
-    if (left >= 5) out.push(1, 2, 1);
-    else if (left === 4 || left === 2) out.push(...Array(left).fill(2));
-    else if (left === 3) out.push(1, 2, 1);
-    else out.push(4);
-  }
-  return out.slice(0, count);
-}
-
-function Cell({ label, value, className }: { label: string; value: ReactNode; className?: string }) {
+/** Facts laid out in columns, each a small-caps label over its value. Goes inside a panel. */
+function FactGrid({ facts, className }: { facts: OverviewFact[]; className?: string }) {
   return (
-    <Panel className={`flex flex-col justify-end gap-1.5 px-5 py-4 min-h-[5.5rem] ${className ?? ""}`}>
-      <p className="truncate text-xs font-medium text-muted-foreground" title={label}>{label}</p>
-      <div className="text-lg font-semibold leading-tight tracking-tight text-foreground break-words">{value}</div>
-    </Panel>
+    <dl className={cn("grid grid-cols-2 gap-x-8 gap-y-6 sm:grid-cols-3", WIDE_COLUMNS[facts.length] ?? "lg:grid-cols-4", className)}>
+      {facts.map((fact) => (
+        <div key={fact.label} className="min-w-0">
+          <dt className={FACT_LABEL}>
+            {fact.icon}
+            <span className="leading-snug">{fact.label}</span>
+          </dt>
+          <dd className="mt-2 truncate font-semibold text-foreground">{fact.value}</dd>
+        </div>
+      ))}
+    </dl>
   );
 }
 
+function Section({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <section className="space-y-3">
+      <h3 className="text-sm font-semibold text-muted-foreground">{title}</h3>
+      {children}
+    </section>
+  );
+}
+
+/**
+ * What an asset's metadata says, in two panels of the same make: its details (any `facts` given first, then its traits),
+ * and its rights — the license by name with what it allows in a sentence, then each term, and the Berne Convention note.
+ */
 export function AssetOverviewContent({
   attributes,
   hasTemplateData,
   isDisplayAttr,
   content,
   link,
+  facts = [],
 }: AssetOverviewContentProps) {
   const t = useT();
   const license = readLicense(attributes);
@@ -93,11 +88,9 @@ export function AssetOverviewContent({
   const { commercialUse, derivatives, attribution, territory, aiPolicy, royalty } = license.raw;
   const summary = licenseSummary(attributes);
   const hasLicenseData = !!(licenseType || commercialUse || derivatives || attribution);
-  const displayAttributes = attributes.filter((attribute) => isDisplayAttr(attribute));
-
   const licenseDescription = LICENSE_TYPES.find((license) => license.value === licenseType)?.description;
 
-  const factRows: { icon: typeof Bot; label: string; value: string | null; tone: PanelColor }[] = [
+  const terms: { icon: typeof Bot; label: string; value: string | null; tone: PanelColor }[] = [
     { icon: DollarSign, label: t("Commercial use"), value: commercialUse, tone: "orange" },
     { icon: GitBranch, label: t("Derivatives"), value: derivatives, tone: "rose" },
     { icon: UserCheck, label: t("Attribution"), value: attribution, tone: "maeve" },
@@ -105,21 +98,24 @@ export function AssetOverviewContent({
     { icon: Bot, label: t("AI & data mining"), value: aiPolicy, tone: "purple" },
     { icon: Percent, label: t("Royalty"), value: royalty, tone: "orange" },
   ];
-  const facts = factRows.filter((row) => !!row.value);
+  const termFacts: OverviewFact[] = terms
+    .filter((term) => !!term.value)
+    .map(({ icon: Icon, label, value, tone }) => ({ label, value, icon: <Icon className={cn("mt-px h-3.5 w-3.5 shrink-0", BRAND[tone].text)} aria-hidden /> }));
 
-  const factSpans2 = fillSpans(facts.map(() => 1), 2);
-  const factSpansLg = bentoSpans(facts.length);
-  const detailUnits = displayAttributes.map((attribute) => (isAddressLike(attribute.value) ? 2 : 1));
-  const detailSpans2 = fillSpans(detailUnits, 2);
-  const detailSpansSm = detailSpans(displayAttributes.length).map((span, index) => Math.max(span, detailUnits[index]));
+  const details: OverviewFact[] = [
+    ...facts,
+    ...attributes.filter((attribute) => isDisplayAttr(attribute)).map((attribute) => ({
+      label: attribute.trait_type ?? t("Trait"),
+      value: isAddressLike(attribute.value) ? <AddressDisplay address={attribute.value!} chars={4} className="font-sans text-base" /> : attribute.value ?? "—",
+    })),
+  ];
 
   return (
-    <div className="mt-4 space-y-7">
+    <div className="mt-4 space-y-8">
       {content ? (
-        <section className="space-y-3">
-          <h3 className="text-sm font-semibold text-muted-foreground">{t("Content")}</h3>
+        <Section title={t("Content")}>
           <MarkdownText text={content} />
-        </section>
+        </Section>
       ) : null}
 
       {link ? (
@@ -131,74 +127,37 @@ export function AssetOverviewContent({
 
       {hasTemplateData ? <IPTypeDisplay attributes={attributes} /> : null}
 
+      {details.length > 0 ? (
+        <Section title={t("Details")}>
+          <Panel className="p-5 sm:p-6">
+            <FactGrid facts={details} />
+          </Panel>
+        </Section>
+      ) : null}
+
       {hasLicenseData ? (
-        <section className="space-y-3">
-          <h3 className="text-sm font-semibold text-muted-foreground">{t("Rights")}</h3>
-          <div className="grid grid-cols-2 lg:grid-cols-6 gap-3">
-            <Panel className="col-span-2 lg:col-span-3 flex min-h-[15rem] flex-col justify-end gap-3 p-6 sm:p-8">
-              {licenseType ? (
-                <p className="text-2xl sm:text-3xl font-semibold tracking-tight leading-[1.1] text-balance text-foreground">
-                  {t(licenseName(licenseType))}
-                </p>
-              ) : null}
-              {licenseDescription ? (
-                <p className="max-w-md text-sm text-muted-foreground">{t(licenseDescription)}</p>
-              ) : null}
-              {summary ? (
-                <p className="text-base font-semibold leading-snug text-foreground">{summary}</p>
-              ) : null}
-            </Panel>
-
-            <div className="col-span-2 lg:col-span-3 grid grid-cols-2 lg:grid-cols-3 gap-3 auto-rows-[minmax(8.5rem,1fr)]">
-              {facts.map(({ icon: Icon, label, value, tone }, index) => (
-                <Panel
-                  key={label}
-                  className={`flex flex-col justify-between gap-4 p-5 ${SPAN_2[factSpans2[index]]} ${SPAN_LG_3[factSpansLg[index]]}`}
-                >
-                  <Pill color={tone} solid>
-                    <Icon className="h-3.5 w-3.5" />
-                    {label}
-                  </Pill>
-                  <p className="text-xl sm:text-2xl font-semibold leading-none tracking-tight break-words text-foreground">{value}</p>
-                </Panel>
-              ))}
-            </div>
-
-            <Panel className="col-span-2 lg:col-span-6 flex items-center gap-4 p-5 sm:p-6">
-              <IconTile>
+        <Section title={t("Rights")}>
+          <Panel className="p-5 sm:p-6">
+            <div className="flex items-start gap-4">
+              <IconTile size="sm">
                 <Scale />
               </IconTile>
-              <p className="text-sm leading-relaxed text-muted-foreground">
-                {t("Protected by the Berne Convention in 181 countries.")}
-              </p>
-            </Panel>
-          </div>
-        </section>
+              <div className="min-w-0">
+                {licenseType ? <p className="font-display text-lg font-semibold leading-snug text-foreground sm:text-xl">{t(licenseName(licenseType))}</p> : null}
+                {licenseDescription || summary ? (
+                  <p className="mt-1 text-sm text-muted-foreground">
+                    {[licenseDescription ? t(licenseDescription) : null, summary].filter(Boolean).join(" ")}
+                  </p>
+                ) : null}
+              </div>
+            </div>
+            {termFacts.length > 0 ? <FactGrid facts={termFacts} className="mt-6 border-t border-border/60 pt-6" /> : null}
+            <p className="mt-6 text-xs text-muted-foreground">{t("Protected by the Berne Convention in 181 countries.")}</p>
+          </Panel>
+        </Section>
       ) : null}
 
-      {displayAttributes.length > 0 ? (
-        <section className="space-y-3">
-          <h3 className="text-sm font-semibold text-muted-foreground">{t("Details")}</h3>
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 [grid-auto-flow:dense]">
-            {displayAttributes.map((attribute, index) => (
-              <Cell
-                key={index}
-                label={attribute.trait_type ?? t("Trait")}
-                className={`${SPAN_2[detailSpans2[index]]} ${SPAN_SM_4[detailSpansSm[index]]}`}
-                value={
-                  isAddressLike(attribute.value) ? (
-                    <AddressDisplay address={attribute.value!} chars={4} className="text-base font-semibold" />
-                  ) : (
-                    attribute.value ?? "—"
-                  )
-                }
-              />
-            ))}
-          </div>
-        </section>
-      ) : null}
-
-      {!hasTemplateData && !hasLicenseData && displayAttributes.length === 0 ? (
+      {!hasTemplateData && !hasLicenseData && details.length === 0 ? (
         <p className="text-sm text-muted-foreground">{t("No additional details available.")}</p>
       ) : null}
     </div>

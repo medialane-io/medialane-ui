@@ -250,7 +250,7 @@ export function CollectionPage({ contract, slots }: CollectionPageProps) {
 
       <div className="px-4 sm:px-6 pt-20 pb-6 space-y-4">
         {certificate && collection ? (
-          <CertificateCollectionHero collection={collection} template={items.allTokens[0] ?? null}>
+          <CertificateCollectionHero collection={collection}>
             <ServiceAction service={collection.service} contractAddress={collection.contractAddress} />
           </CertificateCollectionHero>
         ) : (

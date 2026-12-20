@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.453.0] — 2026-12-20
+
+### Changed
+
+- `AssetOverviewContent` (every asset page's Overview) is two panels of the same make: Details, then Rights. Each lists its facts as small-caps labels over values, in as many columns as there are facts, up to six; addresses use the body font. Rights opens with the license by name and what it allows in one sentence, then its terms, then the Berne Convention note. The bento tiles, solid pills and the separate Berne panel are removed.
+- `AssetOverviewContent` takes `facts`, listed before the traits in Details.
+- `CertificateCollectionOverview` passes the collection's contract, symbol, issuer, creation date and certificate count as `facts`, so the page has one Details panel. Standard and Holders are dropped, and so is the certificate's Creator trait when it is the issuer.
+- The certificate collection hero is labelled "Certificate collection". `CertificateCollectionHero` no longer takes `template`.
+
 ## [0.452.0] — 2026-12-20
 
 ### Changed
