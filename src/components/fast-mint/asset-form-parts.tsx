@@ -6,6 +6,7 @@ import { FileText, ImagePlus, Loader2, Music, Video } from "lucide-react";
 import { IP_TEMPLATES } from "../../data/ip-templates.js";
 import type { IPType } from "../../data/ip.js";
 import { cn } from "../../utils/cn.js";
+import { FileInput } from "../file-input.js";
 import type { FormatDefinition, MintFormat } from "./formats/types.js";
 import type { MediaKind } from "./types.js";
 import { useT } from "../../i18n/provider.js";
@@ -86,7 +87,7 @@ export function MediaRow({
       >
         {t("Change")}
       </button>
-      <input ref={inputRef} type="file" className="hidden" onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ""; if (f) onSelect(f); }} />
+      <FileInput ref={inputRef} onChange={(e) => { const f = e.target.files?.[0]; if (f) onSelect(f); }} />
     </div>
   );
 }

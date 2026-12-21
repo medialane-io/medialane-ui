@@ -2,6 +2,7 @@
 
 import { getListableTokens } from "@medialane/sdk";
 import { Input } from "../../input.js";
+import { FileInput } from "../../file-input.js";
 import { Label } from "../../label.js";
 import { Textarea } from "../../textarea.js";
 import { ToggleGroup } from "../../create-form-primitives.js";
@@ -69,7 +70,7 @@ export function AccessFields({ draft, setDraft, errors }: FieldsProps) {
           <Textarea rows={5} aria-label={t("Wallet list")} placeholder={t("One wallet address per line")} value={draft.allowlist} onChange={(e) => setDraft({ allowlist: e.target.value })} />
           <label className="inline-block cursor-pointer text-xs font-semibold text-primary">
             {t("Upload a CSV")}
-            <input type="file" accept=".csv,text/csv,text/plain" className="hidden"
+            <FileInput accept=".csv,text/csv,text/plain"
               onChange={async (e) => { const f = e.target.files?.[0]; if (f) setDraft({ allowlist: await f.text() }); }} />
           </label>
           {parsed && (

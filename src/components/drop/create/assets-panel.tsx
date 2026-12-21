@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Check, FileText, Film, ImagePlus, Images, Music } from "lucide-react";
 import { Button } from "../../button.js";
+import { FileInput } from "../../file-input.js";
 import { Input } from "../../input.js";
 import { Switch } from "../../switch.js";
 import { DropPanel, type PanelProps } from "./drop-panel.js";
@@ -100,8 +101,8 @@ export function AssetsPanel({ draft, setDraft, errors, open, onToggle }: PanelPr
             <Button asChild variant="soft" size="sm" className="bg-muted text-foreground hover:bg-muted/70">
               <label className="cursor-pointer">
                 <ImagePlus className="h-4 w-4" />{t("Add media")}
-                <input type="file" multiple data-testid="assets-input" accept={acceptFor("media")} className="hidden"
-                  onChange={(e) => { add(Array.from(e.target.files ?? [])); e.target.value = ""; }} />
+                <FileInput multiple data-testid="assets-input" accept={acceptFor("media")}
+                  onChange={(e) => add(Array.from(e.target.files ?? []))} />
               </label>
             </Button>
           </div>
@@ -118,8 +119,8 @@ export function AssetsPanel({ draft, setDraft, errors, open, onToggle }: PanelPr
             <ImagePlus className="h-7 w-7" />
             <span className="text-foreground">{t("Drop media here or tap to add")}</span>
             <span className="text-xs">{t("Images, video, audio or PDF")}</span>
-            <input type="file" multiple accept={acceptFor("media")} className="hidden"
-              onChange={(e) => { add(Array.from(e.target.files ?? [])); e.target.value = ""; }} />
+            <FileInput multiple accept={acceptFor("media")}
+              onChange={(e) => add(Array.from(e.target.files ?? []))} />
           </label>
         ) : (
           <div className="grid grid-cols-3 gap-3 sm:grid-cols-4">

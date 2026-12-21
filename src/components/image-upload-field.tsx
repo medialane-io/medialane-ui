@@ -4,6 +4,7 @@ import { useRef, type ReactNode } from "react";
 import { AlertCircle, ImagePlus, Loader2, RotateCw, X } from "lucide-react";
 import Image from "./image.js";
 import { Button } from "./button.js";
+import { FileInput } from "./file-input.js";
 import { acceptFor } from "../utils/upload-limits.js";
 import { cn } from "../utils/cn.js";
 import type { FileUpload } from "../utils/use-file-upload.js";
@@ -73,14 +74,11 @@ export function ImageUploadField({ upload, label, ariaLabel, alt = "", optional,
         </button>
 
         <div className="min-w-0 space-y-1.5">
-          <input
+          <FileInput
             ref={inputRef}
-            type="file"
             accept={acceptFor("image")}
-            className="hidden"
             onChange={(event) => {
               const file = event.target.files?.[0];
-              event.target.value = "";
               if (file) void upload.select(file);
             }}
           />

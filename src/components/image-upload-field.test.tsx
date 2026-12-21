@@ -33,13 +33,16 @@ test("a failure is announced inside the field with a retry that reuses the file"
   expect(attempts).toBe(2);
 });
 
-test("the picker is emptied so the same file can be chosen again", async () => {
+test("the picked file stays on the picker until it is opened again", async () => {
   const view = render(<Harness options={{ upload: async () => "ipfs://a" }} />);
-  let cleared = false;
-  Object.defineProperty(input(view), "value", { configurable: true, get: () => "", set: (value: string) => { if (value === "") cleared = true; } });
-  pick(view);
+  const transfer = new DataTransfer();
+  transfer.items.add(new File(["x"], "cover.png", { type: "image/png" }));
+  input(view).files = transfer.files;
+  fireEvent.change(input(view));
   await waitFor(() => expect(view.getByText("✓ Uploaded")).toBeTruthy());
-  expect(cleared).toBe(true);
+  expect(input(view).files?.length).toBe(1);
+  fireEvent.click(input(view));
+  expect(input(view).files?.length).toBe(0);
 });
 
 test("a file that cannot be used offers no retry", async () => {
