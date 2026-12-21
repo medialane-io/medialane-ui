@@ -54,7 +54,7 @@ function HowXpWorksSection() {
 
   return (
     <section className="py-14 space-y-6">
-      <SectionHeading title={t("How XP works")} subtitle={t("Every action earns XP updated weekly.")} />
+      <SectionHeading title={t("How XP works")} subtitle={t("Every action earns XP updated monthly.")} />
       {isLoading || !config ? (
         <Skeleton className="h-40 w-full rounded-2xl" />
       ) : (

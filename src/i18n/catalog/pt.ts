@@ -418,7 +418,7 @@ const pt: Catalog = {
   "Events appear here when live.": "Os eventos aparecem aqui quando estiverem ativos.",
   "Events you've created": "Eventos que você criou",
   "Every action earns XP toward the Creator's Fund.": "Cada ação gera XP para o Creator's Fund.",
-  "Every action earns XP updated weekly.": "Cada ação gera XP atualizado semanalmente.",
+  "Every action earns XP updated monthly.": "Cada ação gera XP atualizado mensalmente.",
   "Every address with collections or assets onchain.": "Todo endereço com coleções ou ativos onchain.",
   "Every transfer and sale is recorded on Starknet.": "Toda transferência e venda fica registrada na Starknet.",
   "Everyone": "Todos",
