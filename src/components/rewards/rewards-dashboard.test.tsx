@@ -6,7 +6,7 @@ import type { MedialaneApp } from "../medialane-app.js";
 
 mock.module("next/image", () => ({ default: ({ alt }: { alt?: string }) => <span data-alt={alt} /> }));
 
-const { RewardsDashboard, REWARD_ACTION_LABELS } = await import("./rewards-dashboard.js");
+const { RewardsDashboard } = await import("./rewards-dashboard.js");
 const { MedialaneAppProvider } = await import("../medialane-app.js");
 
 afterEach(() => cleanup());
@@ -19,9 +19,4 @@ test("signed out, the score panel asks to sign in with the app's sign-in", () =>
   expect(view.getByText("Sign in to see your score.")).toBeTruthy();
   fireEvent.click(view.getByText("Connect with email"));
   expect(asked).toBe(1);
-});
-
-test("ticket actions read as events and tickets", () => {
-  expect(REWARD_ACTION_LABELS.create_ticket_collection).toBe("Ticketed events created");
-  expect(REWARD_ACTION_LABELS.buy_ticket).toBe("Tickets received");
 });

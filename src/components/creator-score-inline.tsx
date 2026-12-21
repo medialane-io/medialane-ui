@@ -2,20 +2,15 @@
 
 import Link from "./link.js";
 import { LevelBadge } from "./rewards/level-badge.js";
-import { BadgeShelf } from "./rewards/badge-shelf.js";
 import { useRewards } from "../utils/use-rewards.js";
 
 export interface CreatorScoreInlineProps {
   address: string | null | undefined;
   size?: "sm" | "md" | "lg";
-
-  showBadges?: boolean;
-
-  maxBadges?: number;
   className?: string;
 }
 
-export function CreatorScoreInline({ address, size = "sm", showBadges = false, maxBadges = 6, className }: CreatorScoreInlineProps) {
+export function CreatorScoreInline({ address, size = "sm", className }: CreatorScoreInlineProps) {
   const { data } = useRewards(address);
   if (!data || data.totalXp <= 0) return null;
 
@@ -24,9 +19,6 @@ export function CreatorScoreInline({ address, size = "sm", showBadges = false, m
       <Link href="/rewards" className="inline-flex active:opacity-80">
         <LevelBadge level={data.currentLevel} name={data.currentLevelName} badgeColor={data.badgeColor} size={size} />
       </Link>
-      {showBadges && data.badges.length > 0 && (
-        <BadgeShelf badges={data.badges.slice(0, maxBadges)} className="mt-2" />
-      )}
     </div>
   );
 }

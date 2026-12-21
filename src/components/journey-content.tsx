@@ -5,7 +5,6 @@ import Link from "./link.js";
 import { ArrowRight } from "lucide-react";
 import { useMedialaneApp } from "./medialane-app.js";
 import { LevelJourneyList } from "./rewards/level-journey-list.js";
-import { BadgeCatalog } from "./rewards/badge-catalog.js";
 import { Skeleton } from "./skeleton.js";
 import { useRewardsConfig } from "../utils/use-rewards.js";
 import { useT } from "../i18n/provider.js";
@@ -14,7 +13,7 @@ import { PageHeader } from "./page-header.js";
 
 const EXAMPLE_ACTION_TYPES = [
   "mint_asset", "buy_asset", "create_collection", "comment",
-  "launch_launchpad", "make_offer", "join_club", "list_asset",
+  "launch_launchpad", "make_offer", "list_asset",
 ];
 
 function Hero() {
@@ -55,7 +54,7 @@ function HowXpWorksSection() {
 
   return (
     <section className="py-14 space-y-6">
-      <SectionHeading title={t("How XP works")} subtitle={t("Every action earns XP updated weekly.")} />
+      <SectionHeading title={t("How XP works")} subtitle={t("Every action earns XP updated monthly.")} />
       {isLoading || !config ? (
         <Skeleton className="h-40 w-full rounded-2xl" />
       ) : (
@@ -67,21 +66,6 @@ function HowXpWorksSection() {
             </div>
           ))}
         </div>
-      )}
-    </section>
-  );
-}
-
-function BadgesSection() {
-  const t = useT();
-  const { data: config, isLoading } = useRewardsConfig();
-  return (
-    <section className="py-14 space-y-6">
-      <SectionHeading title={t("Badges")} subtitle={t("Every badge to earn.")} />
-      {isLoading || !config ? (
-        <Skeleton className="h-64 w-full rounded-2xl" />
-      ) : (
-        <BadgeCatalog badges={config.badges} />
       )}
     </section>
   );
@@ -123,7 +107,6 @@ export function JourneyContent({ startHint }: { startHint: string }) {
       <Hero />
       <LevelsSection />
       <HowXpWorksSection />
-      <BadgesSection />
       <CtaSection startHint={startHint} />
     </PageContainer>
   );
