@@ -13,7 +13,7 @@ import { PageHeader } from "./page-header.js";
 
 const EXAMPLE_ACTION_TYPES = [
   "mint_asset", "buy_asset", "create_collection", "comment",
-  "launch_launchpad", "make_offer", "join_club", "list_asset",
+  "launch_launchpad", "make_offer", "list_asset",
 ];
 
 function Hero() {
