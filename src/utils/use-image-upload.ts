@@ -8,6 +8,8 @@ import { msg } from "../i18n/translate.js";
 
 const SLOW_AFTER_MS = 60_000;
 
+export const UPLOAD_TIMED_OUT = msg("Upload timed out");
+
 export function useImageUpload({ onChange }: Pick<FileUploadOptions, "onChange"> = {}) {
   const app = useMedialaneApp();
 
@@ -15,7 +17,7 @@ export function useImageUpload({ onChange }: Pick<FileUploadOptions, "onChange">
     await app.ensureSignedIn?.();
     let timer: ReturnType<typeof setTimeout> | undefined;
     const slow = new Promise<never>((_, reject) => {
-      timer = setTimeout(() => reject(new Error("the image service is slow right now — please try again")), SLOW_AFTER_MS);
+      timer = setTimeout(() => reject(new Error(UPLOAD_TIMED_OUT)), SLOW_AFTER_MS);
     });
     try {
       return (await Promise.race([uploadFileToIpfs(app.getClient().api, file, "image"), slow])).uri;

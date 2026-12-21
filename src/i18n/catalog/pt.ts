@@ -1121,6 +1121,7 @@ const pt: Catalog = {
   "Upload a CSV": "Enviar um CSV",
   "Upload document": "Enviar documento",
   "Upload failed": "Falha no envio",
+  "Upload timed out": "Tempo de envio esgotado",
   "Upload image": "Enviar imagem",
   "Upload media": "Enviar mídia",
   "Uploaded": "Enviado",

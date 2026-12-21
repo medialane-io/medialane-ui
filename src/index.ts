@@ -424,6 +424,8 @@ export { useImageUpload } from "./utils/use-image-upload.js";
 export { useFileUpload } from "./utils/use-file-upload.js";
 export type { FileUpload, FileUploadOptions, FileUploadStatus } from "./utils/use-file-upload.js";
 export { ImageUploadField } from "./components/image-upload-field.js";
+export { FileInput } from "./components/file-input.js";
+export type { FileInputProps } from "./components/file-input.js";
 export type { ImageUploadFieldProps } from "./components/image-upload-field.js";
 export { invalidatePortfolioCache } from "./utils/portfolio-cache.js";
 export { TransactionDialog } from "./components/transaction-dialog.js";
