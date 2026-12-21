@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.457.0] — 2026-12-21
+
+### Changed
+
+- A failed file upload reads "Upload failed" (in the image field: "Image upload failed"), without "Try the upload again." `FILE_UPLOAD_FAILED` is now "Upload failed".
+
 ## [0.456.0] — 2026-12-21
 
 ### Fixed
