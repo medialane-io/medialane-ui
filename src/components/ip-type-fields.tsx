@@ -12,6 +12,7 @@ import {
 import { Label } from "./label.js";
 import { Input } from "./input.js";
 import { Button } from "./button.js";
+import { FileInput } from "./file-input.js";
 import {
   Select,
   SelectContent,
@@ -140,7 +141,6 @@ export function IPTypeFields({ ipType, onChange, uploadDocument, existingDocumen
       setDocError({ text: err instanceof Error ? err.message : msg("Document upload failed") });
     } finally {
       setDocUploading(false);
-      if (docInputRef.current) docInputRef.current.value = "";
     }
   };
 
@@ -190,11 +190,9 @@ export function IPTypeFields({ ipType, onChange, uploadDocument, existingDocumen
             </div>
           ) : (
             <div className="space-y-1.5">
-              <input
+              <FileInput
                 ref={docInputRef}
-                type="file"
                 accept={acceptFor("document")}
-                className="hidden"
                 onChange={(e) => {
                   const f = e.target.files?.[0];
                   if (f) void handleDocPick(f);

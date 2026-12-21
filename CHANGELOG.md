@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.456.0] — 2026-12-21
+
+### Fixed
+
+- File pickers keep the picked file until they are opened again. They used to empty themselves right after a pick, before the file was read; on Android Chrome the file then could not be read, so uploads failed with "Failed to fetch" and the preview stayed blank. Every picker now uses one internal `FileInput`, which empties itself when it opens, so the same file can still be picked twice.
+
 ## [0.455.0] — 2026-12-20
 
 ### Changed
