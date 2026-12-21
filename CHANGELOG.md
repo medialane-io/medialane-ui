@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.458.0] — 2026-12-21
+
+### Added
+
+- `FileInput` is exported: a hidden file input that empties itself when it opens and, on Android, keeps Chrome out of the system photo picker.
+
+### Changed
+
+- An image upload that runs past 60 seconds reads "Upload timed out" (translated), not "the image service is slow right now — please try again". `UPLOAD_TIMED_OUT` is exported from `use-image-upload`.
+- `useFileUpload` recognizes a declined signature with `isUserRejection` instead of comparing the failure title to "Upload failed".
+
 ## [0.457.0] — 2026-12-21
 
 ### Fixed
