@@ -6,13 +6,11 @@ import type {
   ApiRewardsLeaderboardEntry,
   ApiRewardsConfig,
   ApiRewardsBatchEntry,
-  ApiPointEvent,
 } from "@medialane/sdk";
 import { useMedialaneApp } from "../components/medialane-app.js";
 
 export type UserRewards = ApiUserRewards;
 export type LeaderboardEntry = ApiRewardsLeaderboardEntry;
-export type BadgeSummary = ApiUserRewards["badges"][number];
 export type LevelSummary = NonNullable<ApiUserRewards["nextLevel"]>;
 
 export function useRewards( address: string | null | undefined) {
@@ -36,25 +34,6 @@ export function useLeaderboard( page = 1, limit = 50) {
       };
     },
     { dedupingInterval: 120_000 }
-  );
-}
-
-export function useRewardsEvents(
-  address: string | null | undefined,
-  page = 1,
-  limit = 20
-) {
-  const { getClient } = useMedialaneApp();
-  return useSWR<{ data: ApiPointEvent[]; meta: { page: number; limit: number; total: number } }>(
-    address ? `rewards-events:${address}:${page}:${limit}` : null,
-    async () => {
-      const res = await getClient().api.rewards.events(address!, { page: page, limit: limit });
-      return {
-        data: res.data,
-        meta: { page: res.meta?.page ?? page, limit: res.meta?.limit ?? limit, total: res.meta?.total ?? res.data.length },
-      };
-    },
-    { dedupingInterval: 60_000 }
   );
 }
 

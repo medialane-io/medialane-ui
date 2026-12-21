@@ -6,13 +6,11 @@ import { PageHeader } from "../page-header.js";
 import { SectionHeading } from "../section-heading.js";
 import { Skeleton } from "../skeleton.js";
 import { useMedialaneApp } from "../medialane-app.js";
-import { useRewards, useRewardsConfig, useRewardsEvents } from "../../utils/use-rewards.js";
+import { useRewards, useRewardsConfig } from "../../utils/use-rewards.js";
 import { LevelBadge } from "./level-badge.js";
 import { LevelUpCelebration } from "./level-up-celebration.js";
-import { BadgeUnlocked } from "./badge-unlocked.js";
 import { useRewardsCelebrations } from "./use-rewards-celebrations.js";
 import { LeaderboardPanel } from "./leaderboard-panel.js";
-import type { ApiRewardsBadge } from "@medialane/sdk";
 import {
   Gift,
   ExternalLink,
@@ -22,23 +20,11 @@ import {
   Handshake,
   ShoppingBag,
   Rocket,
-  GitBranch,
   UserRoundCheck,
   Ticket,
   MessageSquare,
-  Users,
   type LucideIcon,
-  Package,
-  CheckCircle2,
-  TrendingUp,
-  Crown,
   Coins,
-  Star,
-  Gem,
-  Award,
-  HandCoins,
-  Flame,
-  Zap,
 } from "lucide-react";
 import { useT } from "../../i18n/provider.js";
 import { msg } from "../../i18n/translate.js";
@@ -46,15 +32,12 @@ import { useFormat } from "../../i18n/use-format.js";
 import { IconTile } from "../icon-tile.js";
 
 export const REWARD_ACTION_LABELS: Record<string, string> = {
-  complete_profile: msg("Complete profile"),
   mint_asset: msg("Create NFTs"),
   create_collection: msg("Create collections"),
   launch_launchpad: msg("Launch NFT Drops and POPs"),
-  create_remix: msg("Create remixes"),
   list_asset: msg("Sell assets"),
   buy_asset: msg("Buy assets"),
   make_offer: msg("Make offers"),
-  counter_offer: msg("Counter offers"),
   offer_accepted_seller: msg("Offers accepted (sold)"),
   offer_accepted_buyer: msg("Offers accepted (bought)"),
   claim_pop: msg("POP claims"),
@@ -71,12 +54,6 @@ export const REWARD_ACTION_LABELS: Record<string, string> = {
   launch_coin: msg("Coins launched"),
 };
 
-const BADGE_ICONS: Record<string, LucideIcon> = {
-  Flame, Package, CheckCircle2, GitBranch, TrendingUp, Layers,
-  Ticket, Crown, Coins, Star, Gem, Zap, Award, Users, MessageSquare, HandCoins,
-  Handshake,
-};
-
 const EARN_GROUPS: {
   title: string;
   textClass: string;
@@ -90,7 +67,6 @@ const EARN_GROUPS: {
       { label: msg("Create an NFT"), href: "/launchpad/single-editions", Icon: Palette },
       { label: msg("Launch an NFT Drop or POP"), href: "/launchpad", Icon: Rocket },
       { label: msg("Launch a coin"), href: "/launchpad/coin/create", Icon: Coins },
-      { label: msg("Remix an NFT"), href: "/marketplace", Icon: GitBranch },
     ],
   },
   {
@@ -110,7 +86,6 @@ const EARN_GROUPS: {
       { label: msg("Start or join a club"), href: "/launchpad", Icon: UserRoundCheck },
       { label: msg("Open a sponsorship"), href: "/launchpad", Icon: Handshake },
       { label: msg("Join the conversation"), href: "/marketplace", Icon: MessageSquare },
-      { label: msg("Complete your profile"), href: "/settings", Icon: UserRoundCheck },
     ],
   },
 ];
@@ -183,7 +158,6 @@ function PersonalPanel({ address }: { address: string | null | undefined }) {
   const intl = useFormat();
   const t = useT();
   const { data: rewards } = useRewards(address);
-  const { data: events } = useRewardsEvents(address, 1, 6);
   const { data: config } = useRewardsConfig();
 
   const actionLabel = (type: string) =>
@@ -204,16 +178,6 @@ function PersonalPanel({ address }: { address: string | null | undefined }) {
             </div>
           ))}
       </div>
-      {events && events.data.length > 0 && (
-        <div className="divide-y divide-foreground/[0.06]">
-          {events.data.map((e) => (
-            <div key={e.id} className="flex items-center justify-between py-3.5">
-              <span className="text-base font-medium text-foreground/70">{actionLabel(e.actionType)}</span>
-              <span className="text-lg font-black tabular-nums text-brand-rose">+{e.finalXp}</span>
-            </div>
-          ))}
-        </div>
-      )}
     </section>
   );
 }
@@ -293,70 +257,14 @@ function CreatorsFundCard() {
   );
 }
 
-function BadgesPanel({ address }: { address: string | null | undefined }) {
-  const t = useT();
-  const { data: config, isLoading } = useRewardsConfig();
-  const { data: rewards } = useRewards(address);
-
-  if (isLoading) {
-    return (
-      <div className="grid grid-cols-3 gap-3">
-        {Array.from({ length: 6 }).map((_, i) => (
-          <Skeleton key={i} className="h-16 rounded-2xl" />
-        ))}
-      </div>
-    );
-  }
-
-  if (!config) return null;
-
-  const earnedKeys = new Set(rewards?.badges.map((b) => b.key) ?? []);
-
-  return (
-    <section className="space-y-4">
-      <SectionHeading title={t("Badges to earn")} />
-      <div className="grid grid-cols-3 gap-3">
-        {config.badges.map((badge: ApiRewardsBadge) => {
-          const isEarned = earnedKeys.has(badge.key);
-          const Icon = BADGE_ICONS[badge.icon] ?? Award;
-          return (
-            <div
-              key={badge.key}
-              title={badge.description}
-              className={`flex flex-col items-center gap-1.5 rounded-2xl p-3 text-center transition-colors ${
-                isEarned ? "bg-brand-blue text-white" : "bg-foreground/[0.04] text-foreground/40"
-              }`}
-            >
-              <Icon className="h-5 w-5" />
-              <span className="text-xs font-bold leading-tight">{badge.name}</span>
-            </div>
-          );
-        })}
-      </div>
-    </section>
-  );
-}
-
 export function RewardsDashboard() {
   const t = useT();
   const { walletAddress: address } = useMedialaneApp();
   const { data: rewards } = useRewards(address);
-  const { leveledUpTo, newBadgeKeys, dismiss } = useRewardsCelebrations(address, rewards ?? null);
-
-  const unlockedBadges = rewards
-    ? newBadgeKeys.map((key) => rewards.badges.find((b) => b.key === key)).filter((b) => b !== undefined)
-    : [];
+  const { leveledUpTo, dismiss } = useRewardsCelebrations(address, rewards ?? null);
 
   return (
     <div className="space-y-14">
-      {unlockedBadges.length > 0 && (
-        <div className="space-y-3">
-          {unlockedBadges.map((badge) => (
-            <BadgeUnlocked key={badge.key} badge={badge} />
-          ))}
-        </div>
-      )}
-
       {leveledUpTo !== null && rewards && (
         <LevelUpCelebration
           level={leveledUpTo}
@@ -390,7 +298,6 @@ export function RewardsDashboard() {
         <div className="lg:col-span-5 space-y-10">
           <EarnMorePanel />
           <CreatorsFundCard />
-          <BadgesPanel address={address} />
         </div>
       </div>
     </div>

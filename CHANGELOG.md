@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.456.0] — 2026-12-21
+
+### Removed
+
+- Reward badges. `BadgeShelf`, `BadgeCatalog`, `BadgeUnlocked` and the `BadgeSummary` type are gone. The rewards dashboard no longer has its badges panel or badge-unlocked banners, the journey page no longer has its badges section, and `CreatorScoreInline` no longer takes `showBadges` or `maxBadges`.
+- `useRewardsCelebrations` tracks only level-ups and returns `{ leveledUpTo, dismiss }`.
+- `useRewardsEvents` and the rewards dashboard's recent XP list. XP is read from Medialane contracts on-chain and no per-action history is kept.
+- `REWARD_ACTION_LABELS` drops `complete_profile`, `create_remix` and `counter_offer`, which no longer earn XP.
+
 ## [0.455.0] — 2026-12-20
 
 ### Changed

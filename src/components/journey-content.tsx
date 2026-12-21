@@ -5,7 +5,6 @@ import Link from "./link.js";
 import { ArrowRight } from "lucide-react";
 import { useMedialaneApp } from "./medialane-app.js";
 import { LevelJourneyList } from "./rewards/level-journey-list.js";
-import { BadgeCatalog } from "./rewards/badge-catalog.js";
 import { Skeleton } from "./skeleton.js";
 import { useRewardsConfig } from "../utils/use-rewards.js";
 import { useT } from "../i18n/provider.js";
@@ -72,21 +71,6 @@ function HowXpWorksSection() {
   );
 }
 
-function BadgesSection() {
-  const t = useT();
-  const { data: config, isLoading } = useRewardsConfig();
-  return (
-    <section className="py-14 space-y-6">
-      <SectionHeading title={t("Badges")} subtitle={t("Every badge to earn.")} />
-      {isLoading || !config ? (
-        <Skeleton className="h-64 w-full rounded-2xl" />
-      ) : (
-        <BadgeCatalog badges={config.badges} />
-      )}
-    </section>
-  );
-}
-
 function CtaSection({ startHint }: { startHint: string }) {
   const t = useT();
   const { onRequireWallet } = useMedialaneApp();
@@ -123,7 +107,6 @@ export function JourneyContent({ startHint }: { startHint: string }) {
       <Hero />
       <LevelsSection />
       <HowXpWorksSection />
-      <BadgesSection />
       <CtaSection startHint={startHint} />
     </PageContainer>
   );

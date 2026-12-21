@@ -15,7 +15,7 @@ export const NAV_ITEMS = {
   coins: { id: "coins", label: msg("Coins"), icon: Coins, href: "/coins", keywords: ["token", "creator coin", "memecoin", "discover", "trade", "swap"] },
   accounts: { id: "accounts", label: msg("Accounts"), icon: Users, href: "/accounts", keywords: ["creators", "artists", "addresses", "community"] },
   activities: { id: "activities", label: msg("Activity"), icon: Activity, href: "/activities", keywords: ["history", "transactions", "feed", "events"] },
-  rewards: { id: "rewards", label: msg("Rewards"), icon: Trophy, href: "/rewards", keywords: ["xp", "points", "scoreboard", "leaderboard", "badges", "rank"] },
+  rewards: { id: "rewards", label: msg("Rewards"), icon: Trophy, href: "/rewards", keywords: ["xp", "points", "scoreboard", "leaderboard", "rank"] },
   airdrop: { id: "airdrop", label: msg("Airdrop"), icon: Gift, href: "/airdrop", keywords: ["claim", "free", "drop", "genesis", "creator's fund"] },
   settings: { id: "settings", label: msg("Account settings"), icon: Settings, href: "/settings", keywords: ["profile", "username", "preferences", "account"] },
   "mint-ip-asset": { id: "mint-ip-asset", label: msg("Single NFT"), icon: Plus, href: "/launchpad/single-editions", keywords: ["mint", "upload", "publish", "token", "erc721", "singular", "unique", "original"] },

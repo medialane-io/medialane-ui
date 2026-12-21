@@ -359,14 +359,10 @@ export { LevelBadge } from "./components/rewards/level-badge.js";
 export type { LevelBadgeProps } from "./components/rewards/level-badge.js";
 export { XpProgress } from "./components/rewards/xp-progress.js";
 export type { XpProgressProps } from "./components/rewards/xp-progress.js";
-export { BadgeShelf } from "./components/rewards/badge-shelf.js";
-export type { BadgeShelfProps, BadgeShelfBadge } from "./components/rewards/badge-shelf.js";
 export { LeaderboardTable, LeaderboardWidget } from "./components/rewards/leaderboard-table.js";
 export type { LeaderboardTableProps, LeaderboardWidgetProps, LeaderboardEntryLike } from "./components/rewards/leaderboard-table.js";
 export { LevelJourneyList } from "./components/rewards/level-journey-list.js";
 export type { LevelJourneyListProps, LevelJourneyListLevel } from "./components/rewards/level-journey-list.js";
-export { BadgeCatalog } from "./components/rewards/badge-catalog.js";
-export type { BadgeCatalogProps, BadgeCatalogBadge } from "./components/rewards/badge-catalog.js";
 export { XpEarned } from "./components/rewards/xp-earned.js";
 export type { XpEarnedProps } from "./components/rewards/xp-earned.js";
 export { useTransaction, isBusyPhase } from "./utils/use-transaction.js";
@@ -454,8 +450,6 @@ export { HiddenContentBanner } from "./components/hidden-content-banner.js";
 export { useRewardsCelebrations } from "./components/rewards/use-rewards-celebrations.js";
 export { LevelUpCelebration } from "./components/rewards/level-up-celebration.js";
 export type { LevelUpCelebrationProps } from "./components/rewards/level-up-celebration.js";
-export { BadgeUnlocked } from "./components/rewards/badge-unlocked.js";
-export type { BadgeUnlockedProps } from "./components/rewards/badge-unlocked.js";
 
 export { Skeleton } from "./components/skeleton.js";
 export { Badge, badgeVariants } from "./components/badge.js";
@@ -550,9 +544,9 @@ export type {
 export { useAccounts } from "./utils/use-accounts.js";
 export { useSearch, SEARCH_MIN_LENGTH, type UseSearchOptions } from "./utils/use-search.js";
 export {
-  useRewards, useLeaderboard, useRewardsEvents, useRewardsConfig, useRewardsBatch,
+  useRewards, useLeaderboard, useRewardsConfig, useRewardsBatch,
 } from "./utils/use-rewards.js";
-export type { UserRewards, LeaderboardEntry, BadgeSummary, LevelSummary } from "./utils/use-rewards.js";
+export type { UserRewards, LeaderboardEntry, LevelSummary } from "./utils/use-rewards.js";
 
 export {
   useOrders, useOrder, useTokenListings, useUserOrders, useCounterOffers,
