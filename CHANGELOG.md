@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.457.0] — 2026-12-21
+
+### Fixed
+
+- Image uploads work on Android Chrome. When every accepted type is an image, Chrome on Android opens the system photo picker, whose file can report a size that does not match its bytes; every read then fails (`NotReadableError`, "Failed to fetch", no preview). On Android, `FileInput` adds one non-image type, `application/x-medialane-upload`, to its accept list, so Chrome opens its file chooser instead (images still filtered, Photos and Drive in its menu). Other platforms keep the accept list as given.
+
+### Changed
+
+- A failed file upload reads "Upload failed" (in the image field: "Image upload failed"), without "Try the upload again." `FILE_UPLOAD_FAILED` is now "Upload failed".
+
 ## [0.456.0] — 2026-12-21
 
 ### Fixed
