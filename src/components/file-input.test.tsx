@@ -39,3 +39,34 @@ test("the input is a hidden file input", () => {
   expect(input.className).toBe("hidden");
   expect(input.accept).toBe("image/*");
 });
+
+function withUserAgent(userAgent: string, run: () => void) {
+  const original = navigator.userAgent;
+  Object.defineProperty(navigator, "userAgent", { configurable: true, get: () => userAgent });
+  try {
+    run();
+  } finally {
+    Object.defineProperty(navigator, "userAgent", { configurable: true, get: () => original });
+  }
+}
+
+test("on Android the accept list carries one non-image type so Chrome opens its file chooser, not the photo picker", () => {
+  withUserAgent("Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Mobile Safari/537.36", () => {
+    const { container } = render(<FileInput accept="image/jpeg,image/png,.jpg" />);
+    expect(container.querySelector("input")!.accept).toBe("image/jpeg,image/png,.jpg,application/x-medialane-upload");
+  });
+});
+
+test("elsewhere the accept list is kept as given", () => {
+  withUserAgent("Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1", () => {
+    const { container } = render(<FileInput accept="image/jpeg,image/png" />);
+    expect(container.querySelector("input")!.accept).toBe("image/jpeg,image/png");
+  });
+});
+
+test("an input with no accept list stays without one on Android", () => {
+  withUserAgent("Mozilla/5.0 (Linux; Android 14) Chrome/159.0.0.0 Mobile", () => {
+    const { container } = render(<FileInput />);
+    expect(container.querySelector("input")!.hasAttribute("accept")).toBe(false);
+  });
+});
