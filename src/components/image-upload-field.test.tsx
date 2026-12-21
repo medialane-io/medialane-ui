@@ -33,13 +33,16 @@ test("a failure is announced inside the field with a retry that reuses the file"
   expect(attempts).toBe(2);
 });
 
-test("the picker is emptied so the same file can be chosen again", async () => {
+test("the picked file stays on the picker until it is opened again", async () => {
   const view = render(<Harness options={{ upload: async () => "ipfs://a" }} />);
-  let cleared = false;
-  Object.defineProperty(input(view), "value", { configurable: true, get: () => "", set: (value: string) => { if (value === "") cleared = true; } });
-  pick(view);
+  const transfer = new DataTransfer();
+  transfer.items.add(new File(["x"], "cover.png", { type: "image/png" }));
+  input(view).files = transfer.files;
+  fireEvent.change(input(view));
   await waitFor(() => expect(view.getByText("✓ Uploaded")).toBeTruthy());
-  expect(cleared).toBe(true);
+  expect(input(view).files?.length).toBe(1);
+  fireEvent.click(input(view));
+  expect(input(view).files?.length).toBe(0);
 });
 
 test("a file that cannot be used offers no retry", async () => {
@@ -55,4 +58,18 @@ test("a saved image can be removed", () => {
   expect(view.getByText("Change")).toBeTruthy();
   fireEvent.click(view.getByText("Remove"));
   expect(changes).toEqual([null]);
+});
+
+test("a declined signature is named as such, not as a failed upload", async () => {
+  const view = render(<Harness options={{ failureMessage: "Image upload failed", upload: async () => { throw new Error("User rejected the request"); } }} />);
+  pick(view);
+  await waitFor(() => expect(view.getByRole("alert").textContent).toBe("Signature declined: Try again and approve the request in your wallet."));
+});
+
+test("an upload that fails with no detail shows only the field's failure message", async () => {
+  const { FILE_UPLOAD_FAILED } = await import("../utils/ipfs-upload.js");
+  const { UserFacingError } = await import("@medialane/sdk");
+  const view = render(<Harness options={{ failureMessage: "Image upload failed", upload: async () => { throw new UserFacingError(FILE_UPLOAD_FAILED); } }} />);
+  pick(view);
+  await waitFor(() => expect(view.getByRole("alert").textContent).toBe("Image upload failed"));
 });

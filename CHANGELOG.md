@@ -1,14 +1,44 @@
 # Changelog
 
-## [0.456.0] — 2026-12-21
+## [0.459.0] — 2026-12-21
 
 ### Removed
 
 - Reward badges. `BadgeShelf`, `BadgeCatalog`, `BadgeUnlocked` and the `BadgeSummary` type are gone. The rewards dashboard no longer has its badges panel or badge-unlocked banners, the journey page no longer has its badges section, and `CreatorScoreInline` no longer takes `showBadges` or `maxBadges`.
 - `useRewardsCelebrations` tracks only level-ups and returns `{ leveledUpTo, dismiss }`.
 - `useRewardsEvents` and the rewards dashboard's recent XP list. XP is read from Medialane contracts on-chain and no per-action history is kept.
-- The journey page says XP is updated monthly.
 - `REWARD_ACTION_LABELS` drops `complete_profile`, `create_remix` and `counter_offer`, which no longer earn XP, and the ticket, club and sponsorship actions, which never did. The rewards dashboard no longer lists tickets, clubs or sponsorships as ways to earn XP.
+
+### Changed
+
+- The journey page says XP is updated monthly.
+
+## [0.458.0] — 2026-12-21
+
+### Added
+
+- `FileInput` is exported: a hidden file input that empties itself when it opens and, on Android, keeps Chrome out of the system photo picker.
+
+### Changed
+
+- An image upload that runs past 60 seconds reads "Upload timed out" (translated), not "the image service is slow right now — please try again". `UPLOAD_TIMED_OUT` is exported from `use-image-upload`.
+- `useFileUpload` recognizes a declined signature with `isUserRejection` instead of comparing the failure title to "Upload failed".
+
+## [0.457.0] — 2026-12-21
+
+### Fixed
+
+- Image uploads work on Android Chrome. When every accepted type is an image, Chrome on Android opens the system photo picker, whose file can report a size that does not match its bytes; every read then fails (`NotReadableError`, "Failed to fetch", no preview). On Android, `FileInput` adds one non-image type, `application/x-medialane-upload`, to its accept list, so Chrome opens its file chooser instead (images still filtered, Photos and Drive in its menu). Other platforms keep the accept list as given.
+
+### Changed
+
+- A failed file upload reads "Upload failed" (in the image field: "Image upload failed"), without "Try the upload again." `FILE_UPLOAD_FAILED` is now "Upload failed".
+
+## [0.456.0] — 2026-12-21
+
+### Fixed
+
+- File pickers keep the picked file until they are opened again. They used to empty themselves right after a pick, before the file was read; on Android Chrome the file then could not be read, so uploads failed with "Failed to fetch" and the preview stayed blank. Every picker now uses one internal `FileInput`, which empties itself when it opens, so the same file can still be picked twice.
 
 ## [0.455.0] — 2026-12-20
 

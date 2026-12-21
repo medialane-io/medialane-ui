@@ -4,6 +4,7 @@ import { useRef } from "react";
 import { ImagePlus, Upload, LogIn } from "lucide-react";
 import { cn } from "../../utils/cn.js";
 import { Button } from "../button.js";
+import { FileInput } from "../file-input.js";
 import type { MediaKind } from "./types.js";
 import { acceptFor } from "../../utils/upload-limits.js";
 import { useT } from "../../i18n/provider.js";
@@ -87,12 +88,10 @@ export function Dropzone({
       <p className="text-2xs text-muted-foreground/70">
         {mediaKindLock === "image" ? t("Image files") : t("Any media file")}
       </p>
-      <input
+      <FileInput
         ref={mediaInputRef}
-        type="file"
         accept={mediaKindLock === "image" ? acceptFor("image") : undefined}
-        className="hidden"
-        onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ""; if (f) onFileSelected(f); }}
+        onChange={(e) => { const f = e.target.files?.[0]; if (f) onFileSelected(f); }}
       />
     </section>
   );

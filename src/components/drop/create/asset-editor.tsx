@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { ChevronLeft, ChevronRight, FileText, ImagePlus, Plus, Trash2, X } from "lucide-react";
 import { Button } from "../../button.js";
+import { FileInput } from "../../file-input.js";
 import { Input } from "../../input.js";
 import { Textarea } from "../../textarea.js";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "../../dialog.js";
@@ -57,10 +58,9 @@ export function AssetEditor({ draft, index, onIndex, onChange, onRemove, errors,
           <Button asChild variant="soft" size="sm" className="bg-muted text-foreground hover:bg-muted/70">
             <label className="cursor-pointer">
               {t("Replace media")}
-              <input type="file" data-testid="replace-input" accept={acceptFor("media")} className="hidden"
+              <FileInput data-testid="replace-input" accept={acceptFor("media")}
                 onChange={(e) => {
                   const file = e.target.files?.[0];
-                  e.target.value = "";
                   take("file", file);
                 }} />
             </label>
@@ -75,10 +75,9 @@ export function AssetEditor({ draft, index, onIndex, onChange, onRemove, errors,
                 {asset.feature
                   ? <img src={previewUrl(asset.feature)} alt={t("Cover image")} className="h-full w-full object-cover" />
                   : <ImagePlus className="h-6 w-6 text-muted-foreground" />}
-                <input type="file" data-testid="feature-input" accept={acceptFor("image")} className="hidden"
+                <FileInput data-testid="feature-input" accept={acceptFor("image")}
                   onChange={(e) => {
                     const file = e.target.files?.[0];
-                    e.target.value = "";
                     take("feature", file);
                   }} />
               </label>

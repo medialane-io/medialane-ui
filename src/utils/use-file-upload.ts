@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { uploadFailureToast } from "./ipfs-upload.js";
+import { isUserRejection, uploadFailureToast } from "./ipfs-upload.js";
 import { useT } from "../i18n/provider.js";
 import type { Phrase } from "../i18n/translate.js";
 
@@ -44,8 +44,7 @@ export function useFileUpload(options: FileUploadOptions) {
 
   const failureText = (err: unknown) => {
     const failure = uploadFailureToast(err);
-    const declined = failure.title !== "Upload failed";
-    const title = t(declined ? failure.title : options.failureMessage ?? failure.title);
+    const title = t(isUserRejection(err) ? failure.title : options.failureMessage ?? failure.title);
     return failure.description ? `${title}: ${t(failure.description)}` : title;
   };
 

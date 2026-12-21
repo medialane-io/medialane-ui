@@ -89,6 +89,15 @@ test("uploadFailureToast falls back to a generic message otherwise", () => {
   expect(t.description).toBe("boom");
 });
 
+test("a failed file upload is reported as failed, with no retry advice", async () => {
+  global.fetch = mock(async () => { throw new TypeError("Failed to fetch"); }) as unknown as typeof fetch;
+  const err = await uploadFileToIpfs(fakeApi(), new File(["x"], "a.jpg")).catch((e) => e);
+  const t = uploadFailureToast(err);
+  expect(t.title).toBe("Upload failed");
+  expect(t.description).toBeUndefined();
+  expect(err.message.toLowerCase()).not.toContain("try");
+});
+
 test("a directory pin returns what the SDK reports", async () => {
   expect(await uploadDirectoryToIpfs(fakeApi(), [{ name: "1", content: {} }])).toEqual({
     cid: "bafydir",

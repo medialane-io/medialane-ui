@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { ImageIcon, Layers } from "lucide-react";
 import { Button } from "../../button.js";
+import { FileInput } from "../../file-input.js";
 import { Input } from "../../input.js";
 import { Textarea } from "../../textarea.js";
 import { DropPanel, type PanelProps } from "./drop-panel.js";
@@ -53,10 +54,9 @@ export function CollectionPanel({ draft, setDraft, errors, open, onToggle }: Pan
             <Button asChild variant="soft" size="sm">
               <label className="cursor-pointer">
                 {t("Choose image")}
-                <input type="file" data-testid="cover-input" accept={acceptFor("image")} className="hidden"
+                <FileInput data-testid="cover-input" accept={acceptFor("image")}
                   onChange={(e) => {
                     const file = e.target.files?.[0];
-                    e.target.value = "";
                     if (!file) return;
                     const problem = uploadError(file);
                     setCoverError(problem);
