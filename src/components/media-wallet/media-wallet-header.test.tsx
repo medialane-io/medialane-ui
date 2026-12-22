@@ -20,18 +20,20 @@ const renderHeader = (app: Partial<MediaWalletAppProps>) =>
   );
 
 test("without an identity it shows the wallet icon and the short address", () => {
-  const { getByText, getByTestId } = renderHeader({});
+  const { getByText, getByTestId, queryByTestId } = renderHeader({});
   expect(getByText(/0x36a8…20d2/i)).toBeTruthy();
-  expect(getByTestId("avatar-image").getAttribute("data-src")).toBe("/icon.png");
+  expect(getByTestId("media-wallet-icon")).toBeTruthy();
+  expect(queryByTestId("avatar-image")).toBeNull();
 });
 
 test("with an identity it shows the app's avatar, headline and badge", () => {
-  const { getByText, queryByText, getByTestId } = renderHeader({
+  const { getByText, queryByText, getByTestId, queryByTestId } = renderHeader({
     useHeaderIdentity: () => ({ avatarUrl: "https://img/avatar.png", headline: "@mochi", badge: <span>Level 3</span> }),
   });
   expect(getByText("@mochi")).toBeTruthy();
   expect(queryByText(/0x36a8…20d2/i)).toBeNull();
   expect(getByTestId("avatar-image").getAttribute("data-src")).toBe("https://img/avatar.png");
+  expect(queryByTestId("media-wallet-icon")).toBeNull();
   expect(getByText("Level 3")).toBeTruthy();
 });
 

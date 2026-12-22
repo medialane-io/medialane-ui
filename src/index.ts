@@ -98,6 +98,8 @@ export type { AddressDisplayProps } from "./components/address-display.js";
 
 export { MedialaneLogoFull } from "./components/brand-logo.js";
 export type { MedialaneLogoFullProps } from "./components/brand-logo.js";
+export { MediaWalletIcon } from "./components/media-wallet-icon.js";
+export type { MediaWalletIconProps } from "./components/media-wallet-icon.js";
 
 export { MotionCard, FadeIn, Stagger, StaggerItem, KineticWords, SPRING, EASE_OUT } from "./components/motion-primitives.js";
 export { PageContainer } from "./components/page-container.js";
