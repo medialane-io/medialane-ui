@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.461.0] — 2026-12-22
+
+### Added
+
+- `MediaWalletIcon`, the Media Wallet mark as an inline SVG.
+
+### Changed
+
+- The Media Wallet header shows `MediaWalletIcon` instead of the app's `/icon.png` when the account has no avatar.
+- `NavWalletTrigger` has no gradient ring; it keeps the blurred background it shares with `NavBrandButton`.
+
 ## [0.460.0] — 2026-12-22
 
 ### Changed

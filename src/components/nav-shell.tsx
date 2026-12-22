@@ -97,15 +97,13 @@ export const NavWalletTrigger = React.forwardRef<HTMLButtonElement, NavWalletTri
         onClick={onClick}
         aria-label={rest["aria-label"] ?? (connected ? t("Account") : t("Connect wallet"))}
         className={cn(
-          "ml-nav-wallet-trigger relative flex h-11 w-11 items-center justify-center rounded-full",
+          "flex h-11 w-11 items-center justify-center rounded-full",
           "bg-background/10 text-muted-foreground backdrop-blur-xl backdrop-saturate-150",
           "transition-colors hover:bg-background/20 hover:text-foreground active:scale-[0.97]",
           "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/60",
-          connected && "ml-nav-wallet-trigger--connected",
           className
         )}
       >
-        <span className="ml-nav-wallet-ring" aria-hidden="true" />
         {connected
           ? (iconSrc
               ? <img src={iconSrc} alt="" width={36} height={36} className="h-9 w-9 shrink-0 rounded-full" />

@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "../link.js";
 import Image from "../image.js";
 import { short } from "../../utils/media-wallet/wallet-format.js";
+import { MediaWalletIcon } from "../media-wallet-icon.js";
 import { CopyIcon } from "./copy-icon.js";
 import { useMediaWalletApp, type MediaWalletHeaderIdentity } from "./types.js";
 import { useT } from "../../i18n/provider.js";
@@ -35,13 +36,11 @@ export function MediaWalletHeader({ address, onNavigate }: { address: string; on
         className="relative h-20 w-20 shrink-0 transition-transform active:scale-95"
       >
         <div className="relative h-full w-full overflow-hidden rounded-full bg-foreground/[0.06] ring-2 ring-foreground/10">
-          <Image
-            src={avatarUrl ?? "/icon.png"}
-            alt=""
-            fill
-            unoptimized
-            className={avatarUrl ? "object-cover" : "object-cover p-[16%]"}
-          />
+          {avatarUrl ? (
+            <Image src={avatarUrl} alt="" fill unoptimized className="object-cover" />
+          ) : (
+            <MediaWalletIcon className="h-full w-full p-[16%]" />
+          )}
         </div>
         {headerIdentity?.badge}
       </Link>
