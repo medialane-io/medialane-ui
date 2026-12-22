@@ -186,6 +186,8 @@ export { useEmailCode } from "./utils/use-email-code.js";
 export type { EmailCode, EmailCodeApi } from "./utils/use-email-code.js";
 export { AccountSection } from "./components/account/account-section.js";
 export type { AccountSectionProps } from "./components/account/account-section.js";
+export { MediaWalletFeatures, MediaWalletHero } from "./components/account/media-wallet-showcase.js";
+export type { MediaWalletFeaturesProps, MediaWalletHeroProps } from "./components/account/media-wallet-showcase.js";
 export { InputOTP, InputOTPGroup, InputOTPSlot, InputOTPSeparator } from "./components/account/input-otp.js";
 export { EmailCodeEntry } from "./components/account/email-code-entry.js";
 export type { EmailCodeEntryProps } from "./components/account/email-code-entry.js";
