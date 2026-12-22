@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.460.0] — 2026-12-22
+
+### Changed
+
+- `ListingDialog`'s success screen offers "Return to asset" and "View marketplace" instead of "Done". Both close the dialog and call `onSuccess`.
+- `TransactionSuccess` outlines every action; the first is no longer primary.
+
 ## [0.459.0] — 2026-12-21
 
 ### Removed

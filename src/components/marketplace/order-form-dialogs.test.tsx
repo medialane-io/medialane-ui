@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, mock, test } from "bun:test";
 import type { ReactNode } from "react";
+import { assetHref } from "@medialane/sdk";
 
 mock.module("next/navigation", () => ({ useSearchParams: () => new URLSearchParams(), usePathname: () => "/asset/starknet/0xc/1", useRouter: () => ({ push: () => {} }) }));
 globalThis.fetch = (async () => new Response(JSON.stringify({ data: { usd: {} } }))) as unknown as typeof fetch;
@@ -63,5 +64,21 @@ for (const dialog of DIALOGS) {
       fireEvent.keyDown(document.activeElement ?? document.body, { key: "Escape" });
       expect(closes).toBe(0);
     });
+  });
+}
+
+for (const [label, href] of [["Return to asset", assetHref("STARKNET", "0xc", "1")], ["View marketplace", "/marketplace"]] as const) {
+  test(`after listing, ${label} links on, closes the dialog and refreshes once`, async () => {
+    const opens: boolean[] = [];
+    let refreshed = 0;
+    render(<ListingDialog open onOpenChange={(v) => opens.push(v)} onSuccess={() => { refreshed++; }} assetContract="0xc" tokenId="1" tokenStandard="ERC721" />, { wrapper: Wrapper });
+    await submitPrice("Sell", "5");
+    const link = await screen.findByRole("link", { name: label });
+    expect(link.getAttribute("href")).toBe(href);
+    link.addEventListener("click", (e) => e.preventDefault());
+    fireEvent.click(link);
+    expect(opens).toEqual([false]);
+    expect(refreshed).toBe(1);
+    expect(screen.queryByRole("button", { name: "Done" })).toBeNull();
   });
 }

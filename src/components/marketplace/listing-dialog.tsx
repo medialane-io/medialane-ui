@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Tag, Layers, Loader2 } from "lucide-react";
+import { assetHref } from "@medialane/sdk";
 import { useConfetti } from "../../utils/use-confetti.js";
 import { RewardEarned } from "../rewards/reward-earned.js";
 import { useMarketplaceTransaction } from "../../utils/marketplace/use-marketplace-transaction.js";
@@ -91,6 +92,11 @@ export function ListingDialog({
     if (!busy && !isSuccess && !failedAfterSubmit) onOpenChange(v);
   };
 
+  const finish = () => {
+    onOpenChange(false);
+    onSuccess?.();
+  };
+
   useOnOpen(open, () => { form.reset(); reset(); setPendingValues(null); });
 
   useConfetti(isSuccess);
@@ -111,7 +117,10 @@ export function ListingDialog({
         txHash={txHash}
         error={error}
         success={successMessages.listed({ price: listedPrice }, t)}
-        successActions={[{ label: t("Done"), onClick: () => { onOpenChange(false); onSuccess?.(); } }]}
+        successActions={[
+          { label: t("Return to asset"), href: assetHref("STARKNET", assetContract, tokenId), onClick: finish },
+          { label: t("View marketplace"), href: "/marketplace", onClick: finish },
+        ]}
         successChildren={<RewardEarned actionType="list_asset" />}
         errorTitle={t("Listing failed")}
         errorDescription={t("The listing did not complete.")}

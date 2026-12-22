@@ -53,3 +53,9 @@ test("in a dialog without padding, the success state brings its own", () => {
   expect(html).toContain("Listing created");
   expect(html).toContain("Done");
 });
+
+test("every action is outlined, none is primary", () => {
+  const html = render({ actions: [{ label: "Done", onClick: () => {} }, { href: "/marketplace", label: "View marketplace" }] });
+  expect(html).not.toContain("bg-primary");
+  expect(html.match(/border border-border/g)).toHaveLength(2);
+});
