@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.462.0] — 2026-12-22
+
+### Added
+
+- `MediaWalletHero`: the Media Wallet settings page header, with the mark, the account's address and status, and buttons to open the wallet, add funds and view the account on the explorer.
+- `MediaWalletFeatures`: what Media Wallet does, as a card grid. Devices and Recovery show the account's own state and link to their settings.
+
 ## [0.461.0] — 2026-12-22
 
 ### Added
