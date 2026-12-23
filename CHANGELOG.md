@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.463.0] — 2026-12-22
+
+### Added
+
+- `MediaWalletActions`: the wallet's controls, starting with Devices and Recovery. An app adds its own `AccountSection` cards as children.
+- `AccountSection` takes `status` and `className`.
+
+### Changed
+
+- `AccountSection`, `DevicesSection` and `GuardianRecoverySection` are solid cards with a plain icon and primary buttons.
+- `MediaWalletFeatures` is information only and takes no props; Devices and Recovery moved to `MediaWalletActions`.
+- `ExportKeySection` shows its main button in the primary colour.
+
 ## [0.462.0] — 2026-12-22
 
 ### Added

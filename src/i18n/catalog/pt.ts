@@ -1863,6 +1863,7 @@ const pt: Catalog = {
   "Art, music, tickets, memberships, certificates and coins are kept together.": "Arte, música, ingressos, assinaturas, certificados e moedas ficam reunidos.",
   "Devices": "Dispositivos",
   "Each device signs with its own key. If one is lost, the others keep access.": "Cada dispositivo assina com sua própria chave. Se um for perdido, os outros mantêm o acesso.",
+  "Manage wallet": "Gerenciar carteira",
   "Manage {title}": "Gerenciar {title}",
   "Media Wallet": "Media Wallet",
   "Medialane covers the network fees for minting and trading.": "A Medialane cobre as taxas de rede para emitir e negociar.",

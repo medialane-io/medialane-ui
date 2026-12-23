@@ -60,7 +60,7 @@ export function DevicesSection({ walletAddress, wallet, loadSealed }: DevicesSec
   };
 
   return (
-    <div className="panel p-5 sm:p-6 space-y-5">
+    <div className="space-y-5 rounded-2xl bg-muted p-5">
       <div className="flex items-start justify-between gap-3">
         <div>
           <h3 className="text-base font-bold text-foreground">{t("Your devices")}</h3>
@@ -68,7 +68,7 @@ export function DevicesSection({ walletAddress, wallet, loadSealed }: DevicesSec
             {t("Add a device to use this account elsewhere.")}
           </p>
         </div>
-        <Button size="sm" variant="soft" onClick={() => setAddOpen(true)}>
+        <Button size="sm" onClick={() => setAddOpen(true)}>
           <Plus className="h-4 w-4 mr-1" />
           {t("Add")}
         </Button>
@@ -83,7 +83,7 @@ export function DevicesSection({ walletAddress, wallet, loadSealed }: DevicesSec
           {devices.map((device) => (
             <li
               key={device.guid}
-              className="flex items-center justify-between gap-3 rounded-xl bg-muted/40 px-4 py-3"
+              className="flex items-center justify-between gap-3 rounded-xl bg-background px-4 py-3"
             >
               <div className="flex items-center gap-3 min-w-0">
                 <Monitor className="h-4 w-4 shrink-0 text-muted-foreground" />
