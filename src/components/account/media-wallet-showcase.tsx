@@ -9,7 +9,7 @@ import { AccountSection } from "./account-section.js";
 import { IconTile } from "../icon-tile.js";
 import { MediaWalletIcon } from "../media-wallet-icon.js";
 import { useMediaWallet } from "../media-wallet/media-wallet-overlay.js";
-import { Pill } from "../panel.js";
+import { StatusPill } from "../status-pill.js";
 import { useT } from "../../i18n/provider.js";
 
 const ON_NAVY = "bg-white/10 text-white hover:bg-white/20 hover:text-white";
@@ -33,7 +33,9 @@ export function MediaWalletHero({ address, isDeployed, explorerUrl }: MediaWalle
           <div className="flex flex-wrap items-center gap-3">
             <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">{t("Media Wallet")}</h1>
             {isDeployed === null ? null : (
-              <Pill className="bg-white/10 text-white">{isDeployed ? t("Active") : t("Setting up")}</Pill>
+              <StatusPill tone={isDeployed ? "ok" : "warn"} className="bg-white/10 text-white">
+                {isDeployed ? t("Active") : t("Setting up")}
+              </StatusPill>
             )}
           </div>
           <p className="max-w-xl text-white/80">
@@ -142,6 +144,7 @@ export function MediaWalletActions({
           title={t("Devices")}
           description={t("Each device signs with its own key. If one is lost, the others keep access.")}
           status={devices ? t("Active: {count}", { count: devices }) : undefined}
+          statusTone="ok"
         >
           {manage(devicesHref, t("Devices"))}
         </AccountSection>
@@ -150,6 +153,7 @@ export function MediaWalletActions({
           title={t("Recovery")}
           description={t("A recovery key or a guardian restores the wallet on a new device.")}
           status={recoveryReady === null ? undefined : recoveryReady ? t("Ready") : t("Not set up")}
+          statusTone={recoveryReady ? "ok" : "warn"}
         >
           {manage(recoveryHref, t("Recovery"))}
         </AccountSection>

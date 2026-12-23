@@ -98,7 +98,7 @@ export function AssetsPanel({ draft, setDraft, errors, open, onToggle }: PanelPr
                 {selecting ? t("Cancel") : t("Select")}
               </Button>
             )}
-            <Button asChild variant="soft" size="sm" className="bg-muted text-foreground hover:bg-muted/70">
+            <Button asChild variant="soft" size="sm">
               <label className="cursor-pointer">
                 <ImagePlus className="h-4 w-4" />{t("Add media")}
                 <FileInput multiple data-testid="assets-input" accept={acceptFor("media")}

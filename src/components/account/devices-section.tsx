@@ -1,10 +1,12 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { Loader2, Monitor, Plus } from "lucide-react";
+import { Loader2, Monitor, Plus, Smartphone } from "lucide-react";
 import { canRemoveDevice, describeDevices, type DeviceEntry } from "@medialane/sdk/starknet";
 import { Button } from "../button.js";
-import { Badge } from "../badge.js";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "../dialog.js";
+import { StatusPill } from "../status-pill.js";
+import { AccountSection } from "./account-section.js";
 import { describeError } from "../../utils/describe-error.js";
 import { DeviceApprovalDialog } from "./device-approval-dialog.js";
 import type { DeviceWallet, LoadSealedOwner } from "./wallet-types.js";
@@ -22,7 +24,8 @@ export function DevicesSection({ walletAddress, wallet, loadSealed }: DevicesSec
   const t = useT();
   const [devices, setDevices] = useState<DeviceEntry[] | null>(null);
   const [addOpen, setAddOpen] = useState(false);
-  const [busyGuid, setBusyGuid] = useState<string | null>(null);
+  const [removing, setRemoving] = useState<DeviceEntry | null>(null);
+  const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const refresh = useCallback(() => {
@@ -38,42 +41,34 @@ export function DevicesSection({ walletAddress, wallet, loadSealed }: DevicesSec
     refresh();
   }, [refresh]);
 
-  const handleRemove = async (device: DeviceEntry) => {
+  const closeRemove = () => {
+    if (busy) return;
+    setRemoving(null);
+    setError(null);
+  };
+
+  const remove = async () => {
     const sealed = loadSealed();
-    if (!sealed || !devices) return;
-
-    const confirmed = window.confirm(
-      "Remove this device from the account?",
-    );
-    if (!confirmed) return;
-
-    setBusyGuid(device.guid);
+    if (!sealed || !removing) return;
+    setBusy(true);
     setError(null);
     try {
-      await wallet.removeDevice(sealed, device.guid);
+      await wallet.removeDevice(sealed, removing.guid);
+      setRemoving(null);
       refresh();
     } catch (e) {
       setError(describeError(e).message);
     } finally {
-      setBusyGuid(null);
+      setBusy(false);
     }
   };
 
   return (
-    <div className="space-y-5 rounded-2xl bg-muted p-5">
-      <div className="flex items-start justify-between gap-3">
-        <div>
-          <h3 className="text-base font-bold text-foreground">{t("Your devices")}</h3>
-          <p className="text-sm text-muted-foreground mt-0.5">
-            {t("Add a device to use this account elsewhere.")}
-          </p>
-        </div>
-        <Button size="sm" onClick={() => setAddOpen(true)}>
-          <Plus className="h-4 w-4 mr-1" />
-          {t("Add")}
-        </Button>
-      </div>
-
+    <AccountSection
+      icon={Smartphone}
+      title={t("Your devices")}
+      description={t("Add a device to use this account elsewhere.")}
+    >
       {devices === null ? (
         <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />
       ) : devices.length === 0 ? (
@@ -83,31 +78,32 @@ export function DevicesSection({ walletAddress, wallet, loadSealed }: DevicesSec
           {devices.map((device) => (
             <li
               key={device.guid}
-              className="flex items-center justify-between gap-3 rounded-xl bg-background px-4 py-3"
+              className="flex min-h-14 items-center justify-between gap-3 rounded-xl bg-background px-4 py-2.5"
             >
-              <div className="flex items-center gap-3 min-w-0">
+              <div className="flex min-w-0 items-center gap-3">
                 <Monitor className="h-4 w-4 shrink-0 text-muted-foreground" />
-                <span className="font-mono text-xs text-muted-foreground truncate">
-                  {short(device.guid)}
-                </span>
-                {device.isThisDevice ? <Badge variant="secondary">{t("This device")}</Badge> : null}
+                <span className="truncate font-mono text-xs text-muted-foreground">{short(device.guid)}</span>
               </div>
-              {device.isThisDevice ? null : (
+              {device.isThisDevice ? (
+                <StatusPill tone="ok">{t("This device")}</StatusPill>
+              ) : (
                 <Button
                   size="sm"
-                  variant="ghost"
-                  disabled={!canRemoveDevice(devices, device.guid) || busyGuid !== null}
-                  onClick={() => handleRemove(device)}
+                  variant="soft"
+                  disabled={!canRemoveDevice(devices, device.guid)}
+                  onClick={() => setRemoving(device)}
                 >
-                  {busyGuid === device.guid ? <Loader2 className="h-4 w-4 animate-spin" /> : t("Remove")}
+                  {t("Remove")}
                 </Button>
               )}
             </li>
           ))}
         </ul>
       )}
-
-      {error ? <p className="text-sm text-destructive">{error}</p> : null}
+      <Button size="sm" onClick={() => setAddOpen(true)}>
+        <Plus />
+        {t("Add a device")}
+      </Button>
 
       <DeviceApprovalDialog
         open={addOpen}
@@ -116,6 +112,27 @@ export function DevicesSection({ walletAddress, wallet, loadSealed }: DevicesSec
         wallet={wallet}
         loadSealed={loadSealed}
       />
-    </div>
+      <Dialog open={removing !== null} onOpenChange={(open) => (open ? undefined : closeRemove())}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>{t("Remove this device from the account?")}</DialogTitle>
+            <DialogDescription>{t("It will no longer be able to sign for the account.")}</DialogDescription>
+          </DialogHeader>
+          {removing ? (
+            <p className="break-all rounded-xl bg-muted p-4 font-mono text-xs text-muted-foreground">{removing.guid}</p>
+          ) : null}
+          {error ? <p className="text-sm text-destructive">{error}</p> : null}
+          <div className="flex gap-2">
+            <Button variant="soft" className="flex-1" onClick={closeRemove} disabled={busy}>
+              {t("Cancel")}
+            </Button>
+            <Button variant="destructive" className="flex-1" onClick={remove} disabled={busy}>
+              {busy ? <Loader2 className="animate-spin" /> : null}
+              {t("Remove device")}
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
+    </AccountSection>
   );
 }

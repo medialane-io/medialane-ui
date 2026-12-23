@@ -10,7 +10,7 @@ import {
 } from "@medialane/sdk/starknet";
 import Link from "../link.js";
 import { Button } from "../button.js";
-import { Badge } from "../badge.js";
+import { StatusPill } from "../status-pill.js";
 import { Alert, AlertDescription } from "../alert.js";
 import { describeError } from "../../utils/describe-error.js";
 import { AddGuardianDialog } from "./add-guardian-dialog.js";
@@ -118,9 +118,7 @@ export function GuardianRecoverySection({
             </Button>
           )}
           {status?.kind === "active" && (
-            <Badge variant="soft" className="border-brand-blue/40 text-brand-blue bg-brand-blue/10 text-2xs">
-              {t("Configured")}
-            </Badge>
+            <StatusPill tone="ok">{t("Configured")}</StatusPill>
           )}
         </div>
 
