@@ -17,7 +17,7 @@ import { AddGuardianDialog } from "./add-guardian-dialog.js";
 import type { GuardianWallet, LoadSealedOwner } from "./wallet-types.js";
 import { useT } from "../../i18n/provider.js";
 import { useFormat } from "../../i18n/use-format.js";
-import { IconTile } from "../icon-tile.js";
+import { AccountSection } from "./account-section.js";
 
 const short = (a: string) => `${a.slice(0, 6)}…${a.slice(-4)}`;
 
@@ -73,19 +73,11 @@ export function GuardianRecoverySection({
   const sealed = loadSealed();
 
   return (
-    <div className="panel p-5 sm:p-6 space-y-5">
-      <div className="flex items-start gap-3">
-        <IconTile>
-          <Shield />
-        </IconTile>
-        <div>
-          <h3 className="text-base font-bold text-foreground">{t("Security & recovery")}</h3>
-          <p className="text-sm text-muted-foreground mt-0.5">
-            {t("A trusted backup that restores this wallet.")}
-          </p>
-        </div>
-      </div>
-
+    <AccountSection
+      icon={Shield}
+      title={t("Security & recovery")}
+      description={t("A trusted backup that restores this wallet.")}
+    >
       <div className="space-y-3">
         {inProgress && (
           <Alert variant="destructive">
@@ -106,7 +98,7 @@ export function GuardianRecoverySection({
           </Alert>
         )}
 
-        <div className="panel flex items-center justify-between gap-3 p-4 flex-wrap">
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-background p-4">
           <div>
             <p className="text-sm font-medium text-foreground">{t("Guardian recovery")}</p>
             {status === null ? (
@@ -121,7 +113,7 @@ export function GuardianRecoverySection({
             )}
           </div>
           {status?.kind === "none" && sealed && (
-            <Button onClick={() => setAddOpen(true)} variant="soft" size="sm" disabled={!guardianRecoveryAvailable}>
+            <Button onClick={() => setAddOpen(true)} size="sm" disabled={!guardianRecoveryAvailable}>
               {t("Add guardian")}
             </Button>
           )}
@@ -134,7 +126,7 @@ export function GuardianRecoverySection({
 
         <Link
           href={recoverHref}
-          className="panel flex items-center justify-between gap-3 p-4 transition-colors hover:bg-foreground/[0.03]"
+          className="flex items-center justify-between gap-3 rounded-xl bg-background p-4 transition-colors hover:bg-background/60"
         >
           <div>
             <p className="text-sm font-medium text-foreground">{t("Recover a wallet")}</p>
@@ -155,6 +147,6 @@ export function GuardianRecoverySection({
           wallet={wallet}
         />
       )}
-    </div>
+    </AccountSection>
   );
 }

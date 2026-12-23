@@ -61,11 +61,11 @@ export function ExportKeySection({ loadSealed, unlock, actions }: ExportKeySecti
               <span className="font-semibold">{t("The recovery key gives full control of the wallet.")}</span>
             </AlertDescription>
           </Alert>
-          <code className="block break-all rounded-xl bg-muted px-3 py-2.5 font-mono text-xs select-all">
+          <code className="block break-all rounded-xl bg-foreground/5 px-3 py-2.5 font-mono text-xs select-all">
             {recoveryKey}
           </code>
           <div className="flex flex-wrap items-center gap-2">
-            <Button onClick={copy} variant="soft" size="sm">
+            <Button onClick={copy} size="sm">
               {copied ? <Check className="mr-1.5 h-3.5 w-3.5" /> : <Copy className="mr-1.5 h-3.5 w-3.5" />}
               {copied ? t("Copied") : t("Copy key")}
             </Button>
@@ -80,7 +80,7 @@ export function ExportKeySection({ loadSealed, unlock, actions }: ExportKeySecti
         <>
           {error && <p className="text-sm text-destructive">{t(error)}</p>}
           <div className="flex flex-wrap items-center gap-2">
-            <Button onClick={reveal} disabled={busy} variant="soft" size="sm">
+            <Button onClick={reveal} disabled={busy} size="sm">
               {busy ? <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" /> : <KeyRound className="mr-1.5 h-3.5 w-3.5" />}
               {t("Show recovery key")}
             </Button>

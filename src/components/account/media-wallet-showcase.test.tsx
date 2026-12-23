@@ -1,7 +1,9 @@
 import { afterEach, expect, test } from "bun:test";
 import { cleanup, fireEvent, render } from "@testing-library/react";
 
-const { MediaWalletFeatures, MediaWalletHero } = await import("./media-wallet-showcase.js");
+const { MediaWalletActions, MediaWalletFeatures, MediaWalletHero } = await import("./media-wallet-showcase.js");
+
+const { AccountSection } = await import("./account-section.js");
 
 afterEach(cleanup);
 
@@ -39,13 +41,31 @@ test("a wallet that is not onchain yet reads Setting up, and an unknown one show
   expect(queryByText("Active")).toBeNull();
 });
 
-test("the features show the account's devices and recovery only when known", () => {
-  const { getByText, getByRole, queryByText, rerender } = render(<MediaWalletFeatures devices={2} recoveryReady={false} />);
+test("the features are information only", () => {
+  const { getByText, queryByRole } = render(<MediaWalletFeatures />);
+  expect(getByText("Self-custody")).toBeTruthy();
+  expect(queryByRole("link")).toBeNull();
+  expect(queryByRole("button")).toBeNull();
+});
+
+test("the actions show the account's devices and recovery only when known", () => {
+  const { getByText, getByRole, queryByText, rerender } = render(<MediaWalletActions devices={2} recoveryReady={false} />);
   expect(getByText("Active: 2")).toBeTruthy();
   expect(getByText("Not set up")).toBeTruthy();
   expect(getByRole("link", { name: "Manage Devices" }).getAttribute("href")).toBe("/settings/devices");
   expect(getByRole("link", { name: "Manage Recovery" }).getAttribute("href")).toBe("/settings/recovery");
-  rerender(<MediaWalletFeatures devices={null} recoveryReady={null} />);
+  rerender(<MediaWalletActions devices={null} recoveryReady={null} />);
   expect(queryByText(/^Active/)).toBeNull();
   expect(queryByText("Not set up")).toBeNull();
+});
+
+test("an app's own actions join the same group", () => {
+  const { getByRole } = render(
+    <MediaWalletActions devices={null} recoveryReady={null}>
+      <AccountSection icon="svg" title="Extra" description="More" destructive>
+        <button type="button">Go</button>
+      </AccountSection>
+    </MediaWalletActions>,
+  );
+  expect(getByRole("button", { name: "Go" }).closest("section")).toBe(getByRole("link", { name: "Manage Devices" }).closest("section"));
 });

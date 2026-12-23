@@ -3,9 +3,9 @@
 import type { ElementType, ReactNode } from "react";
 import { ArrowUpRight, Fingerprint, Gem, KeyRound, LifeBuoy, Plus, Smartphone, Zap } from "lucide-react";
 import Link from "../link.js";
-import { ActionButton } from "../action-button.js";
 import { AddressDisplay } from "../address-display.js";
 import { Button } from "../button.js";
+import { AccountSection } from "./account-section.js";
 import { IconTile } from "../icon-tile.js";
 import { MediaWalletIcon } from "../media-wallet-icon.js";
 import { useMediaWallet } from "../media-wallet/media-wallet-overlay.js";
@@ -68,27 +68,13 @@ export function MediaWalletHero({ address, isDeployed, explorerUrl }: MediaWalle
   );
 }
 
-export interface MediaWalletFeaturesProps {
-  /** How many devices can sign; null while unknown. */
-  devices: number | null;
-  /** Whether a way to recover the wallet is set up; null when unknown. */
-  recoveryReady: boolean | null;
-  devicesHref?: string;
-  recoveryHref?: string;
-}
-
-/** What Media Wallet does. Devices and Recovery show the account's own state and link to their settings. */
-export function MediaWalletFeatures({
-  devices,
-  recoveryReady,
-  devicesHref = "/settings/devices",
-  recoveryHref = "/settings/recovery",
-}: MediaWalletFeaturesProps) {
+/** What Media Wallet does. Information only: the account's own controls are in `MediaWalletActions`. */
+export function MediaWalletFeatures() {
   const t = useT();
   return (
-    <section className="space-y-4">
+    <section className="space-y-5">
       <h2 className="text-xl font-bold tracking-tight">{t("What Media Wallet does")}</h2>
-      <div className="grid gap-3 sm:grid-cols-2">
+      <div className="grid gap-x-8 gap-y-6 sm:grid-cols-2">
         <Feature icon={KeyRound} title={t("Self-custody")}>
           {t("The key that controls the wallet is kept on the owner's device, sealed by a passkey.")}
         </Feature>
@@ -101,62 +87,74 @@ export function MediaWalletFeatures({
         <Feature icon={Gem} title={t("Digital assets")}>
           {t("Art, music, tickets, memberships, certificates and coins are kept together.")}
         </Feature>
-        <Feature
-          icon={Smartphone}
-          title={t("Devices")}
-          href={devicesHref}
-          status={devices ? t("Active: {count}", { count: devices }) : undefined}
-        >
-          {t("Each device signs with its own key. If one is lost, the others keep access.")}
-        </Feature>
-        <Feature
-          icon={LifeBuoy}
-          title={t("Recovery")}
-          href={recoveryHref}
-          status={recoveryReady === null ? undefined : recoveryReady ? t("Ready") : t("Not set up")}
-        >
-          {t("A recovery key or a guardian restores the wallet on a new device.")}
-        </Feature>
       </div>
     </section>
   );
 }
 
-function Feature({
-  icon: Icon,
-  title,
-  status,
-  href,
-  children,
-}: {
-  icon: ElementType;
-  title: string;
-  status?: string;
-  href?: string;
-  children: ReactNode;
-}) {
-  const t = useT();
+function Feature({ icon: Icon, title, children }: { icon: ElementType; title: string; children: ReactNode }) {
   return (
-    <div className="panel flex items-start gap-3 p-5">
+    <div className="flex items-start gap-3">
       <IconTile>
         <Icon />
       </IconTile>
-      <div className="min-w-0 flex-1 space-y-1">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <h3 className="text-base font-bold text-foreground">{title}</h3>
-          {status ? <Pill>{status}</Pill> : null}
-        </div>
+      <div className="min-w-0 space-y-1">
+        <h3 className="text-base font-bold text-foreground">{title}</h3>
         <p className="text-sm text-muted-foreground">{children}</p>
-        {href ? (
-          <div className="pt-2">
-            <ActionButton asChild small>
-              <Link href={href} aria-label={t("Manage {title}", { title })}>
-                {t("Manage")}
-              </Link>
-            </ActionButton>
-          </div>
-        ) : null}
       </div>
     </div>
+  );
+}
+
+export interface MediaWalletActionsProps {
+  /** How many devices can sign; null while unknown. */
+  devices: number | null;
+  /** Whether a way to recover the wallet is set up; null when unknown. */
+  recoveryReady: boolean | null;
+  devicesHref?: string;
+  recoveryHref?: string;
+  /** The app's own `AccountSection` cards, after Devices and Recovery. */
+  children?: ReactNode;
+}
+
+/** The wallet's controls, as solid cards that each end in a button. */
+export function MediaWalletActions({
+  devices,
+  recoveryReady,
+  devicesHref = "/settings/devices",
+  recoveryHref = "/settings/recovery",
+  children,
+}: MediaWalletActionsProps) {
+  const t = useT();
+  const manage = (href: string, title: string) => (
+    <Button asChild size="sm">
+      <Link href={href} aria-label={t("Manage {title}", { title })}>
+        {t("Manage")}
+      </Link>
+    </Button>
+  );
+  return (
+    <section className="space-y-5">
+      <h2 className="text-xl font-bold tracking-tight">{t("Manage wallet")}</h2>
+      <div className="grid gap-3 sm:grid-cols-2">
+        <AccountSection
+          icon={Smartphone}
+          title={t("Devices")}
+          description={t("Each device signs with its own key. If one is lost, the others keep access.")}
+          status={devices ? t("Active: {count}", { count: devices }) : undefined}
+        >
+          {manage(devicesHref, t("Devices"))}
+        </AccountSection>
+        <AccountSection
+          icon={LifeBuoy}
+          title={t("Recovery")}
+          description={t("A recovery key or a guardian restores the wallet on a new device.")}
+          status={recoveryReady === null ? undefined : recoveryReady ? t("Ready") : t("Not set up")}
+        >
+          {manage(recoveryHref, t("Recovery"))}
+        </AccountSection>
+        {children}
+      </div>
+    </section>
   );
 }
