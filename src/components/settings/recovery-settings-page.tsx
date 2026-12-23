@@ -8,7 +8,7 @@ import { RecoveryByEmailSection, type RecoveryByEmailSectionProps } from "./reco
 import { RecoveryKeySection, type RecoveryKeySectionProps } from "./recovery-key-section.js";
 import { SettingsPage } from "./settings-shell.js";
 
-export interface RecoverySettingsPageProps extends RecoveryByEmailSectionProps, RecoveryKeySectionProps {
+export interface RecoverySettingsPageProps extends Omit<RecoveryByEmailSectionProps, "address">, RecoveryKeySectionProps {
   address: string | null;
   /** The app's button that starts recovering a wallet with a key. */
   recoverWithKey: ReactNode;
@@ -28,7 +28,7 @@ export function RecoverySettingsPage({ address, api, wallet, loadSealed, unlock,
         <AccountSection icon={LogIn} title={t("Recover with a key")} description={t("Paste a recovery key to switch wallets.")}>
           {recoverWithKey}
         </AccountSection>
-        {address ? <RecoveryByEmailSection api={api} wallet={wallet} loadSealed={loadSealed} /> : null}
+        {address ? <RecoveryByEmailSection address={address} api={api} wallet={wallet} loadSealed={loadSealed} /> : null}
       </div>
     </SettingsPage>
   );

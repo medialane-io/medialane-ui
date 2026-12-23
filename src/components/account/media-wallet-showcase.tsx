@@ -48,6 +48,9 @@ export function MediaWalletHero({ address, isDeployed, explorerUrl }: MediaWalle
           <div className="space-y-1">
             <p className="text-sm text-white/70">{t("The account's unique onchain address")}</p>
             <AddressDisplay address={address} full showCopy className="break-all" />
+            {isDeployed === false ? (
+              <p className="text-sm text-white/70">{t("The address is reserved while the wallet finishes setting up onchain.")}</p>
+            ) : null}
           </div>
           <div className="flex flex-wrap items-center gap-2">
             <Button size="sm" className="bg-white text-brand-navy hover:bg-white/90" onClick={() => open()}>
@@ -151,7 +154,7 @@ export function MediaWalletActions({
         <AccountSection
           icon={LifeBuoy}
           title={t("Recovery")}
-          description={t("A recovery key or the account email restores the wallet on a new device.")}
+          description={t("A recovery key, or recovery by email when it is on, restores the wallet on a new device.")}
           status={recoveryReady === null ? undefined : recoveryReady ? t("Ready") : t("Not set up")}
           statusTone={recoveryReady ? "ok" : "warn"}
         >

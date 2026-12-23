@@ -17,12 +17,16 @@ const loadSealed = () => sealed;
 const unlock = async () => "0x" + "12".repeat(16);
 const off = { enabled: false, state: "none", readyAt: null, securityPeriod: null, newOwnerGuid: null, guardianPubkey: "0x9" };
 
-function recovery(first: object) {
-  let status = first;
+const quiet = { getGuardians: async () => [], getEscape: async () => null };
+
+function recovery(first: object | "down", chain: object = {}) {
+  let status: unknown = first;
   const guardians: string[] = [];
   const cancelled: string[] = [];
-  const api = { account: { walletRecovery: async () => status } } as never;
+  const api = { account: { walletRecovery: async () => { if (status === "down") throw new Error("down"); return status; } } } as never;
   const wallet = {
+    ...quiet,
+    ...chain,
     setFirstGuardian: async (_: unknown, key: string) => { guardians.push(key); status = { ...off, enabled: true }; },
     cancelEscape: async () => { cancelled.push("cancel"); status = { ...off, enabled: true }; },
   } as never;
@@ -46,11 +50,45 @@ test("turning recovery by email on registers the service's key", async () => {
 });
 
 test("a recovery in progress can be cancelled", async () => {
-  const { cancelled } = recovery({ ...off, enabled: true, state: "pending", readyAt: 1798000000 });
+  const { cancelled } = recovery({ ...off, enabled: true, state: "waiting", readyAt: 1798000000 });
   const button = await screen.findByRole("button", { name: "Cancel recovery" });
   await act(async () => { fireEvent.click(button); });
   await waitFor(() => expect(screen.queryByRole("button", { name: "Cancel recovery" })).toBeNull());
   expect(cancelled).toEqual(["cancel"]);
+});
+
+const own = [{ guid: "0x7", storedValue: "0x7", type: "Starknet" }];
+
+test("a wallet with its own guardian is not offered recovery by email", async () => {
+  recovery(off, { getGuardians: async () => own });
+  expect(await screen.findByText(/has its own guardian/)).toBeTruthy();
+  expect(screen.queryByRole("button", { name: "Turn on recovery" })).toBeNull();
+  expect(screen.queryByText(/is replacing the key/)).toBeNull();
+});
+
+for (const [status, text] of [["NotReady", /It can finish from/], ["Ready", /It can finish anytime/]] as const) {
+  test(`a key replacement by the wallet's own guardian is called out (${status})`, async () => {
+    recovery(off, { getGuardians: async () => own, getEscape: async () => ({ escapeType: "Owner", status, readyAt: 1798000000 }) });
+    expect(await screen.findByText("A guardian is replacing the key of this wallet.")).toBeTruthy();
+    expect(screen.getByText(text)).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Cancel recovery" })).toBeNull();
+  });
+}
+
+test("an expired or guardian-only change is not a key replacement", async () => {
+  recovery(off, { getEscape: async () => ({ escapeType: "Owner", status: "Expired", readyAt: 1 }) });
+  await screen.findByText("Recovery is off.");
+  cleanup();
+  recovery(off, { getEscape: async () => ({ escapeType: "Guardian", status: "NotReady", readyAt: 1 }) });
+  await screen.findByText("Recovery is off.");
+  expect(screen.queryByText(/is replacing the key/)).toBeNull();
+});
+
+test("when the service cannot be reached the card says so, still warns from the chain, and can try again", async () => {
+  recovery("down", { getEscape: async () => ({ escapeType: "Owner", status: "Ready", readyAt: 1 }) });
+  expect(await screen.findByText("The recovery status could not be loaded.")).toBeTruthy();
+  expect(screen.getByText("A guardian is replacing the key of this wallet.")).toBeTruthy();
+  expect(screen.getByRole("button", { name: "Try again" })).toBeTruthy();
 });
 
 function Wallet({ wallet }: { wallet: never }) {
