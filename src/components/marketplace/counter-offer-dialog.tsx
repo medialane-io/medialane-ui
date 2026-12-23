@@ -17,6 +17,7 @@ import { TransactionDialogStates } from "../transaction-dialog-states.js";
 import { successMessages } from "../../utils/success-messages.js";
 import { usdValueFor } from "../../utils/use-usd-prices.js";
 import { counterOfferFormSchema } from "../../utils/order-form.js";
+import { useDialogClose } from "../../utils/use-dialog-close.js";
 import { useMarketplaceTransaction } from "../../utils/marketplace/use-marketplace-transaction.js";
 import { makeCounterOffer } from "../../utils/marketplace/intents.js";
 import { useMedialaneApp } from "../medialane-app.js";
@@ -83,21 +84,23 @@ export function CounterOfferDialog({
     }));
   };
 
-  const handleClose = (v: boolean) => {
-    if (!isProcessing) {
+  const { close, onOpenChange: handleOpenChange } = useDialogClose({
+    phase,
+    onClose: () => {
       form.reset();
       reset();
       setPendingValues(null);
-      onOpenChange(v);
-    }
-  };
+      onOpenChange(false);
+    },
+  });
 
   const name = tokenName || "this token";
 
   return (
     <MarketplaceDialog
       open={open}
-      onOpenChange={handleClose}
+      busy={isProcessing}
+      onOpenChange={handleOpenChange}
       title={t("Send a counter-offer")}
       description={t("Propose a different price to the buyer.")}
     >
@@ -110,7 +113,7 @@ export function CounterOfferDialog({
         errorTitle={t("Counter-offer failed")}
         errorDescription={t("The counter-offer did not complete.")}
         onRetry={reset}
-        onDone={() => handleClose(false)}
+        onDone={close}
       >
         {!hasWallet ? (
           <DialogSignInGate

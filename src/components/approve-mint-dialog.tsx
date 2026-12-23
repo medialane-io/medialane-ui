@@ -9,7 +9,8 @@ import { Label } from "./label.js";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "./select.js";
 import { Alert, AlertDescription } from "./alert.js";
 import { TransactionDialogStates } from "./transaction-dialog-states.js";
-import { isBusyPhase, type TransactionPhase } from "../utils/use-transaction.js";
+import { useDialogClose } from "../utils/use-dialog-close.js";
+import type { TransactionPhase } from "../utils/use-transaction.js";
 import { formatDisplayPrice } from "../utils/format.js";
 import { successMessages } from "../utils/success-messages.js";
 import { useT } from "../i18n/provider.js";
@@ -38,7 +39,6 @@ const keyOf = (c: ApiCollection) => c.collectionId ?? c.contractAddress;
 export function ApproveMintDialog({ offer, open, onOpenChange, collections, footerNote, newAssetHref, tx, onApprove }: ApproveMintDialogProps) {
   const t = useT();
   const { phase, txHash, error, retryable = true, reset } = tx;
-  const busy = isBusyPhase(phase);
   const [selectedKey, setSelectedKey] = useState<string | null>(null);
   const [remixName, setRemixName] = useState("");
 
@@ -58,18 +58,17 @@ export function ApproveMintDialog({ offer, open, onOpenChange, collections, foot
     if (open) clear();
   }, [open]);
 
-  const close = () => {
-    clear();
-    onOpenChange(false);
-  };
-
-  const handleOpenChange = (value: boolean) => {
-    if (!value && !busy) close();
-  };
+  const { busy, close, onOpenChange: handleOpenChange } = useDialogClose({
+    phase,
+    onClose: () => {
+      clear();
+      onOpenChange(false);
+    },
+  });
 
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogContent className="w-full max-w-sm p-0 overflow-hidden gap-0 flex flex-col max-h-[90svh]">
+      <DialogContent hideClose={busy} className="w-full max-w-sm p-0 overflow-hidden gap-0 flex flex-col max-h-[90svh]">
         <div className="flex items-center gap-2 pr-10 pl-5 py-4 border-b border-border/60">
           <GitBranch className="h-4 w-4 text-primary shrink-0" />
           <DialogTitle className="text-base font-bold">{t("Grant license and create")}</DialogTitle>

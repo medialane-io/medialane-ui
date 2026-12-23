@@ -8,10 +8,11 @@ import { Alert, AlertDescription } from "./alert.js";
 import { MarketplaceConfirmStep, MarketplaceDialogHero } from "./marketplace-dialog-primitives.js";
 import { TransactionDialogStates } from "./transaction-dialog-states.js";
 import { useMedialaneApp } from "./medialane-app.js";
+import { useDialogClose } from "../utils/use-dialog-close.js";
 import { readArchiveTarget, type ArchiveTarget } from "../utils/archive-asset.js";
 import { invalidatePortfolioCache } from "../utils/portfolio-cache.js";
 import { successMessages } from "../utils/success-messages.js";
-import { isBusyPhase, useTransaction } from "../utils/use-transaction.js";
+import { useTransaction } from "../utils/use-transaction.js";
 import { useT } from "../i18n/provider.js";
 
 type Check = { status: "checking" } | { status: "unsupported" } | { status: "ready" | "archived"; target: ArchiveTarget };
@@ -41,7 +42,6 @@ export function ArchiveAssetDialog({
   const app = useMedialaneApp();
   const tx = useTransaction();
   const [check, setCheck] = useState<Check>({ status: "checking" });
-  const busy = isBusyPhase(tx.phase);
   const displayName = tokenName || `Token #${tokenId}`;
 
   useEffect(() => {
@@ -58,21 +58,14 @@ export function ArchiveAssetDialog({
     };
   }, [open, contractAddress, tokenId]);
 
-  const close = () => {
-    tx.reset();
-    onOpenChange(false);
-  };
-
-  const finish = () => {
-    close();
-    onSuccess?.();
-  };
-
-  const handleClose = (value: boolean) => {
-    if (value || busy) return;
-    if (tx.phase === "success") finish();
-    else close();
-  };
+  const { busy, close, onOpenChange: handleOpenChange } = useDialogClose({
+    phase: tx.phase,
+    onClose: () => {
+      tx.reset();
+      onOpenChange(false);
+    },
+    onSuccess,
+  });
 
   const archive = () => {
     if (check.status !== "ready" || !app.walletAddress) return;
@@ -94,8 +87,8 @@ export function ArchiveAssetDialog({
         : null;
 
   return (
-    <Dialog open={open} onOpenChange={handleClose}>
-      <DialogContent className="max-w-[calc(100%-6px)] sm:max-w-md p-0 overflow-hidden gap-0 rounded-2xl flex flex-col max-h-[92svh]">
+    <Dialog open={open} onOpenChange={handleOpenChange}>
+      <DialogContent hideClose={busy} className="max-w-[calc(100%-6px)] sm:max-w-md p-0 overflow-hidden gap-0 rounded-2xl flex flex-col max-h-[92svh]">
         <DialogTitle className="sr-only">{t("Archive {displayName}", { displayName })}</DialogTitle>
         <DialogDescription className="sr-only">{t("Permanently archive this asset onchain.")}</DialogDescription>
 
@@ -105,7 +98,6 @@ export function ArchiveAssetDialog({
           txHash={tx.txHash}
           error={tx.error}
           success={successMessages.archived(t)}
-          successActions={[{ label: t("Close"), onClick: finish }]}
           errorTitle={t("Archive failed")}
           errorDescription={t("The transaction could not be completed.")}
           onRetry={tx.retryable ? tx.reset : undefined}

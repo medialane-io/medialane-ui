@@ -22,21 +22,18 @@ export interface CancelOrderDialogProps {
 export function CancelOrderDialog({ hook, variant, tokenName, tokenImage }: CancelOrderDialogProps) {
   const resolveImage = useImageUrl();
   const t = useT();
-  const { order, phase, txHash, error, retryable, confirm, dismiss } = hook;
+  const { order, phase, busy, txHash, error, retryable, confirm, dismiss, onOpenChange } = hook;
 
   const resolvedVariant: "listing" | "offer" =
     variant ?? (order && isSaleOrder(order) ? "listing" : "offer");
-
-  const handleClose = (v: boolean) => {
-    if (!v) dismiss();
-  };
 
   const resolvedName = order?.token?.name ?? tokenName ?? "Asset";
 
   return (
     <MarketplaceDialog
       open={order !== null}
-      onOpenChange={handleClose}
+      busy={busy}
+      onOpenChange={onOpenChange}
       title={`Cancel ${resolvedVariant} for ${resolvedName}`}
       description={`Confirm to cancel this ${resolvedVariant}.`}
     >

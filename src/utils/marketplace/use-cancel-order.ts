@@ -1,5 +1,6 @@
 "use client";
 
+import { useDialogClose } from "../use-dialog-close.js";
 import { useMarketplaceTransaction } from "./use-marketplace-transaction.js";
 import { cancelOrder } from "./intents.js";
 import { orderNftStandard } from "./token-standard.js";
@@ -31,17 +32,20 @@ export function useCancelOrder({ onSuccess, tokenStandard }: UseCancelOrderOptio
       .then((ok) => { if (ok) onSuccess?.(); });
   };
 
-  const dismiss = () => {
-    if (tx.busy) return;
-    tx.reset();
-    setOrder(null);
-  };
+  const { close: dismiss, onOpenChange } = useDialogClose({
+    phase: tx.phase,
+    onClose: () => {
+      tx.reset();
+      setOrder(null);
+    },
+  });
 
   return {
     order,
     select,
     confirm,
     dismiss,
+    onOpenChange,
     phase: tx.phase,
     busy: tx.busy,
     txHash: tx.txHash,

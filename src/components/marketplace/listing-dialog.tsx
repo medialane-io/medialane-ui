@@ -14,6 +14,7 @@ import { Form } from "../form.js";
 import { MarketplaceDialog, DialogErrorAlert, DialogSignInGate, DialogNote } from "./dialog-frame.js";
 import { useMedialaneApp } from "../medialane-app.js";
 import { useOnOpen } from "../../utils/use-on-open.js";
+import { useDialogClose } from "../../utils/use-dialog-close.js";
 import { TransactionDialogStates } from "../transaction-dialog-states.js";
 import { successMessages } from "../../utils/success-messages.js";
 import { ListingAssetSummary } from "../marketplace-dialog-primitives.js";
@@ -91,16 +92,7 @@ export function ListingDialog({
 
   const isSuccess = phase === "success";
 
-  const finish = () => {
-    onOpenChange(false);
-    onSuccess?.();
-  };
-
-  const handleClose = (v: boolean) => {
-    if (busy) return;
-    if (isSuccess) finish();
-    else onOpenChange(v);
-  };
+  const { close, onOpenChange: handleOpenChange } = useDialogClose({ phase, onClose: () => onOpenChange(false), onSuccess });
 
   useOnOpen(open, () => { form.reset(); reset(); setPendingValues(null); });
 
@@ -112,7 +104,8 @@ export function ListingDialog({
   return (
     <MarketplaceDialog
       open={open}
-      onOpenChange={handleClose}
+      busy={busy}
+      onOpenChange={handleOpenChange}
       title={`Sell ${name}`}
       description={t("Set the price and duration.")}
     >
@@ -124,18 +117,18 @@ export function ListingDialog({
         success={successMessages.listed({ price: listedPrice }, t)}
         successActions={[
           ...(onAssetPage
-            ? [{ label: t("Return to asset"), onClick: finish }]
+            ? [{ label: t("Return to asset"), onClick: close }]
             : [
-                { label: t("Close"), onClick: finish },
-                { label: t("View asset"), href: assetHref("STARKNET", assetContract, tokenId), onClick: finish },
+                { label: t("Close"), onClick: close },
+                { label: t("View asset"), href: assetHref("STARKNET", assetContract, tokenId), onClick: close },
               ]),
-          { label: t("View marketplace"), href: "/marketplace", onClick: finish },
+          { label: t("View marketplace"), href: "/marketplace", onClick: close },
         ]}
         successChildren={<RewardEarned actionType="list_asset" />}
         errorTitle={t("Listing failed")}
         errorDescription={t("The listing did not complete.")}
         onRetry={retryable ? reset : undefined}
-        onDone={() => onOpenChange(false)}
+        onDone={close}
       >
         {!hasWallet ? (
           <DialogSignInGate

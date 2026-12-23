@@ -76,6 +76,13 @@ describe("TransferDialog", () => {
     expect(calls.successes).toBe(1);
   });
 
+  test("while the transaction runs there is no close button and Escape is ignored", () => {
+    const calls = show({}, { phase: "confirming", txHash: "0xtx" });
+    expect(screen.queryByRole("button", { name: "Close" })).toBeNull();
+    fireEvent.keyDown(document.body, { key: "Escape" });
+    expect(calls.closes).toBe(0);
+  });
+
   test("after success the close button also closes and reports success", async () => {
     const calls = show({}, { phase: "success", txHash: "0xtx" });
     fireEvent.click(await screen.findByText("Close", { selector: "span" }));

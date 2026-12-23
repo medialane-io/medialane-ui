@@ -56,11 +56,13 @@ for (const dialog of DIALOGS) {
       await screen.findByPlaceholderText("0.00");
     });
 
-    test("close is ignored while busy", async () => {
+    test("while busy there is no close button and Escape is ignored", async () => {
       control.hang = true;
       let closes = 0;
       render(<>{dialog.render(() => { closes++; })}</>, { wrapper: Wrapper });
+      expect(screen.getByRole("button", { name: "Close" })).toBeTruthy();
       await submitPrice(dialog.submit, "5");
+      expect(screen.queryByRole("button", { name: "Close" })).toBeNull();
       fireEvent.keyDown(document.activeElement ?? document.body, { key: "Escape" });
       expect(closes).toBe(0);
     });

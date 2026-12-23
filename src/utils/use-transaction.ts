@@ -8,7 +8,7 @@ import { describeError } from "./describe-error.js";
 
 export type TransactionPhase = "idle" | "preparing" | "submitting" | "confirming" | "success" | "error";
 
-export function isBusyPhase(phase: TransactionPhase): boolean {
+export function isBusyPhase(phase: TransactionPhase): phase is "preparing" | "submitting" | "confirming" {
   return phase === "preparing" || phase === "submitting" || phase === "confirming";
 }
 

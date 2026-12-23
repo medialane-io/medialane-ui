@@ -13,6 +13,7 @@ import { useResolvedTokenStandard } from "../../utils/marketplace/use-resolved-t
 import { Form } from "../form.js";
 import { MarketplaceDialog, DialogErrorAlert, DialogSignInGate, DialogNote } from "./dialog-frame.js";
 import { useOnOpen } from "../../utils/use-on-open.js";
+import { useDialogClose } from "../../utils/use-dialog-close.js";
 import { TransactionDialogStates } from "../transaction-dialog-states.js";
 import { successMessages } from "../../utils/success-messages.js";
 import { MarketplaceDialogHero } from "../marketplace-dialog-primitives.js";
@@ -95,9 +96,7 @@ export function OfferDialog({
 
   const isSuccess = phase === "success";
 
-  const handleClose = (v: boolean) => {
-    if (!busy) onOpenChange(v);
-  };
+  const { close, onOpenChange: handleOpenChange } = useDialogClose({ phase, onClose: () => onOpenChange(false) });
 
   useOnOpen(open, () => { form.reset(); reset(); setPendingValues(null); });
 
@@ -108,7 +107,8 @@ export function OfferDialog({
   return (
     <MarketplaceDialog
       open={open}
-      onOpenChange={handleClose}
+      busy={busy}
+      onOpenChange={handleOpenChange}
       title={`Make an offer on ${name}`}
       description={t("Set the offer price and duration.")}
     >
@@ -118,12 +118,11 @@ export function OfferDialog({
         txHash={txHash}
         error={error}
         success={successMessages.offered({ price: `${pendingValues?.price} ${pendingValues?.currency}` }, t)}
-        successActions={[{ label: t("Close"), onClick: () => onOpenChange(false) }]}
         successChildren={<RewardEarned actionType="make_offer" />}
         errorTitle={t("Offer failed")}
         errorDescription={t("The offer did not complete.")}
         onRetry={retryable ? reset : undefined}
-        onDone={() => onOpenChange(false)}
+        onDone={close}
       >
         {!hasWallet ? (
           <DialogSignInGate

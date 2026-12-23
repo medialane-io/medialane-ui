@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.468.0] — 2026-12-23
+
+### Changed
+
+- `useDialogClose` holds the one rule for closing a transaction dialog: open while the transaction runs, and otherwise every way of closing does the same thing. Every transaction dialog uses it in place of its own copy.
+- No transaction dialog shows a close button while its transaction runs.
+
 ## [0.467.0] — 2026-12-23
 
 ### Changed
