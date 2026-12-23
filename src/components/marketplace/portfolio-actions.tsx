@@ -161,7 +161,7 @@ export function useCounterOfferActions({ refresh }: Context): PortfolioOrderActi
                   </a>
                 )}
                 <Button className="w-full h-11" onClick={dismissResult}>
-                  {t("Done")}
+                  {t("Close")}
                 </Button>
               </div>
             )}

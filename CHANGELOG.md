@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.467.0] — 2026-12-23
+
+### Changed
+
+- Dialog buttons say what they do instead of Done: Close on finished and failed transactions, Back to assets in the drop asset editor.
+
+### Fixed
+
+- The default button of `MarketplaceErrorState` and of the Media Wallet success dialog is translated.
+
 ## [0.466.0] — 2026-12-23
 
 ### Added

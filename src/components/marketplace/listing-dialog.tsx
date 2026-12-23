@@ -126,7 +126,7 @@ export function ListingDialog({
           ...(onAssetPage
             ? [{ label: t("Return to asset"), onClick: finish }]
             : [
-                { label: t("Done"), onClick: finish },
+                { label: t("Close"), onClick: finish },
                 { label: t("View asset"), href: assetHref("STARKNET", assetContract, tokenId), onClick: finish },
               ]),
           { label: t("View marketplace"), href: "/marketplace", onClick: finish },

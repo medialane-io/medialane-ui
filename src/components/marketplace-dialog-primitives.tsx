@@ -125,7 +125,7 @@ export function MarketplaceErrorState({
   explorerUrl,
   onRetry,
   onDone,
-  doneLabel = "Done",
+  doneLabel,
 }: MarketplaceErrorStateProps) {
   const t = useT();
   return (
@@ -161,7 +161,7 @@ export function MarketplaceErrorState({
             {t("Try again")}
           </Button>
         ) : null}
-        <Button className="flex-1 h-11" onClick={onDone}>{doneLabel}</Button>
+        <Button className="flex-1 h-11" onClick={onDone}>{doneLabel ?? t("Close")}</Button>
       </div>
     </div>
   );

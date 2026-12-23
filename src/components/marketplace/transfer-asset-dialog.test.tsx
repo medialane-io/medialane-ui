@@ -29,7 +29,7 @@ describe("TransferAssetDialog", () => {
   test("confirming sends the token to the recipient from the connected wallet", async () => {
     show();
     await confirmTransfer("0x123");
-    await screen.findByRole("button", { name: "Done" });
+    await screen.findByText("Close", { selector: "button" });
     expect(transfers()).toEqual([{ owner: "0xabc", contractAddress: "0xc", tokenId: "1", recipient: "0x123", tokenStandard: "ERC721" }]);
     expect(control.executed).toHaveLength(1);
   });

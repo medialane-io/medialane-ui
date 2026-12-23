@@ -143,7 +143,7 @@ export function TransferDialog({
           txHash={txHash}
           error={error}
           success={successMessages.transferred({ to: recipientShort }, t)}
-          successActions={[{ label: t("Done"), onClick: finish }]}
+          successActions={[{ label: t("Close"), onClick: finish }]}
           errorTitle={t("Transfer failed")}
           errorDescription={t("The transfer did not complete.")}
           onRetry={retryable ? () => { reset(); setStep("form"); } : undefined}

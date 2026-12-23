@@ -84,7 +84,7 @@ export function ApproveMintDialog({ offer, open, onOpenChange, collections, foot
           error={error}
           success={successMessages.licenseGranted({ price: priceDisplay }, t)}
           successActions={[
-            { label: t("Done"), onClick: close },
+            { label: t("Close"), onClick: close },
             ...(newAssetHref ? [{ label: t("View new NFT"), href: newAssetHref }] : []),
           ]}
           errorTitle={t("The remix wasn't created")}

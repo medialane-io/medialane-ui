@@ -42,7 +42,7 @@ function useRowAction(copy: { title: string; working: string; message: (t: T) =>
 
   const dialog = (
     <TransactionDialog tx={tx} title={t(copy.title)} workingLabel={t(copy.working)} firstStepLabel={t("Prepare")}>
-      <TransactionSuccess name={t(copy.title)} {...copy.message(t)} txHash={tx.txHash} actions={[{ label: t("Done"), onClick: tx.reset }]} />
+      <TransactionSuccess name={t(copy.title)} {...copy.message(t)} txHash={tx.txHash} actions={[{ label: t("Close"), onClick: tx.reset }]} />
     </TransactionDialog>
   );
 

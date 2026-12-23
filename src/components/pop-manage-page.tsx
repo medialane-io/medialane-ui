@@ -196,7 +196,7 @@ export function PopManagePage({ contract }: { contract: string }) {
       ) : (
         <PageContainer variant="form" className="space-y-8">
           <TransactionDialog tx={tx} title={t("Manage event")} workingLabel={t("Updating your event…")} firstStepLabel={t("Prepare")}>
-            <TransactionSuccess name={collection.name ?? t("Event")} title={done.title} description={done.description} txHash={tx.txHash} actions={[{ label: t("Done"), onClick: tx.reset }]} />
+            <TransactionSuccess name={collection.name ?? t("Event")} title={done.title} description={done.description} txHash={tx.txHash} actions={[{ label: t("Close"), onClick: tx.reset }]} />
           </TransactionDialog>
 
           <PageHeader

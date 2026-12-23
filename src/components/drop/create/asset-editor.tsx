@@ -134,7 +134,7 @@ export function AssetEditor({ draft, index, onIndex, onChange, onRemove, errors,
             <Button type="button" variant="ghost" className="text-destructive" onClick={() => onRemove(asset.id)}>
               <Trash2 />{t("Remove")}
             </Button>
-            <Button type="button" onClick={onClose}>{t("Done")}</Button>
+            <Button type="button" onClick={onClose}>{t("Back to assets")}</Button>
           </div>
         </div>
       </DialogContent>

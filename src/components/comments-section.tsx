@@ -266,7 +266,7 @@ export function CommentsSection({ contract, tokenId, className }: CommentsSectio
           name="Comment"
           {...successMessages.commented(t)}
           txHash={tx.txHash}
-          actions={[{ label: t("Done"), onClick: tx.reset }]}
+          actions={[{ label: t("Close"), onClick: tx.reset }]}
         >
           <RewardEarned actionType="comment" />
         </TransactionSuccess>

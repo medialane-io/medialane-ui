@@ -118,7 +118,7 @@ export function OfferDialog({
         txHash={txHash}
         error={error}
         success={successMessages.offered({ price: `${pendingValues?.price} ${pendingValues?.currency}` }, t)}
-        successActions={[{ label: t("Done"), onClick: () => onOpenChange(false) }]}
+        successActions={[{ label: t("Close"), onClick: () => onOpenChange(false) }]}
         successChildren={<RewardEarned actionType="make_offer" />}
         errorTitle={t("Offer failed")}
         errorDescription={t("The offer did not complete.")}

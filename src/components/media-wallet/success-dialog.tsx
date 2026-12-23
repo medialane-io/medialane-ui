@@ -11,7 +11,7 @@ import { useT } from "../../i18n/provider.js";
 export function SuccessDialog({
   title,
   message,
-  actionLabel = "Done",
+  actionLabel,
   txHash,
   onClose,
 }: {
@@ -46,7 +46,7 @@ export function SuccessDialog({
             </a>
           )}
           <ActionButton big onClick={onClose} className="mt-5 w-full">
-            {actionLabel}
+            {actionLabel ?? t("Close")}
           </ActionButton>
         </div>
       </div>
