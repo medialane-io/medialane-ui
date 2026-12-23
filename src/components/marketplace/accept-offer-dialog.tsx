@@ -38,6 +38,7 @@ export function AcceptOfferDialog({ hook, tokenName, tokenImage, onCancelListing
     retryable,
     confirmAccept,
     dismiss,
+    onOpenChange,
     warningOpen,
     activeListings,
     proceedFromWarning,
@@ -53,15 +54,11 @@ export function AcceptOfferDialog({ hook, tokenName, tokenImage, onCancelListing
     ? `${formatDisplayPrice(selectedOrder.price.formatted)} ${selectedOrder.price.currency}`
     : "";
 
-  const handleOpenChange = (v: boolean) => {
-    if (!v && busy) return;
-    if (!v) dismiss();
-  };
-
   return (
     <MarketplaceDialog
       open={isOpen}
-      onOpenChange={handleOpenChange}
+      busy={busy}
+      onOpenChange={onOpenChange}
       title={`Accept offer on ${name}`}
       description={`Accept offer for ${name}.`}
     >

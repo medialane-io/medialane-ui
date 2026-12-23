@@ -11,7 +11,8 @@ import { Input } from "./input.js";
 import { Alert, AlertDescription } from "./alert.js";
 import { MarketplaceConfirmStep, MarketplaceDialogHero } from "./marketplace-dialog-primitives.js";
 import { TransactionDialogStates } from "./transaction-dialog-states.js";
-import { isBusyPhase, type TransactionPhase } from "../utils/use-transaction.js";
+import { useDialogClose } from "../utils/use-dialog-close.js";
+import type { TransactionPhase } from "../utils/use-transaction.js";
 import { successMessages } from "../utils/success-messages.js";
 import { useT } from "../i18n/provider.js";
 import { ActionButton } from "./action-button.js";
@@ -67,7 +68,6 @@ export function TransferDialog({
 }: TransferDialogProps) {
   const t = useT();
   const { phase, txHash, error, retryable = true, reset } = tx;
-  const busy = isBusyPhase(phase);
   const [step, setStep] = useState<Step>("form");
   const [pendingAddress, setPendingAddress] = useState<string | null>(null);
 
@@ -87,21 +87,14 @@ export function TransferDialog({
     if (open) resetDialog();
   }, [open]);
 
-  const close = () => {
-    resetDialog();
-    onOpenChange(false);
-  };
-
-  const finish = () => {
-    close();
-    onSuccess?.();
-  };
-
-  const handleClose = (value: boolean) => {
-    if (value || busy) return;
-    if (phase === "success") finish();
-    else close();
-  };
+  const { busy, close, onOpenChange: handleOpenChange } = useDialogClose({
+    phase,
+    onClose: () => {
+      resetDialog();
+      onOpenChange(false);
+    },
+    onSuccess,
+  });
 
   const onSubmit = (values: FormValues) => {
     if (walletAddress) {
@@ -130,8 +123,8 @@ export function TransferDialog({
   );
 
   return (
-    <Dialog open={open} onOpenChange={handleClose}>
-      <DialogContent className="max-w-[calc(100%-6px)] sm:max-w-md p-0 overflow-hidden gap-0 rounded-2xl flex flex-col max-h-[92svh]">
+    <Dialog open={open} onOpenChange={handleOpenChange}>
+      <DialogContent hideClose={busy} className="max-w-[calc(100%-6px)] sm:max-w-md p-0 overflow-hidden gap-0 rounded-2xl flex flex-col max-h-[92svh]">
         <DialogTitle className="sr-only">{t("Transfer {displayName}", { displayName })}</DialogTitle>
         <DialogDescription className="sr-only">
           {t("Enter a recipient Starknet address to transfer this asset onchain.")}
@@ -143,7 +136,6 @@ export function TransferDialog({
           txHash={txHash}
           error={error}
           success={successMessages.transferred({ to: recipientShort }, t)}
-          successActions={[{ label: t("Close"), onClick: finish }]}
           errorTitle={t("Transfer failed")}
           errorDescription={t("The transfer did not complete.")}
           onRetry={retryable ? () => { reset(); setStep("form"); } : undefined}

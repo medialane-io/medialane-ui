@@ -4,8 +4,9 @@ import type { ReactNode } from "react";
 import { CheckCircle2, Loader2, XCircle } from "lucide-react";
 import { Dialog, DialogContent, DialogTitle } from "./dialog.js";
 import { Button } from "./button.js";
+import { useDialogClose } from "../utils/use-dialog-close.js";
 import { useConfetti } from "../utils/use-confetti.js";
-import type { useTransaction } from "../utils/use-transaction.js";
+import { isBusyPhase, type useTransaction } from "../utils/use-transaction.js";
 import { useT } from "../i18n/provider.js";
 import { IconTile } from "./icon-tile.js";
 
@@ -22,21 +23,17 @@ const ACTIVE_STEP = { preparing: 0, submitting: 1, confirming: 2 } as const;
 export function TransactionDialog({ tx, title, workingLabel, firstStepLabel, children }: TransactionDialogProps) {
   const t = useT();
   const { phase, error, reset, retryable = true } = tx;
-  const working = phase === "preparing" || phase === "submitting" || phase === "confirming";
   const success = phase === "success";
   const failed = phase === "error";
   const steps = [firstStepLabel ?? t("Prepare"), t("Send"), t("Confirm")];
 
+  const working = isBusyPhase(phase);
+  const { onOpenChange } = useDialogClose({ phase, onClose: reset });
   useConfetti(success);
 
   return (
-    <Dialog open={phase !== "idle"} modal onOpenChange={(open) => { if (!open && !working) reset(); }}>
-      <DialogContent
-        className="sm:max-w-md"
-        onInteractOutside={working ? (e) => e.preventDefault() : undefined}
-        onEscapeKeyDown={working ? (e) => e.preventDefault() : undefined}
-        {...(working ? { hideClose: true } : {})}
-      >
+    <Dialog open={phase !== "idle"} modal onOpenChange={onOpenChange}>
+      <DialogContent hideClose={working} className="sm:max-w-md">
         <DialogTitle className="sr-only">{working ? workingLabel : title}</DialogTitle>
 
         {working && (

@@ -18,6 +18,7 @@ import { Button } from "../button.js";
 import { MarketplaceDialog } from "./dialog-frame.js";
 import { useMedialaneApp } from "../medialane-app.js";
 import { useOnOpen } from "../../utils/use-on-open.js";
+import { useDialogClose } from "../../utils/use-dialog-close.js";
 import type { ApiOrder } from "@medialane/sdk";
 import { useImageUrl } from "../../utils/use-image-url.js";
 import { useT } from "../../i18n/provider.js";
@@ -88,16 +89,7 @@ export function PurchaseDialog({ order, open, onOpenChange, onSuccess }: Purchas
   const isSuccess = phase === "success";
   useConfetti(isSuccess);
 
-  const finish = () => {
-    onOpenChange(false);
-    onSuccess?.();
-  };
-
-  const handleClose = (v: boolean) => {
-    if (busy) return;
-    if (isSuccess) finish();
-    else onOpenChange(v);
-  };
+  const { close, onOpenChange: handleOpenChange } = useDialogClose({ phase, onClose: () => onOpenChange(false), onSuccess });
 
   useOnOpen(open, () => {
     reset();
@@ -108,7 +100,8 @@ export function PurchaseDialog({ order, open, onOpenChange, onSuccess }: Purchas
   return (
     <MarketplaceDialog
       open={open}
-      onOpenChange={handleClose}
+      busy={busy}
+      onOpenChange={handleOpenChange}
       title={isSuccess ? t("Purchase complete") : busy ? t("Processing purchase") : t("Buy now")}
       description={t("Confirm the purchase.")}
     >
@@ -122,15 +115,15 @@ export function PurchaseDialog({ order, open, onOpenChange, onSuccess }: Purchas
           {
             label: t("View asset"),
             href: buildAssetHref("STARKNET", order.nftContract, order.nftTokenId),
-            onClick: finish,
+            onClick: close,
           },
-          { label: t("View portfolio"), onClick: () => { finish(); router.push("/portfolio/assets"); } },
+          { label: t("View portfolio"), onClick: () => { close(); router.push("/portfolio/assets"); } },
         ]}
         successChildren={<RewardEarned actionType="buy_asset" />}
         errorTitle={t("Purchase failed")}
         errorDescription={t("The purchase did not complete.")}
         onRetry={retryable ? reset : undefined}
-        onDone={() => onOpenChange(false)}
+        onDone={close}
       >
         <PurchasePanel
           order={order}

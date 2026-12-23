@@ -1,5 +1,6 @@
 "use client";
 
+import { useDialogClose } from "../use-dialog-close.js";
 import { useMarketplaceTransaction } from "./use-marketplace-transaction.js";
 import { fulfillOrder } from "./intents.js";
 import { orderNftStandard } from "./token-standard.js";
@@ -66,14 +67,16 @@ export function useAcceptOffer({ mutateListings, tokenStandard, activeListings =
     setSelectedOrder(null);
   };
 
-  const dismiss = () => {
-    if (tx.busy) return;
-    tx.reset();
-    setSelectedOrder(null);
-    setConfirmOpen(false);
-    setWarningOpen(false);
-    setPendingOrder(null);
-  };
+  const { close: dismiss, onOpenChange } = useDialogClose({
+    phase: tx.phase,
+    onClose: () => {
+      tx.reset();
+      setSelectedOrder(null);
+      setConfirmOpen(false);
+      setWarningOpen(false);
+      setPendingOrder(null);
+    },
+  });
 
   return {
     isOpen: warningOpen || confirmOpen || tx.phase !== "idle",
@@ -88,6 +91,7 @@ export function useAcceptOffer({ mutateListings, tokenStandard, activeListings =
     handleAcceptClick,
     confirmAccept,
     dismiss,
+    onOpenChange,
 
     warningOpen,
     activeListings,

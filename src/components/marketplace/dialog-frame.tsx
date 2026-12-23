@@ -8,16 +8,18 @@ import { useMedialaneApp } from "../medialane-app.js";
 
 interface MarketplaceDialogProps {
   open: boolean;
+  /** A transaction is running, so there is no close button. */
+  busy: boolean;
   onOpenChange: (open: boolean) => void;
   title: string;
   description: string;
   children: React.ReactNode;
 }
 
-export function MarketplaceDialog({ open, onOpenChange, title, description, children }: MarketplaceDialogProps) {
+export function MarketplaceDialog({ open, busy, onOpenChange, title, description, children }: MarketplaceDialogProps) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-md p-0 overflow-hidden gap-0 rounded-2xl flex flex-col">
+      <DialogContent hideClose={busy} className="sm:max-w-md p-0 overflow-hidden gap-0 rounded-2xl flex flex-col">
         <DialogTitle className="sr-only">{title}</DialogTitle>
         <DialogDescription className="sr-only">{description}</DialogDescription>
         {children}

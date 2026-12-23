@@ -15,6 +15,7 @@ import { EXPLORER_URL } from "../../utils/explorer-url.js";
 import { ArchiveAssetDialog } from "../archive-asset-dialog.js";
 import { formatDisplayPrice } from "../../utils/format.js";
 import { IconTile } from "../icon-tile.js";
+import { useDialogClose } from "../../utils/use-dialog-close.js";
 import { useMarketplaceTransaction } from "../../utils/marketplace/use-marketplace-transaction.js";
 import { fulfillOrder } from "../../utils/marketplace/intents.js";
 import { useImageUrl } from "../../utils/use-image-url.js";
@@ -83,11 +84,13 @@ export function useCounterOfferActions({ refresh }: Context): PortfolioOrderActi
     })).then(() => refresh());
   };
 
-  const dismissResult = () => {
-    if (tx.busy) return;
-    tx.reset();
-    setSelectedCounter(null);
-  };
+  const { close: dismissResult, onOpenChange } = useDialogClose({
+    phase: tx.phase,
+    onClose: () => {
+      tx.reset();
+      setSelectedCounter(null);
+    },
+  });
 
   const counterDisplayName =
     selectedCounter?.token?.name || `#${selectedCounter?.nftTokenId ?? ""}`;
@@ -99,7 +102,8 @@ export function useCounterOfferActions({ refresh }: Context): PortfolioOrderActi
     dialogs: (
           <MarketplaceDialog
             open={tx.phase !== "idle"}
-            onOpenChange={(v) => { if (!v) dismissResult(); }}
+            busy={tx.busy}
+            onOpenChange={onOpenChange}
             title={t("Counter-offer accept")}
             description={t("On-chain status for the counter-offer you accepted.")}
           >
