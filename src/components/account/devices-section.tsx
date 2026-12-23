@@ -66,7 +66,7 @@ export function DevicesSection({ walletAddress, wallet, loadSealed }: DevicesSec
   return (
     <AccountSection
       icon={Smartphone}
-      title={t("Your devices")}
+      title={t("Approved devices")}
       description={t("Add a device to use this account elsewhere.")}
     >
       {devices === null ? (

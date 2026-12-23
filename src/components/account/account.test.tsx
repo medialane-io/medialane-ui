@@ -66,7 +66,7 @@ describe("the email code entry", () => {
 describe("the devices section", () => {
   test("starts with its heading and the add button while devices load", () => {
     const html = renderToStaticMarkup(<DevicesSection walletAddress="0x1" wallet={wallet} loadSealed={() => null} />);
-    expect(html).toContain("Your devices");
+    expect(html).toContain("Approved devices");
     expect(html).toContain("Add");
   });
 });

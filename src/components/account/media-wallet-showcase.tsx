@@ -151,7 +151,7 @@ export function MediaWalletActions({
         <AccountSection
           icon={LifeBuoy}
           title={t("Recovery")}
-          description={t("A recovery key or a guardian restores the wallet on a new device.")}
+          description={t("A recovery key or the account email restores the wallet on a new device.")}
           status={recoveryReady === null ? undefined : recoveryReady ? t("Ready") : t("Not set up")}
           statusTone={recoveryReady ? "ok" : "warn"}
         >

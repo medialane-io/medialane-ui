@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.466.0] — 2026-12-23
+
+### Added
+
+- The account settings pages, shared by every app: `EmailSettingsPage`, `WalletSettingsPage`, `DevicesSettingsPage`, `RecoverySettingsPage`, `AccountSettingsRows` and `AccountStatus`, on `SettingsPage`, `SettingsGroup`, `SettingsRow` and `SettingsSection`. An app passes its session, wallet and API.
+- `useWalletSecurity`: how many devices can sign and whether the account can be recovered. It can when the recovery key was shown on this browser, a second device can sign, or it has a guardian.
+
+### Changed
+
+- `AccountSection` takes a description only when there is one to show.
+- The devices card is titled Approved devices; the recovery card names the account email instead of a guardian.
+
 ## [0.465.0] — 2026-12-23
 
 ### Fixed
