@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.469.0] — 2026-12-23
+
+### Fixed
+
+- `RecoveryByEmailSection` reads the wallet's guardian and any key replacement from the chain. A wallet with its own guardian is told so instead of being offered recovery by email, which it cannot turn on, and a key replacement started by that guardian is called out.
+- The card stays, with a way to try again, when the recovery status cannot be loaded.
+- The recovery key card says to store the key safely; the recovery card on the wallet page no longer promises recovery by email when it is off; a wallet still being set up says so under its address.
+
 ## [0.468.0] — 2026-12-23
 
 ### Changed

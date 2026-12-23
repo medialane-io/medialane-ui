@@ -21,7 +21,7 @@ export function RecoveryKeySection({ loadSealed, unlock, className }: RecoveryKe
     <AccountSection
       icon={KeyRound}
       title={t("Recovery key")}
-      description={t("Save this recovery key to back up and recover the Media Wallet on another device.")}
+      description={t("Save this recovery key to back up and recover the Media Wallet on another device. Store it somewhere safe and offline. Anyone holding it holds the account.")}
       className={className}
     >
       <ExportKeySection
