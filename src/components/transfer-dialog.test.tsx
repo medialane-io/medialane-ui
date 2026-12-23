@@ -76,6 +76,13 @@ describe("TransferDialog", () => {
     expect(calls.successes).toBe(1);
   });
 
+  test("after success the close button also closes and reports success", async () => {
+    const calls = show({}, { phase: "success", txHash: "0xtx" });
+    fireEvent.click(await screen.findByRole("button", { name: "Close" }));
+    expect(calls.closes).toBe(1);
+    expect(calls.successes).toBe(1);
+  });
+
   test("a failure after the transaction was sent shows the failure screen and Try again resets", async () => {
     const calls = show({}, { phase: "error", txHash: "0xtx", error: "Reverted" });
     await screen.findByText("Reverted");

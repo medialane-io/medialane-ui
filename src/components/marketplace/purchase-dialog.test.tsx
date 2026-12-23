@@ -69,3 +69,13 @@ test("without a wallet the purchase dialog closes and hands over to the app's co
   expect(closed).toBe(1);
   expect(asked).toBe(1);
 });
+
+test("after buying, the close button closes the dialog and refreshes once", async () => {
+  const { Wrapper } = createFakeMarketplaceApp();
+  const log = { opens: [] as boolean[], refreshed: 0 };
+  render(<PurchaseDialog order={ORDER} open onOpenChange={(v) => log.opens.push(v)} onSuccess={() => { log.refreshed++; }} />, { wrapper: Wrapper });
+  await buy();
+  await screen.findByRole("link", { name: "View asset" });
+  fireEvent.click(screen.getAllByRole("button", { name: "Close" })[0]!);
+  expect(log).toEqual({ opens: [false], refreshed: 1 });
+});

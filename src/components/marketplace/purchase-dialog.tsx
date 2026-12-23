@@ -88,9 +88,15 @@ export function PurchaseDialog({ order, open, onOpenChange, onSuccess }: Purchas
   const isSuccess = phase === "success";
   useConfetti(isSuccess);
 
+  const finish = () => {
+    onOpenChange(false);
+    onSuccess?.();
+  };
+
   const handleClose = (v: boolean) => {
-    if (busy || isSuccess) return;
-    onOpenChange(v);
+    if (busy) return;
+    if (isSuccess) finish();
+    else onOpenChange(v);
   };
 
   useOnOpen(open, () => {
@@ -116,9 +122,9 @@ export function PurchaseDialog({ order, open, onOpenChange, onSuccess }: Purchas
           {
             label: t("View asset"),
             href: buildAssetHref("STARKNET", order.nftContract, order.nftTokenId),
-            onClick: () => { onOpenChange(false); onSuccess?.(); },
+            onClick: finish,
           },
-          { label: t("View portfolio"), onClick: () => { onOpenChange(false); router.push("/portfolio/assets"); } },
+          { label: t("View portfolio"), onClick: () => { finish(); router.push("/portfolio/assets"); } },
         ]}
         successChildren={<RewardEarned actionType="buy_asset" />}
         errorTitle={t("Purchase failed")}

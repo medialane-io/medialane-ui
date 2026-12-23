@@ -67,18 +67,59 @@ for (const dialog of DIALOGS) {
   });
 }
 
-for (const [label, href] of [["Return to asset", assetHref("STARKNET", "0xc", "1")], ["View marketplace", "/marketplace"]] as const) {
+async function listed(props: Partial<Parameters<typeof ListingDialog>[0]> = {}) {
+  const log = { opens: [] as boolean[], refreshed: 0 };
+  render(<ListingDialog open onOpenChange={(v) => log.opens.push(v)} onSuccess={() => { log.refreshed++; }} assetContract="0xc" tokenId="1" tokenStandard="ERC721" {...props} />, { wrapper: Wrapper });
+  await submitPrice("Sell", "5");
+  await screen.findByText("Listing created");
+  return log;
+}
+
+const FINISHED = { opens: [false], refreshed: 1 };
+
+for (const [label, href] of [["View asset", assetHref("STARKNET", "0xc", "1")], ["View marketplace", "/marketplace"]] as const) {
   test(`after listing, ${label} links on, closes the dialog and refreshes once`, async () => {
-    const opens: boolean[] = [];
-    let refreshed = 0;
-    render(<ListingDialog open onOpenChange={(v) => opens.push(v)} onSuccess={() => { refreshed++; }} assetContract="0xc" tokenId="1" tokenStandard="ERC721" />, { wrapper: Wrapper });
-    await submitPrice("Sell", "5");
-    const link = await screen.findByRole("link", { name: label });
+    const log = await listed();
+    const link = screen.getByRole("link", { name: label });
     expect(link.getAttribute("href")).toBe(href);
     link.addEventListener("click", (e) => e.preventDefault());
     fireEvent.click(link);
-    expect(opens).toEqual([false]);
-    expect(refreshed).toBe(1);
-    expect(screen.queryByRole("button", { name: "Done" })).toBeNull();
+    expect(log).toEqual(FINISHED);
+  });
+}
+
+test("after listing away from the asset's page, Done stays on the page", async () => {
+  const log = await listed();
+  expect(screen.queryByText("Return to asset")).toBeNull();
+  fireEvent.click(screen.getByRole("button", { name: "Done" }));
+  expect(log).toEqual(FINISHED);
+});
+
+test("after listing on the asset's page, Return to asset closes the dialog", async () => {
+  const log = await listed({ onAssetPage: true });
+  expect(screen.queryByText("View asset")).toBeNull();
+  fireEvent.click(screen.getByRole("button", { name: "Return to asset" }));
+  expect(log).toEqual(FINISHED);
+});
+
+test("after listing, the close button closes the dialog and refreshes once", async () => {
+  const log = await listed();
+  fireEvent.click(screen.getByRole("button", { name: "Close" }));
+  expect(log).toEqual(FINISHED);
+});
+
+for (const dialog of DIALOGS) {
+  test(`${dialog.name}: the close button works after success and after a failed order`, async () => {
+    for (const fail of [false, true]) {
+      control.clear();
+      control.failAfterSubmit = fail;
+      const opens: boolean[] = [];
+      const view = render(<>{dialog.render((v) => opens.push(v))}</>, { wrapper: Wrapper });
+      await submitPrice(dialog.submit, "5");
+      await (fail ? screen.findByRole("button", { name: "Try again" }) : screen.findByRole("button", { name: "Done" }));
+      fireEvent.click(screen.getByRole("button", { name: "Close" }));
+      expect(opens).toEqual([false]);
+      view.unmount();
+    }
   });
 }

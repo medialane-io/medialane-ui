@@ -63,6 +63,17 @@ export function ArchiveAssetDialog({
     onOpenChange(false);
   };
 
+  const finish = () => {
+    close();
+    onSuccess?.();
+  };
+
+  const handleClose = (value: boolean) => {
+    if (value || busy) return;
+    if (tx.phase === "success") finish();
+    else close();
+  };
+
   const archive = () => {
     if (check.status !== "ready" || !app.walletAddress) return;
     const { collectionId } = check.target;
@@ -83,7 +94,7 @@ export function ArchiveAssetDialog({
         : null;
 
   return (
-    <Dialog open={open} onOpenChange={(value) => { if (!value && !busy && tx.phase !== "success") close(); }}>
+    <Dialog open={open} onOpenChange={handleClose}>
       <DialogContent className="max-w-[calc(100%-6px)] sm:max-w-md p-0 overflow-hidden gap-0 rounded-2xl flex flex-col max-h-[92svh]">
         <DialogTitle className="sr-only">{t("Archive {displayName}", { displayName })}</DialogTitle>
         <DialogDescription className="sr-only">{t("Permanently archive this asset onchain.")}</DialogDescription>
@@ -94,7 +105,7 @@ export function ArchiveAssetDialog({
           txHash={tx.txHash}
           error={tx.error}
           success={successMessages.archived(t)}
-          successActions={[{ label: t("Done"), onClick: () => { close(); onSuccess?.(); } }]}
+          successActions={[{ label: t("Done"), onClick: finish }]}
           errorTitle={t("Archive failed")}
           errorDescription={t("The transaction could not be completed.")}
           onRetry={tx.retryable ? tx.reset : undefined}

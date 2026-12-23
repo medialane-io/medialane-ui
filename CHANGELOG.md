@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.465.0] — 2026-12-23
+
+### Fixed
+
+- The sell, offer, buy, transfer and archive dialogs close with the close button, Escape or a click outside once they succeed, and refresh the page behind as their main button does.
+- View portfolio after a purchase refreshes the page behind too.
+
+### Changed
+
+- After a listing, `ListingDialog` offers Done and View asset; Return to asset shows only with `onAssetPage`.
+
 ## [0.464.0] — 2026-12-23
 
 ### Added
