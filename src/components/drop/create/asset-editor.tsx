@@ -55,7 +55,7 @@ export function AssetEditor({ draft, index, onIndex, onChange, onRemove, errors,
 
         <div className="space-y-2">
           <MediaPreview file={asset.file} kind={kind} alt={asset.name || asset.file.name} />
-          <Button asChild variant="soft" size="sm" className="bg-muted text-foreground hover:bg-muted/70">
+          <Button asChild variant="soft" size="sm">
             <label className="cursor-pointer">
               {t("Replace media")}
               <FileInput data-testid="replace-input" accept={acceptFor("media")}

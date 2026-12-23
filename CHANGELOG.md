@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.464.0] — 2026-12-23
+
+### Added
+
+- `StatusPill`: the state of an account setting, a coloured dot and its name. `AccountSection` takes `statusTone`.
+
+### Changed
+
+- The `soft` button and badge take their tint from the text colour, so they show on any surface in light and dark.
+- `DevicesSection` is one `AccountSection`, and removing a device asks in a dialog instead of the browser's own prompt.
+
 ## [0.463.0] — 2026-12-22
 
 ### Added

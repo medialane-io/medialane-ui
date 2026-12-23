@@ -2,7 +2,7 @@
 
 import type { ElementType, ReactNode } from "react";
 import { cn } from "../../utils/cn.js";
-import { Pill } from "../panel.js";
+import { StatusPill, type StatusTone } from "../status-pill.js";
 
 export interface AccountSectionProps {
   icon: ElementType;
@@ -10,6 +10,7 @@ export interface AccountSectionProps {
   description: string;
   /** A short state shown beside the title, such as "Ready". */
   status?: string;
+  statusTone?: StatusTone;
   destructive?: boolean;
   className?: string;
   /** The section's controls. */
@@ -22,6 +23,7 @@ export function AccountSection({
   title,
   description,
   status,
+  statusTone,
   destructive,
   className,
   children,
@@ -34,7 +36,7 @@ export function AccountSection({
         <div className="flex flex-wrap items-center gap-2">
           <Icon aria-hidden className={cn("h-5 w-5 shrink-0", destructive ? "text-destructive" : "text-foreground")} />
           <h3 className="text-base font-bold text-foreground">{title}</h3>
-          {status ? <Pill className="ml-auto bg-background text-foreground">{status}</Pill> : null}
+          {status ? <StatusPill tone={statusTone} className="ml-auto">{status}</StatusPill> : null}
         </div>
         <p className="text-sm text-muted-foreground">{description}</p>
       </div>
