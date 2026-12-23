@@ -92,8 +92,15 @@ export function TransferDialog({
     onOpenChange(false);
   };
 
+  const finish = () => {
+    close();
+    onSuccess?.();
+  };
+
   const handleClose = (value: boolean) => {
-    if (!value && !busy && phase !== "success") close();
+    if (value || busy) return;
+    if (phase === "success") finish();
+    else close();
   };
 
   const onSubmit = (values: FormValues) => {
@@ -136,7 +143,7 @@ export function TransferDialog({
           txHash={txHash}
           error={error}
           success={successMessages.transferred({ to: recipientShort }, t)}
-          successActions={[{ label: t("Done"), onClick: () => { close(); onSuccess?.(); } }]}
+          successActions={[{ label: t("Done"), onClick: finish }]}
           errorTitle={t("Transfer failed")}
           errorDescription={t("The transfer did not complete.")}
           onRetry={retryable ? () => { reset(); setStep("form"); } : undefined}

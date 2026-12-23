@@ -71,6 +71,15 @@ describe("ArchiveAssetDialog", () => {
     expect(executed).toEqual([]);
   });
 
+  test("after archiving, the close button closes and reports success once", async () => {
+    const { log } = show();
+    await screen.findByText("Archive this asset permanently?");
+    await act(async () => { fireEvent.click(screen.getByRole("button", { name: "Archive permanently" })); });
+    await screen.findByRole("button", { name: "Done" });
+    fireEvent.click(screen.getByRole("button", { name: "Close" }));
+    expect(log).toEqual({ closes: 1, successes: 1 });
+  });
+
   test("confirming records an archive intent and sends its one call to the registry, sponsorable under that intent", async () => {
     const { executed, intents, sponsored } = show();
     await screen.findByText("Archive this asset permanently?");

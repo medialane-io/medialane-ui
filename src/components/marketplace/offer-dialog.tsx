@@ -53,7 +53,7 @@ export function OfferDialog({
   const tokenImage = resolveImage(tokenImageRaw);
   const { tokenStandard: resolvedStandard } = useResolvedTokenStandard(assetContract, tokenStandard);
   const is1155 = resolvedStandard === "ERC1155";
-  const { phase, busy, txHash, error, retryable, failedAfterSubmit, start, reset } = useMarketplaceTransaction();
+  const { phase, busy, txHash, error, retryable, start, reset } = useMarketplaceTransaction();
   const [pendingValues, setPendingValues] = useState<FormValues | null>(null);
 
   const form = useForm<FormValues>({
@@ -96,7 +96,7 @@ export function OfferDialog({
   const isSuccess = phase === "success";
 
   const handleClose = (v: boolean) => {
-    if (!busy && !isSuccess && !failedAfterSubmit) onOpenChange(v);
+    if (!busy) onOpenChange(v);
   };
 
   useOnOpen(open, () => { form.reset(); reset(); setPendingValues(null); });

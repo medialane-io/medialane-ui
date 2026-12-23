@@ -95,6 +95,7 @@ function AssetMarketplaceDialogs({
         tokenStandard={tokenStandard}
         tokenImage={tokenImage}
         quantityOwned={quantityOwned}
+        onAssetPage
         onSuccess={handleSuccess}
       />
 

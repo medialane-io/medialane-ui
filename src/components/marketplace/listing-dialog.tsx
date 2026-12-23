@@ -35,6 +35,8 @@ export interface ListingDialogProps {
   tokenStandard?: "ERC721" | "ERC1155" | "UNKNOWN";
   tokenImage?: string | null;
   quantityOwned?: number;
+  /** The dialog is on the asset's own page, so finishing returns to it. */
+  onAssetPage?: boolean;
   onSuccess?: () => void;
 }
 
@@ -47,6 +49,7 @@ export function ListingDialog({
   tokenStandard,
   tokenImage: tokenImageRaw,
   quantityOwned,
+  onAssetPage,
   onSuccess,
 }: ListingDialogProps) {
   const t = useT();
@@ -57,7 +60,7 @@ export function ListingDialog({
   const is1155 = resolvedStandard === "ERC1155";
   const { walletAddress } = useMedialaneApp();
   const hasWallet = walletAddress !== null;
-  const { phase, busy, txHash, error, retryable, failedAfterSubmit, start, reset } = useMarketplaceTransaction();
+  const { phase, busy, txHash, error, retryable, start, reset } = useMarketplaceTransaction();
   const [pendingValues, setPendingValues] = useState<FormValues | null>(null);
 
   const form = useForm<FormValues>({
@@ -88,13 +91,15 @@ export function ListingDialog({
 
   const isSuccess = phase === "success";
 
-  const handleClose = (v: boolean) => {
-    if (!busy && !isSuccess && !failedAfterSubmit) onOpenChange(v);
-  };
-
   const finish = () => {
     onOpenChange(false);
     onSuccess?.();
+  };
+
+  const handleClose = (v: boolean) => {
+    if (busy) return;
+    if (isSuccess) finish();
+    else onOpenChange(v);
   };
 
   useOnOpen(open, () => { form.reset(); reset(); setPendingValues(null); });
@@ -118,7 +123,12 @@ export function ListingDialog({
         error={error}
         success={successMessages.listed({ price: listedPrice }, t)}
         successActions={[
-          { label: t("Return to asset"), href: assetHref("STARKNET", assetContract, tokenId), onClick: finish },
+          ...(onAssetPage
+            ? [{ label: t("Return to asset"), onClick: finish }]
+            : [
+                { label: t("Done"), onClick: finish },
+                { label: t("View asset"), href: assetHref("STARKNET", assetContract, tokenId), onClick: finish },
+              ]),
           { label: t("View marketplace"), href: "/marketplace", onClick: finish },
         ]}
         successChildren={<RewardEarned actionType="list_asset" />}
