@@ -38,10 +38,10 @@ test("a busy phase links the transaction once it is known", () => {
   expect(render({ phase: "confirming", txHash: "0xabc123def456" })).toContain("0xabc123");
 });
 
-test("success shows the message and a Done action", () => {
+test("success shows the message and a Close action", () => {
   const html = render({ phase: "success", txHash: "0xabc123def456" });
   expect(html).toContain("Listing cancelled");
-  expect(html).toContain("Done");
+  expect(html).toContain("Close");
   expect(html).not.toContain("the form");
 });
 
@@ -58,7 +58,7 @@ test("an error before anything was sent stays on the form", () => {
   expect(html).not.toContain("Cancellation failed");
 });
 
-test("success can replace the Done action and add content", () => {
+test("success can replace the Close action and add content", () => {
   const html = render({
     phase: "success",
     successActions: [{ label: "View portfolio", onClick: () => {} }],
@@ -66,7 +66,7 @@ test("success can replace the Done action and add content", () => {
   });
   expect(html).toContain("View portfolio");
   expect(html).toContain("reward earned");
-  expect(html).not.toContain(">Done<");
+  expect(html).not.toContain(">Close<");
 });
 
 test("the processing screen shows the asset and the description", () => {

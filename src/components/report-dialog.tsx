@@ -106,7 +106,7 @@ export function ReportDialog({ target, open, onOpenChange }: ReportDialogProps) 
               <p className="font-semibold">{t("Report submitted")}</p>
               <p className="text-sm text-muted-foreground">{t("Our team will review it.")}</p>
             </div>
-            <Button className="w-full" onClick={close}>{t("Done")}</Button>
+            <Button className="w-full" onClick={close}>{t("Close")}</Button>
           </div>
         ) : submitStep === "error" ? (
           <div className="flex flex-col items-center gap-4 py-4 text-center">

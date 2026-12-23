@@ -116,7 +116,7 @@ export function TransferCollectionOwnership({ collectionId, currentOwner, collec
           name={collectionName ?? "Collection"}
           {...successMessages.ownershipTransferred({ to: shortenAddress(trimmed) }, t)}
           txHash={tx.txHash}
-          actions={[{ label: t("Done"), onClick: tx.reset }]}
+          actions={[{ label: t("Close"), onClick: tx.reset }]}
         />
       </TransactionDialog>
     </>

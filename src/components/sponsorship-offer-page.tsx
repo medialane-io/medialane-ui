@@ -99,7 +99,7 @@ export function SponsorshipOfferPage({ offerId }: { offerId: string }) {
           name={name}
           {...copy.message(t)}
           txHash={tx.txHash}
-          actions={[{ label: t("Done"), onClick: tx.reset }]}
+          actions={[{ label: t("Close"), onClick: tx.reset }]}
         >
           {action === "bid" && <RewardEarned actionType="place_sponsorship_bid" />}
         </TransactionSuccess>

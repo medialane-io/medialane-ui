@@ -69,16 +69,16 @@ describe("TransferDialog", () => {
     expect(screen.getByText(/active listing/)).toBeTruthy();
   });
 
-  test("success shows Done, which closes and reports success", async () => {
+  test("success shows Close, which closes and reports success", async () => {
     const calls = show({}, { phase: "success", txHash: "0xtx" });
-    fireEvent.click(await screen.findByRole("button", { name: "Done" }));
+    fireEvent.click(await screen.findByText("Close", { selector: "button" }));
     expect(calls.closes).toBe(1);
     expect(calls.successes).toBe(1);
   });
 
   test("after success the close button also closes and reports success", async () => {
     const calls = show({}, { phase: "success", txHash: "0xtx" });
-    fireEvent.click(await screen.findByRole("button", { name: "Close" }));
+    fireEvent.click(await screen.findByText("Close", { selector: "span" }));
     expect(calls.closes).toBe(1);
     expect(calls.successes).toBe(1);
   });

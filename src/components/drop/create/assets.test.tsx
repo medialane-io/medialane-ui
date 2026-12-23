@@ -42,7 +42,7 @@ test("a card opens its editor; copies show as ×N on the card", () => {
   fireEvent.click(view.getAllByTestId("asset-card")[0]!);
   const dialog = view.getByRole("dialog");
   fireEvent.change(within(dialog).getByLabelText("Copies"), { target: { value: "5" } });
-  fireEvent.click(within(dialog).getByRole("button", { name: "Done" }));
+  fireEvent.click(within(dialog).getByRole("button", { name: "Back to assets" }));
   expect(view.getByText("×5")).toBeTruthy();
   expect(view.getByText("5 tokens from 1 asset")).toBeTruthy();
 });
@@ -129,7 +129,7 @@ test("media of any kind becomes an asset; non-image media shows its kind until a
   expect(within(dialog).getByText("Cover image")).toBeTruthy();
   fireEvent.change(within(dialog).getByTestId("feature-input"), { target: { files: [png("art")] } });
   expect(last!.assets[0]!.feature?.name).toBe("art.png");
-  fireEvent.click(within(dialog).getByRole("button", { name: "Done" }));
+  fireEvent.click(within(dialog).getByRole("button", { name: "Back to assets" }));
   expect(view.getAllByTestId("asset-card")[0]!.querySelector("img")).toBeTruthy();
 });
 

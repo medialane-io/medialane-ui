@@ -75,8 +75,8 @@ describe("ArchiveAssetDialog", () => {
     const { log } = show();
     await screen.findByText("Archive this asset permanently?");
     await act(async () => { fireEvent.click(screen.getByRole("button", { name: "Archive permanently" })); });
-    await screen.findByRole("button", { name: "Done" });
-    fireEvent.click(screen.getByRole("button", { name: "Close" }));
+    await screen.findByText("Close", { selector: "button" });
+    fireEvent.click(screen.getByText("Close", { selector: "span" }));
     expect(log).toEqual({ closes: 1, successes: 1 });
   });
 
@@ -91,11 +91,11 @@ describe("ArchiveAssetDialog", () => {
     await screen.findByText("Asset archived");
   });
 
-  test("Done after success closes the dialog and refreshes the page", async () => {
+  test("Close after success closes the dialog and refreshes the page", async () => {
     const { log } = show();
     await screen.findByText("Archive this asset permanently?");
     await act(async () => { fireEvent.click(screen.getByRole("button", { name: "Archive permanently" })); });
-    await act(async () => { fireEvent.click(await screen.findByRole("button", { name: "Done" })); });
+    await act(async () => { fireEvent.click(await screen.findByText("Close", { selector: "button" })); });
     expect(log.successes).toBe(1);
     expect(log.closes).toBe(1);
   });

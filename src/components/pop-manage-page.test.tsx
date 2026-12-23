@@ -57,7 +57,7 @@ test("the organizer publishes participants and gets their claim links", async ()
   await waitFor(() => expect(view.getByText("Participants published")).toBeTruthy());
   expect(intents[0]!.kind).toBe("pop-manage");
   expect(intents[0]!.params).toMatchObject({ owner: ME, collection: C, action: "set_allowlist_root" });
-  fireEvent.click(view.getByText("Done"));
+  fireEvent.click(view.getByText("Close", { selector: "button" }));
   await waitFor(() => expect(view.getByText("Download claim links (CSV)")).toBeTruthy());
 });
 

@@ -51,7 +51,7 @@ export function TransactionDialogStates({
         image={asset.image}
         {...success}
         txHash={txHash}
-        actions={successActions ?? [{ label: t("Done"), onClick: onDone }]}
+        actions={successActions ?? [{ label: t("Close"), onClick: onDone }]}
       >
         {successChildren}
       </DialogTransactionSuccess>

@@ -88,10 +88,10 @@ for (const [label, href] of [["View asset", assetHref("STARKNET", "0xc", "1")], 
   });
 }
 
-test("after listing away from the asset's page, Done stays on the page", async () => {
+test("after listing away from the asset's page, Close stays on the page", async () => {
   const log = await listed();
   expect(screen.queryByText("Return to asset")).toBeNull();
-  fireEvent.click(screen.getByRole("button", { name: "Done" }));
+  fireEvent.click(screen.getByText("Close", { selector: "button" }));
   expect(log).toEqual(FINISHED);
 });
 
@@ -104,7 +104,7 @@ test("after listing on the asset's page, Return to asset closes the dialog", asy
 
 test("after listing, the close button closes the dialog and refreshes once", async () => {
   const log = await listed();
-  fireEvent.click(screen.getByRole("button", { name: "Close" }));
+  fireEvent.click(screen.getByText("Close", { selector: "span" }));
   expect(log).toEqual(FINISHED);
 });
 
@@ -116,8 +116,8 @@ for (const dialog of DIALOGS) {
       const opens: boolean[] = [];
       const view = render(<>{dialog.render((v) => opens.push(v))}</>, { wrapper: Wrapper });
       await submitPrice(dialog.submit, "5");
-      await (fail ? screen.findByRole("button", { name: "Try again" }) : screen.findByRole("button", { name: "Done" }));
-      fireEvent.click(screen.getByRole("button", { name: "Close" }));
+      await (fail ? screen.findByRole("button", { name: "Try again" }) : screen.findByText("Close", { selector: "button" }));
+      fireEvent.click(screen.getByText("Close", { selector: "span" }));
       expect(opens).toEqual([false]);
       view.unmount();
     }

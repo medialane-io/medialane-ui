@@ -9,7 +9,7 @@ const { TransactionSuccess, DialogTransactionSuccess } = await import("./transac
 
 const render = (props: Partial<Parameters<typeof TransactionSuccess>[0]> = {}) =>
   renderToStaticMarkup(
-    <TransactionSuccess name="Artes Visuais" title="Asset minted" actions={[{ label: "Done", onClick: () => {} }]} {...props} />,
+    <TransactionSuccess name="Artes Visuais" title="Asset minted" actions={[{ label: "Close", onClick: () => {} }]} {...props} />,
   );
 
 test("leads with the name and image, then says what happened", () => {
@@ -47,15 +47,15 @@ test("links the transaction when it has a hash", () => {
 
 test("in a dialog without padding, the success state brings its own", () => {
   const html = renderToStaticMarkup(
-    <DialogTransactionSuccess name="Artes Visuais" title="Listing created" actions={[{ label: "Done", onClick: () => {} }]} />,
+    <DialogTransactionSuccess name="Artes Visuais" title="Listing created" actions={[{ label: "Close", onClick: () => {} }]} />,
   );
   expect(html).toContain('class="px-6 pb-6 pt-4"');
   expect(html).toContain("Listing created");
-  expect(html).toContain("Done");
+  expect(html).toContain("Close");
 });
 
 test("every action is outlined, none is primary", () => {
-  const html = render({ actions: [{ label: "Done", onClick: () => {} }, { href: "/marketplace", label: "View marketplace" }] });
+  const html = render({ actions: [{ label: "Close", onClick: () => {} }, { href: "/marketplace", label: "View marketplace" }] });
   expect(html).not.toContain("bg-primary");
   expect(html.match(/border border-border/g)).toHaveLength(2);
 });
