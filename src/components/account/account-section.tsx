@@ -7,7 +7,7 @@ import { StatusPill, type StatusTone } from "../status-pill.js";
 export interface AccountSectionProps {
   icon: ElementType;
   title: string;
-  description: string;
+  description?: string;
   /** A short state shown beside the title, such as "Ready". */
   status?: string;
   statusTone?: StatusTone;
@@ -38,7 +38,7 @@ export function AccountSection({
           <h3 className="text-base font-bold text-foreground">{title}</h3>
           {status ? <StatusPill tone={statusTone} className="ml-auto">{status}</StatusPill> : null}
         </div>
-        <p className="text-sm text-muted-foreground">{description}</p>
+        {description && <p className="text-sm text-muted-foreground">{description}</p>}
       </div>
       {children ? <div className="mt-auto space-y-4 empty:hidden">{children}</div> : null}
     </div>

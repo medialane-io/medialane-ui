@@ -3,7 +3,7 @@ import { cn } from "../utils/cn.js";
 
 export type StatusTone = "ok" | "warn" | "muted";
 
-const DOT: Record<StatusTone, string> = {
+export const STATUS_DOT: Record<StatusTone, string> = {
   ok: "bg-emerald-500",
   warn: "bg-yellow-500",
   muted: "bg-muted-foreground/50",
@@ -23,7 +23,7 @@ export function StatusPill({ tone = "muted", className, children, ...props }: St
       )}
       {...props}
     >
-      <span aria-hidden className={cn("h-1.5 w-1.5 shrink-0 rounded-full", DOT[tone])} />
+      <span aria-hidden className={cn("h-1.5 w-1.5 shrink-0 rounded-full", STATUS_DOT[tone])} />
       {children}
     </span>
   );
