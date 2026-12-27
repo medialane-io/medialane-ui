@@ -14,7 +14,6 @@ import {
   validateCoinSupply as validateSupply,
   validateCoinSymbol as validateSymbol,
   validatePrice,
-  assertTransactionSucceeded,
   type CreatorCoinReceiptLike,
 } from "@medialane/sdk/starknet";
 import Link from "../link.js";
@@ -34,6 +33,7 @@ import { cn } from "../../utils/cn.js";
 import { suggestLaunchpadSymbol } from "../../utils/launchpad-defaults.js";
 import { runIntentCalls } from "../../utils/run-intent-calls.js";
 import { useTransaction } from "../../utils/use-transaction.js";
+import { useSentOnce } from "../../utils/use-sent-once.js";
 import { useImageUpload } from "../../utils/use-image-upload.js";
 import { ImageUploadField } from "../image-upload-field.js";
 import { useTokenBalance } from "../../utils/media-wallet/use-erc20-balance.js";
@@ -74,6 +74,8 @@ export function CoinCreate({ aside, tradeHref }: CoinCreateProps) {
   const [profileStatus, setProfileStatus] = useState<ProfileStatus>("idle");
 
   const upload = useImageUpload();
+  const deployment = useSentOnce(tx.phase);
+  const coinKey = JSON.stringify([walletAddress, name, symbol, supply]);
 
   const quoteToken = getTokenBySymbol(quote)!;
   const { rawBalance } = useTokenBalance(quote, walletAddress ?? null);
@@ -135,10 +137,9 @@ export function CoinCreate({ aside, tradeHref }: CoinCreateProps) {
       const client = app.getClient();
       const api = client.api;
 
-      const { txHash: deployHash } = await runIntentCalls(signer, () =>
-        api.intents.create("create-coin", { owner, name, symbol, initialSupply: supplyRaw.toString() }),
+      const { receipt: deployReceipt } = await deployment.sendOnce(client.provider, coinKey, () =>
+        runIntentCalls(signer, () => api.intents.create("create-coin", { owner, name, symbol, initialSupply: supplyRaw.toString() })),
       );
-      const deployReceipt = await assertTransactionSucceeded(client.provider, deployHash);
       const address = parseCreatorCoinCreated(deployReceipt as CreatorCoinReceiptLike);
 
       await runIntentCalls(signer, () =>
@@ -364,6 +365,11 @@ export function CoinCreate({ aside, tradeHref }: CoinCreateProps) {
           <div className="h-px bg-border/60" />
 
           <section className="space-y-4">
+              {tx.phase === "idle" && deployment.finishKey === coinKey && (
+                <p role="status" className="text-sm text-muted-foreground">
+                  {t("The coin is created. Launch again to open its market.")}
+                </p>
+              )}
               <ActionButton
                 solid
                 big

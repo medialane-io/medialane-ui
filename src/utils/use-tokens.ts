@@ -100,14 +100,16 @@ export function useOwnedTokens(address: string | null, limit = 20) {
   };
 }
 
+const HISTORY_LIMIT = 100;
+
 export function useTokenHistory( contract: string | null, tokenId: string | null) {
   const client = useMedialaneClient();
 
   const { data, error, isLoading } = useSWR(
     contract && tokenId ? queryKeys.tokenHistory(contract, tokenId) : null,
-    () => client.api.tokens.history(contract!, tokenId!)
+    () => client.api.tokens.history(contract!, tokenId!, { limit: HISTORY_LIMIT })
   );
 
-  return { history: data?.data ?? [], isLoading, error };
+  return { history: data?.data ?? [], total: data?.meta?.total ?? data?.data?.length ?? 0, isLoading, error };
 }
 

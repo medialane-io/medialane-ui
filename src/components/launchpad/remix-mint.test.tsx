@@ -19,7 +19,7 @@ const OTHER = "0x00000000000000000000000000000000000000000000000000000000000000b
 const PARENT = "0x00000000000000000000000000000000000000000000000000000000000000d1";
 const MINE = "0x00000000000000000000000000000000000000000000000000000000000000c5";
 
-function setup(parent: { owner: string; derivatives: string }) {
+function setup(parent: { owner: string; derivatives: string }, { failLinks = 0 } = {}) {
   const intents: Record<string, unknown>[] = [];
   const confirmed: Record<string, unknown>[] = [];
   const client = {
@@ -38,7 +38,7 @@ function setup(parent: { owner: string; derivatives: string }) {
         create: async (_kind: string, params: Record<string, unknown>) => { intents.push(params); return { id: "i1", requiresSignature: false, calls: [{}] }; },
         syncTransaction: async () => ({ pending: false }),
       },
-      remix: { confirmSelf: async (body: Record<string, unknown>) => { confirmed.push(body); return {}; } },
+      remix: { confirmSelf: async (body: Record<string, unknown>) => { if (failLinks-- > 0) throw new Error("offline"); confirmed.push(body); return {}; } },
       rewards: { config: async () => ({ actions: [], levels: [] }) },
     },
   } as unknown as MedialaneClient;
@@ -94,4 +94,19 @@ test("a remix does not fall back to the original art when the new art failed to 
   await new Promise((r) => setTimeout(r, 30));
   expect(intents).toEqual([]);
   expect(document.activeElement?.getAttribute("data-status")).toBe("failed");
+});
+
+test("when linking to the original fails, trying again links the same remix", async () => {
+  const { view, intents, confirmed } = setup({ owner: ME, derivatives: "Not Allowed" }, { failLinks: 1 });
+  await waitFor(() => expect((view.getByPlaceholderText("Remix of Original") as HTMLInputElement).value).toBe("Remix of Original"));
+  await waitFor(() => expect(view.getAllByText("My art").length).toBeGreaterThan(0));
+  fireEvent.click(view.getByText("Create remix"));
+  await waitFor(() => expect(view.getByText("Try again")).toBeTruthy());
+  fireEvent.click(view.getByText("Try again"));
+  await waitFor(() => expect(view.getByRole("status").textContent).toBe("The remix is created. Press again to link it to the original."));
+  fireEvent.click(view.getByText("Create remix"));
+  await waitFor(() => expect(view.getByText("View remix")).toBeTruthy());
+  expect(intents).toHaveLength(1);
+  expect(confirmed).toHaveLength(1);
+  expect(confirmed[0]).toMatchObject({ remixTokenId: "9", txHash: "0xabc" });
 });
