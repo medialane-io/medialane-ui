@@ -1,12 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import { Search, Plus, Sparkles } from "lucide-react";
+import { Search } from "lucide-react";
 import { cn } from "../utils/cn.js";
 import { AssetPickerCell, isSameAsset } from "./asset-picker-cell.js";
 import { useT } from "../i18n/provider.js";
-import { ActionButton } from "./action-button.js";
-import { IconTile } from "./icon-tile.js";
 
 export interface OwnedAsset {
   contractAddress: string;
@@ -24,44 +22,11 @@ export interface AssetPickerProps {
 
   emptyStateHref?: string;
   emptyStateLabel?: string;
-  onMintClick?: () => void;
   className?: string;
 }
 
-function MintPromoCard({ onMintClick }: { onMintClick: () => void }) {
-  const t = useT();
-  return (
-    <div className="panel p-5 flex flex-col sm:flex-row sm:items-center gap-4">
-      <IconTile>
-        <Sparkles />
-      </IconTile>
-      <div className="flex-1 min-w-0">
-        <p className="text-sm font-bold text-foreground">{t("Create your first NFT")}</p>
-        <p className="text-xs text-muted-foreground mt-0.5">{t("Sets the avatar and theme.")}</p>
-      </div>
-      <ActionButton type="button" onClick={onMintClick} className="shrink-0">
-        {t("Create Single NFT")}
-      </ActionButton>
-    </div>
-  );
-}
-
-function MintTile({ onMintClick }: { onMintClick: () => void }) {
-const t = useT();
-return (
-  <button
-    type="button"
-    onClick={onMintClick}
-    className="aspect-square rounded-xl border-2 border-dashed border-brand-purple/40 hover:border-brand-purple/70 hover:bg-brand-purple/5 transition-colors flex flex-col items-center justify-center gap-1 text-brand-purple"
-  >
-    <Plus className="h-4 w-4" />
-    <span className="text-2xs font-semibold">{t("New")}</span>
-  </button>
-);
-}
-
 export function AssetPicker({
-assets, isLoading, selected, onSelect, emptyStateHref, emptyStateLabel, onMintClick, className,
+assets, isLoading, selected, onSelect, emptyStateHref, emptyStateLabel, className,
 }: AssetPickerProps) {
 const t = useT();
 const [query, setQuery] = useState("");
@@ -80,7 +45,6 @@ if (isLoading) {
 }
 
 if (assets.length === 0) {
-  if (onMintClick) return <MintPromoCard onMintClick={onMintClick} />;
   return (
     <div className={cn("rounded-xl border border-dashed border-border/60 p-6 text-center text-sm text-muted-foreground", className)}>
       {t("You don't own any NFTs yet.")}
@@ -117,7 +81,6 @@ return (
           onSelect={onSelect}
         />
       ))}
-      {onMintClick && !query ? <MintTile onMintClick={onMintClick} /> : null}
     </div>
 
     {query && filtered.length === 0 ? (

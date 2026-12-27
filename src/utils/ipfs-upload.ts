@@ -1,7 +1,7 @@
 import { buildAssetMetadata, MedialaneApiError, UserFacingError, type ApiClient, type BuildAssetMetadataInput } from "@medialane/sdk";
 import { msg } from "../i18n/translate.js";
 
-export const FILE_UPLOAD_FAILED = "Upload failed";
+export const FILE_UPLOAD_FAILED = msg("Upload failed");
 
 export const UPLOADS_UNAVAILABLE = msg("Uploads are temporarily unavailable. Please try again later. If the error persists, contact our support.");
 
@@ -171,7 +171,7 @@ export function uploadFailureToast(err: unknown): { title: string; description?:
     };
   }
   return {
-    title: msg(FILE_UPLOAD_FAILED),
+    title: FILE_UPLOAD_FAILED,
     description: err instanceof Error && err.message !== FILE_UPLOAD_FAILED ? err.message : undefined,
   };
 }

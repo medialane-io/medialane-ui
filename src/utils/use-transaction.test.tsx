@@ -2,7 +2,7 @@ import { expect, test } from "bun:test";
 import { act, renderHook, waitFor } from "@testing-library/react";
 import type { MedialaneClient } from "@medialane/sdk/starknet";
 import { MedialaneAppProvider, type MedialaneApp } from "../components/medialane-app.js";
-import type { FastMintSigner } from "../components/fast-mint/types.js";
+import type { MedialaneSigner } from "./signer.js";
 import { useTransaction } from "./use-transaction.js";
 
 const HASH = "0xabc";
@@ -13,7 +13,7 @@ function setup(executionStatus = "SUCCEEDED") {
     provider: { getTransactionReceipt: async () => ({ execution_status: executionStatus, events: [{ from_address: "0x1", keys: ["0x2"] }] }) },
     api: { intents: { syncTransaction: async () => ({ pending: false }) } },
   } as unknown as MedialaneClient;
-  const signer: FastMintSigner = {
+  const signer: MedialaneSigner = {
     address: "0xa",
     execute: async () => ({ txHash: HASH }),
     signTypedData: async () => [],

@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.470.0] — 2026-12-27
+
+### Removed
+
+- `FastMint`, `Dropzone` and `SuccessView`, with their types, and the `fastMint` prop of `LaunchpadPage`. The launchpad opens with its list of services, and each service has its own page.
+- `onMintClick` of `AssetPicker`: the picker only picks.
+- `existingDocument` of `IPTypeFields` and `format` of the launchpad service definitions, which only `FastMint` used.
+
+### Changed
+
+- `FastMintSigner` is now `MedialaneSigner`.
+
 ## [0.469.0] — 2026-12-23
 
 ### Fixed

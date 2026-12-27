@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, type ReactNode } from "react";
+import { useMemo } from "react";
 import { getService } from "@medialane/sdk";
 import { PageContainer } from "./page-container.js";
 import { PageHeader } from "./page-header.js";
@@ -12,12 +12,11 @@ import { useCollectionsByOwner } from "../utils/use-collections.js";
 import { useT } from "../i18n/provider.js";
 
 export interface LaunchpadPageProps {
-  fastMint: ReactNode;
   hideGroups?: string[];
   excludeKeys?: string[];
 }
 
-export function LaunchpadPage({ fastMint, hideGroups = [], excludeKeys }: LaunchpadPageProps) {
+export function LaunchpadPage({ hideGroups = [], excludeKeys }: LaunchpadPageProps) {
   const t = useT();
   const { walletAddress } = useMedialaneApp();
   const filter = useLaunchpadFilter();
@@ -43,10 +42,7 @@ export function LaunchpadPage({ fastMint, hideGroups = [], excludeKeys }: Launch
 
   return (
     <PageContainer className="space-y-12 sm:space-y-16">
-      <section className="space-y-8">
-        <PageHeader title={t("Creator Launchpad")} />
-        {fastMint}
-      </section>
+      <PageHeader title={t("Creator Launchpad")} />
 
       <section className="space-y-8">
         <LaunchpadFilterBar query={filter.query} onQueryChange={filter.setQuery} sections={sections} />
