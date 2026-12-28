@@ -7,7 +7,7 @@ import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
-import { AlertCircle, ChevronDown, ShieldCheck } from "lucide-react";
+import { AlertCircle, ShieldCheck } from "lucide-react";
 import { collectionHref, normalizeAddress, profileHref } from "@medialane/sdk";
 import { FIELD_LIMITS } from "../../utils/field-limits.js";
 import Link from "../link.js";
@@ -16,11 +16,9 @@ import { ActionButton } from "../action-button.js";
 import { Input } from "../input.js";
 import { Textarea } from "../textarea.js";
 import { Skeleton } from "../skeleton.js";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../select.js";
-import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "../collapsible.js";
 import { CollapsibleSection } from "../collapsible-section.js";
 import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from "../form.js";
-import { ToggleGroup } from "../create-form-primitives.js";
+import { LicenseFields, RoyaltyInput } from "../license-fields.js";
 import { ClaimRouteShell } from "../claim-route-shell.js";
 import { TransactionSuccess } from "../transaction-success.js";
 import { MedialaneCollectionCard } from "../medialane-collection-card.js";
@@ -28,8 +26,7 @@ import { TransactionDialog } from "../transaction-dialog.js";
 import { WalletRequired } from "../wallet-required.js";
 import { useMedialaneApp } from "../medialane-app.js";
 import { RewardEarned } from "../rewards/reward-earned.js";
-import { AI_POLICIES, DERIVATIVES_OPTIONS, LICENSE_TYPES } from "../../data/ip.js";
-import { cn } from "../../utils/cn.js";
+import { DEFAULT_LICENSE, MAX_ROYALTY_PERCENT, licenseTermsSchema, royaltyBps } from "../../utils/license-terms.js";
 import { runIntentsCalls } from "../../utils/run-intent-calls.js";
 import { dateToUnixTimestamp, tierIntents, tierTraits } from "../../utils/launchpad-actions.js";
 import { positiveIntegerField, webLinkField } from "../../utils/launchpad-rules.js";
@@ -48,13 +45,8 @@ function makeSchema(preset: TierMintPreset) {
     description: z.string().max(FIELD_LIMITS.description).optional(),
     external_url: webLinkField(),
     maxSupply: positiveIntegerField(preset.copy.supplyRequired),
-    royalty: z.number().min(0).max(50).default(2.5),
-    licenseType: z.string().min(1),
-    commercialUse: z.enum(["Yes", "No"]),
-    derivatives: z.enum(["Allowed", "Not Allowed", "Share-Alike"]),
-    attribution: z.enum(["Required", "Not Required"]),
-    geographicScope: z.string(),
-    aiPolicy: z.enum(["Allowed", "Not Allowed", "Training Only"]),
+    royalty: z.number().min(0).max(MAX_ROYALTY_PERCENT).default(2.5),
+    license: licenseTermsSchema,
     startDate: z.string().optional(),
     endDate: z.string().optional(),
   });
@@ -76,15 +68,13 @@ export function TierMintForm({ contract: rawContract, preset }: TierMintFormProp
   const tx = useTransaction();
   const upload = useImageUpload();
   const [licensingOpen, setLicensingOpen] = useState(false);
-  const [advancedOpen, setAdvancedOpen] = useState(false);
   const Icon = preset.icon;
 
   const form = useForm<z.input<ReturnType<typeof makeSchema>>, unknown, FormValues>({
     resolver: zodResolver(makeSchema(preset)),
     defaultValues: {
       name: "", description: "", external_url: "",
-      maxSupply: "100", royalty: 2.5, licenseType: "CC BY-SA", commercialUse: "Yes",
-      derivatives: "Share-Alike", attribution: "Required", geographicScope: "Worldwide", aiPolicy: "Allowed",
+      maxSupply: "100", royalty: 2.5, license: DEFAULT_LICENSE,
     },
   });
 
@@ -109,17 +99,12 @@ export function TierMintForm({ contract: rawContract, preset }: TierMintFormProp
       await app.ensureSignedIn?.();
       const api = app.getClient().api;
       const pinned = await pinAssetMetadata(api, {
+        ...values.license,
         name: values.name,
         description: values.description ?? "",
         imageUri: upload.uri!,
         externalUrl: values.external_url,
         ipType: "NFT",
-        licenseType: values.licenseType,
-        commercialUse: values.commercialUse,
-        derivatives: values.derivatives,
-        attribution: values.attribution,
-        geographicScope: values.geographicScope,
-        aiPolicy: values.aiPolicy,
         royalty: String(values.royalty),
         creator: address,
         templateTraits: tierTraits(preset.traitType, values.maxSupply, contract),
@@ -132,7 +117,7 @@ export function TierMintForm({ contract: rawContract, preset }: TierMintFormProp
         maxSupply: values.maxSupply,
         startTime: dateToUnixTimestamp(values.startDate),
         endTime: dateToUnixTimestamp(values.endDate),
-        royaltyBps: Math.round(values.royalty * 100),
+        royaltyBps: royaltyBps(values.royalty),
         metadataUri: pinned.uri,
       });
       await runIntentsCalls(signer, intents);
@@ -231,53 +216,9 @@ export function TierMintForm({ contract: rawContract, preset }: TierMintFormProp
             )} />
 
             <CollapsibleSection open={licensingOpen} onOpenChange={setLicensingOpen} icon={<ShieldCheck className="h-4 w-4 text-primary" />} label={t("License terms")}>
-                    <FormField control={form.control} name="licenseType" render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>{t("License")}</FormLabel>
-                        <Select value={field.value} onValueChange={(value) => {
-                          form.setValue("licenseType", value);
-                          const def = LICENSE_TYPES.find((l) => l.value === value);
-                          if (def) {
-                            form.setValue("commercialUse", def.commercialUse);
-                            form.setValue("derivatives", def.derivatives);
-                            form.setValue("attribution", def.attribution);
-                          }
-                        }}>
-                          <FormControl><SelectTrigger><SelectValue /></SelectTrigger></FormControl>
-                          <SelectContent>{LICENSE_TYPES.map((l) => <SelectItem key={l.value} value={l.value}>{t(l.label)}</SelectItem>)}</SelectContent>
-                        </Select>
-                        {(() => { const def = LICENSE_TYPES.find((l) => l.value === field.value); return def ? <p className="text-xs text-muted-foreground mt-1">{t(def.description)}</p> : null; })()}
-                        <FormMessage />
-                      </FormItem>
-                    )} />
-                    <FormField control={form.control} name="commercialUse" render={({ field }) => (
-                      <FormItem><FormLabel>{t("Commercial use")}</FormLabel><ToggleGroup value={field.value} options={["Yes", "No"]} onChange={field.onChange} /></FormItem>
-                    )} />
-                    <FormField control={form.control} name="derivatives" render={({ field }) => (
-                      <FormItem><FormLabel>{t("Derivatives")}</FormLabel><ToggleGroup value={field.value} options={DERIVATIVES_OPTIONS} onChange={field.onChange} /></FormItem>
-                    )} />
-                    <FormField control={form.control} name="attribution" render={({ field }) => (
-                      <FormItem><FormLabel>{t("Attribution")}</FormLabel><ToggleGroup value={field.value} options={["Required", "Not Required"]} onChange={field.onChange} /></FormItem>
-                    )} />
-                    <Collapsible open={advancedOpen} onOpenChange={setAdvancedOpen}>
-                      <CollapsibleTrigger asChild>
-                        <button type="button" className="flex items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground transition-colors">
-                          <ChevronDown className={cn("h-3.5 w-3.5 transition-transform", advancedOpen && "rotate-180")} />
-                          {t("Advanced options")}
-                        </button>
-                      </CollapsibleTrigger>
-                      <CollapsibleContent className="space-y-4 pt-3">
-                        <FormField control={form.control} name="geographicScope" render={({ field }) => (
-                          <FormItem>
-                            <FormLabel>{t("Territory")}</FormLabel>
-                            <FormControl><Input placeholder={t("Worldwide")} {...field} /></FormControl>
-                          </FormItem>
-                        )} />
-                        <FormField control={form.control} name="aiPolicy" render={({ field }) => (
-                          <FormItem><FormLabel>{t("AI & data mining")}</FormLabel><ToggleGroup value={field.value} options={AI_POLICIES} onChange={field.onChange} /></FormItem>
-                        )} />
-                      </CollapsibleContent>
-                    </Collapsible>
+              <FormField control={form.control} name="license" render={({ field }) => (
+                <LicenseFields value={field.value} onChange={field.onChange} />
+              )} />
             </CollapsibleSection>
 
             <div className="grid grid-cols-2 gap-4">
@@ -292,7 +233,7 @@ export function TierMintForm({ contract: rawContract, preset }: TierMintFormProp
               <FormField control={form.control} name="royalty" render={({ field }) => (
                 <FormItem>
                   <FormLabel>{t("Royalty % (0–50)")}</FormLabel>
-                  <FormControl><Input type="number" min={0} max={50} step={0.5} placeholder="2.5" {...field} onChange={(e) => field.onChange(parseFloat(e.target.value) || 0)} /></FormControl>
+                  <FormControl><RoyaltyInput placeholder="2.5" value={field.value ?? 0} onChange={field.onChange} /></FormControl>
                   <FormDescription>{t("On secondary sales.")}</FormDescription>
                   <FormMessage />
                 </FormItem>

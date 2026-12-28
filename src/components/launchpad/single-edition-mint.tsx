@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
-import { Boxes, ChevronDown, ImagePlus, Layers, ShieldCheck } from "lucide-react";
+import { Boxes, ImagePlus, Layers, ShieldCheck } from "lucide-react";
 import { assetHref, collectionHref, getService, profileHref } from "@medialane/sdk";
 import { useImageUpload } from "../../utils/use-image-upload.js";
 import { ImageUploadField } from "../image-upload-field.js";
@@ -12,11 +12,10 @@ import { FIELD_LIMITS } from "../../utils/field-limits.js";
 import { mintedTokenIdFromReceipt } from "@medialane/sdk/starknet";
 import { Input } from "../input.js";
 import { Textarea } from "../textarea.js";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../select.js";
-import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "../collapsible.js";
+import { Select, SelectTrigger, SelectValue } from "../select.js";
 import { CollapsibleSection } from "../collapsible-section.js";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "../form.js";
-import { ToggleGroup } from "../create-form-primitives.js";
+import { LicenseFields, RoyaltyInput } from "../license-fields.js";
 import { IPTypeFields } from "../ip-type-fields.js";
 import { ClaimRouteShell } from "../claim-route-shell.js";
 import { TransactionSuccess } from "../transaction-success.js";
@@ -26,8 +25,8 @@ import { WalletRequired } from "../wallet-required.js";
 import { useMedialaneApp } from "../medialane-app.js";
 import { RewardEarned } from "../rewards/reward-earned.js";
 import { CollectionPicker } from "./collection-picker.js";
-import { AI_POLICIES, DERIVATIVES_OPTIONS, IP_TYPES, LICENSE_TYPES, type IPType } from "../../data/ip.js";
-import { cn } from "../../utils/cn.js";
+import { IP_TYPES, type IPType } from "../../data/ip.js";
+import { DEFAULT_LICENSE, MAX_ROYALTY_PERCENT, licenseTermsSchema, royaltyBps } from "../../utils/license-terms.js";
 import { webLinkField } from "../../utils/launchpad-rules.js";
 import { runIntentCalls } from "../../utils/run-intent-calls.js";
 import { pinAssetMetadata, uploadFileToIpfs } from "../../utils/ipfs-upload.js";
@@ -46,13 +45,8 @@ const schema = z.object({
   description: z.string().max(FIELD_LIMITS.description).optional(),
   external_url: webLinkField(),
   ipType: z.enum(IP_TYPES),
-  licenseType: z.string().min(1, msg("License required")),
-  commercialUse: z.enum(["Yes", "No"]),
-  derivatives: z.enum(["Allowed", "Not Allowed", "Share-Alike"]),
-  attribution: z.enum(["Required", "Not Required"]),
-  geographicScope: z.string(),
-  aiPolicy: z.enum(["Allowed", "Not Allowed", "Training Only"]),
-  royalty: z.number().min(0).max(50),
+  license: licenseTermsSchema,
+  royalty: z.number().min(0).max(MAX_ROYALTY_PERCENT),
 });
 type FormValues = z.infer<typeof schema>;
 
@@ -62,12 +56,7 @@ const DEFAULTS: FormValues = {
   description: "",
   external_url: "",
   ipType: "NFT",
-  licenseType: "CC BY-SA",
-  commercialUse: "Yes",
-  derivatives: "Share-Alike",
-  attribution: "Required",
-  geographicScope: "Worldwide",
-  aiPolicy: "Allowed",
+  license: DEFAULT_LICENSE,
   royalty: 0,
 };
 
@@ -84,7 +73,6 @@ export function SingleEditionMint({ aside }: { aside?: ReactNode }) {
   const collections = allCollections.filter((c) => getService(c.service)?.id === "mip-erc721" && c.collectionId != null);
 
   const upload = useImageUpload();
-  const [advancedOpen, setAdvancedOpen] = useState(false);
   const [licensingOpen, setLicensingOpen] = useState(false);
   const [ipTypeOpen, setIpTypeOpen] = useState(false);
   const [metadataResetKey, setMetadataResetKey] = useState(0);
@@ -110,16 +98,6 @@ export function SingleEditionMint({ aside }: { aside?: ReactNode }) {
     }
   }, [suggestedUrl, form]);
 
-  const handleLicenseChange = (value: string) => {
-    form.setValue("licenseType", value);
-    const def = LICENSE_TYPES.find((l) => l.value === value);
-    if (def) {
-      form.setValue("commercialUse", def.commercialUse);
-      form.setValue("derivatives", def.derivatives);
-      form.setValue("attribution", def.attribution);
-    }
-  };
-
   const uploadDocument = async (file: File) => {
     await app.ensureSignedIn?.();
     return (await uploadFileToIpfs(app.getClient().api, file, "document")).uri;
@@ -142,17 +120,12 @@ export function SingleEditionMint({ aside }: { aside?: ReactNode }) {
       await app.ensureSignedIn?.();
       const api = app.getClient().api;
       const pinned = await pinAssetMetadata(api, {
+        ...values.license,
         name: values.name,
         description: values.description ?? "",
         externalUrl: values.external_url,
         creator: walletAddress,
         ipType: values.ipType,
-        licenseType: values.licenseType,
-        commercialUse: values.commercialUse,
-        derivatives: values.derivatives,
-        attribution: values.attribution,
-        geographicScope: values.geographicScope,
-        aiPolicy: values.aiPolicy,
         royalty: String(values.royalty),
         imageUri: upload.uri,
         templateTraits: metadataFieldsRef.current.filter((f) => f.traitType.trim() && f.value.trim()).map((f) => ({ traitType: f.traitType.trim(), value: f.value.trim() })),
@@ -163,7 +136,7 @@ export function SingleEditionMint({ aside }: { aside?: ReactNode }) {
           collectionId: values.collectionId,
           recipient: walletAddress,
           tokenUri: pinned.uri,
-          royaltyBps: Math.round(values.royalty * 100),
+          royaltyBps: royaltyBps(values.royalty),
         }),
       );
       invalidatePortfolioCache(walletAddress);
@@ -260,54 +233,19 @@ export function SingleEditionMint({ aside }: { aside?: ReactNode }) {
               icon={<ShieldCheck className="h-4 w-4 text-primary" />}
               label={t("License terms")}
             >
-              <FormField control={form.control} name="licenseType" render={({ field }) => (
-                <FormItem>
-                  <FormLabel>{t("License")}</FormLabel>
-                  <Select value={field.value} onValueChange={handleLicenseChange}>
-                    <FormControl><SelectTrigger><SelectValue /></SelectTrigger></FormControl>
-                    <SelectContent>{LICENSE_TYPES.map((l) => <SelectItem key={l.value} value={l.value}>{t(l.label)}</SelectItem>)}</SelectContent>
-                  </Select>
-                  {(() => { const def = LICENSE_TYPES.find((l) => l.value === field.value); return def ? <p className="text-xs text-muted-foreground mt-1">{t(def.description)}</p> : null; })()}
-                  <FormMessage />
-                </FormItem>
+              <FormField control={form.control} name="license" render={({ field }) => (
+                <LicenseFields value={field.value} onChange={field.onChange}
+                  advanced={
+                    <FormField control={form.control} name="royalty" render={({ field: royalty }) => (
+                      <FormItem>
+                        <FormLabel>{t("Royalty % (0–50)")}</FormLabel>
+                        <FormControl><RoyaltyInput value={royalty.value} onChange={royalty.onChange} /></FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )} />
+                  }
+                />
               )} />
-              <FormField control={form.control} name="commercialUse" render={({ field }) => (
-                <FormItem><FormLabel>{t("Commercial use")}</FormLabel><ToggleGroup value={field.value} options={["Yes", "No"]} onChange={field.onChange} /></FormItem>
-              )} />
-              <FormField control={form.control} name="derivatives" render={({ field }) => (
-                <FormItem><FormLabel>{t("Derivatives")}</FormLabel><ToggleGroup value={field.value} options={DERIVATIVES_OPTIONS} onChange={field.onChange} /></FormItem>
-              )} />
-              <FormField control={form.control} name="attribution" render={({ field }) => (
-                <FormItem><FormLabel>{t("Attribution")}</FormLabel><ToggleGroup value={field.value} options={["Required", "Not Required"]} onChange={field.onChange} /></FormItem>
-              )} />
-              <Collapsible open={advancedOpen} onOpenChange={setAdvancedOpen}>
-                <CollapsibleTrigger asChild>
-                  <button type="button" className="flex items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground transition-colors">
-                    <ChevronDown className={cn("h-3.5 w-3.5 transition-transform", advancedOpen && "rotate-180")} />
-                    {t("Advanced options")}
-                  </button>
-                </CollapsibleTrigger>
-                <CollapsibleContent className="space-y-4 pt-3">
-                  <FormField control={form.control} name="geographicScope" render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>{t("Territory")}</FormLabel>
-                      <FormControl><Input placeholder={t("Worldwide")} {...field} /></FormControl>
-                    </FormItem>
-                  )} />
-                  <FormField control={form.control} name="aiPolicy" render={({ field }) => (
-                    <FormItem><FormLabel>{t("AI & data mining")}</FormLabel><ToggleGroup value={field.value} options={AI_POLICIES} onChange={field.onChange} /></FormItem>
-                  )} />
-                  <FormField control={form.control} name="royalty" render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>{t("Royalty % (0–50)")}</FormLabel>
-                      <FormControl>
-                        <Input type="number" min={0} max={50} step={0.5} placeholder="0" {...field} onChange={(e) => field.onChange(parseFloat(e.target.value) || 0)} />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )} />
-                </CollapsibleContent>
-              </Collapsible>
             </CollapsibleSection>
 
             <CollapsibleSection

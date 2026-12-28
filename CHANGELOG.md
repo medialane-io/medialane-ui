@@ -11,6 +11,7 @@
 ### Changed
 
 - `RemixMint` shows the full license terms and starts from the same license as the other forms, CC BY-SA.
+- Drops show attribution and territory, which they already recorded.
 
 ## [0.471.0] — 2026-12-27
 
