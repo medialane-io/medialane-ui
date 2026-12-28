@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.477.0] — 2026-12-28
+
+### Added
+
+- `ConnectAccount`: the `/connect` page. Signs in by email, gets the Media Wallet working on this browser, then goes to `redirect_url` or the app's home.
+- `FinishAccount`: the page that finishes the wallet of someone already signed in.
+- `SignInFlow`: the same steps without the page around them. `newAccounts` says whether a new address is registered right away or confirms its email with a code first.
+- `safeRelativePath`: a redirect target only when it stays on this site.
+- The `value-prop-track` and `value-prop-fade` styles.
+
+### Changed
+
+- `checkWalletStep` no longer fails when the chain cannot say whether this browser's key is on the wallet: only a definite answer counts against the key.
+
 ## [0.476.0] — 2026-12-28
 
 ### Added

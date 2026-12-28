@@ -83,8 +83,12 @@ describe("checking the wallet step", () => {
     expect(await step({ owner: async () => false })).toBe("restore-key");
   });
 
-  test("fails when the chain cannot be asked, instead of guessing", async () => {
-    await expect(step({ owner: async () => { throw new Error("rpc down"); } })).rejects.toThrow("rpc down");
+  test("a failed chain check does not count against the key", async () => {
+    expect(await step({ owner: async () => { throw new Error("rpc down"); } })).toBe("finish");
+  });
+
+  test("fails when the account cannot be read", async () => {
+    await expect(step({ account: async () => { throw new Error("down"); } })).rejects.toThrow("down");
   });
 
   test("a wallet this browser started and the account already uses is finished", async () => {
