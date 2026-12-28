@@ -39,7 +39,7 @@ interface PopCreateFieldsProps {
   eventType: PopEventType;
   isPublic: boolean;
   upload: FileUpload;
-  isSubmitting: boolean;
+  busy: boolean;
   onSetEventType: (value: PopEventType) => void;
   onSetPublic: (value: boolean) => void;
 }
@@ -49,7 +49,7 @@ export function PopCreateFields({
   eventType,
   isPublic,
   upload,
-  isSubmitting,
+  busy,
   onSetEventType,
   onSetPublic,
 }: PopCreateFieldsProps) {
@@ -156,7 +156,7 @@ export function PopCreateFields({
         </button>
       </div>
 
-      <ActionButton solid big type="submit" disabled={isSubmitting || upload.uploading} icon={<Award className="h-4 w-4" />} className="w-full">
+      <ActionButton solid big type="submit" disabled={busy} icon={<Award className="h-4 w-4" />} className="w-full">
         {t("Create event")}
       </ActionButton>
     </div>

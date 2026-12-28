@@ -23,22 +23,15 @@ import { Textarea } from "../textarea.js";
 import { CoinLaunchPreview, type CoinPreviewData } from "../coin-launch-preview.js";
 import { CurrencyAmount, CurrencyIcon } from "../currency-icon.js";
 import { ActionButton } from "../action-button.js";
-import { ClaimRouteShell } from "../claim-route-shell.js";
-import { TransactionSuccess } from "../transaction-success.js";
-import { TransactionDialog } from "../transaction-dialog.js";
-import { WalletRequired } from "../wallet-required.js";
-import { useMedialaneApp } from "../medialane-app.js";
-import { RewardEarned } from "../rewards/reward-earned.js";
 import { cn } from "../../utils/cn.js";
 import { suggestLaunchpadSymbol } from "../../utils/launchpad-defaults.js";
 import { runIntentCalls } from "../../utils/run-intent-calls.js";
-import { useTransaction } from "../../utils/use-transaction.js";
-import { useSentOnce } from "../../utils/use-sent-once.js";
-import { useImageUpload } from "../../utils/use-image-upload.js";
 import { ImageUploadField } from "../image-upload-field.js";
 import { useTokenBalance } from "../../utils/media-wallet/use-erc20-balance.js";
 import { useT } from "../../i18n/provider.js";
 import { useFormat } from "../../i18n/use-format.js";
+import { useCreate } from "../../utils/use-create.js";
+import { CreatePage } from "./create-page.js";
 
 const QUOTE_OPTIONS = SUPPORTED_TOKENS.map((t) => t.symbol);
 type Quote = (typeof QUOTE_OPTIONS)[number];
@@ -59,9 +52,8 @@ export interface CoinCreateProps {
 export function CoinCreate({ aside, tradeHref }: CoinCreateProps) {
   const intl = useFormat();
   const t = useT();
-  const app = useMedialaneApp();
-  const walletAddress = app.walletAddress;
-  const tx = useTransaction();
+  const flow = useCreate();
+  const { owner: walletAddress, tx, upload, create, reset } = flow;
   const [name, setName] = useState("");
   const [symbol, setSymbol] = useState("");
   const [autoSymbol, setAutoSymbol] = useState("");
@@ -73,8 +65,6 @@ export function CoinCreate({ aside, tradeHref }: CoinCreateProps) {
   const [coinAddress, setCoinAddress] = useState<string | null>(null);
   const [profileStatus, setProfileStatus] = useState<ProfileStatus>("idle");
 
-  const upload = useImageUpload();
-  const deployment = useSentOnce(tx.phase);
   const coinKey = JSON.stringify([walletAddress, name, symbol, supply]);
 
   const quoteToken = getTokenBySymbol(quote)!;
@@ -127,17 +117,13 @@ export function CoinCreate({ aside, tradeHref }: CoinCreateProps) {
 
   const handleLaunchClick = () => {
     if (!canLaunch || !walletAddress || !preview) return;
-    if (!upload.confirm()) return;
     const owner = normalizeAddress("STARKNET", walletAddress);
     const supplyRaw = toRaw(BigInt(supply));
     const teamRaw = teamCoinsRaw(supplyRaw, teamPct);
     const buybackRaw = buybackQuoteRaw(teamRaw, priceNum, quoteToken.decimals);
-    void tx.run(async (signer) => {
-      await app.ensureSignedIn?.();
-      const client = app.getClient();
-      const api = client.api;
+    create(async ({ signer, api, sendOnce }) => {
 
-      const { receipt: deployReceipt } = await deployment.sendOnce(client.provider, coinKey, () =>
+      const { receipt: deployReceipt } = await sendOnce(coinKey, () =>
         runIntentCalls(signer, () => api.intents.create("create-coin", { owner, name, symbol, initialSupply: supplyRaw.toString() })),
       );
       const address = parseCreatorCoinCreated(deployReceipt as CreatorCoinReceiptLike);
@@ -168,7 +154,7 @@ export function CoinCreate({ aside, tradeHref }: CoinCreateProps) {
   };
 
   const handleReset = () => {
-    tx.reset();
+    reset();
     setCoinAddress(null);
     setProfileStatus("idle");
     setName("");
@@ -178,215 +164,210 @@ export function CoinCreate({ aside, tradeHref }: CoinCreateProps) {
     setSupply("");
     setPrice(String(SUGGESTED_DEFAULT_PRICE));
     setTeamPct(5);
-    upload.clear();
   };
 
   return (
-    <WalletRequired
+    <CreatePage
+      flow={flow}
       icon={Coins}
-      iconClassName="text-brand-orange"
-      title={t("Launch a coin")}
-      description={t("Secure your account to launch a coin.")}
-    >
-      <TransactionDialog tx={tx} title={t("Launch your coin")} workingLabel={t("Launching your coin…")} firstStepLabel={t("Launch your coin")}>
-        <TransactionSuccess
-          name={name || t("Your coin")}
-          image={upload.preview}
-          title={t("Coin launched")}
-          description={t("The supply is fixed and the liquidity is locked.")}
-          actions={[
-            ...(coinAddress ? [{ href: tradeHref(coinAddress), label: t("View & trade your coin") }] : []),
-            { href: "/launchpad", label: t("Back to Launchpad") },
-            { label: t("Launch another coin"), onClick: handleReset },
-          ]}
-        >
-          {profileStatus === "saving" && (
-            <p className="text-xs text-muted-foreground flex items-center justify-center gap-1.5">
-              <Loader2 className="h-3 w-3 animate-spin" /> {t("Saving your coin's image & description…")}
-            </p>
-          )}
-          {profileStatus === "failed" && (
-            <p className="text-xs text-muted-foreground text-center">
-              {t("Add the image and description in collection settings.")}
-            </p>
-          )}
-          <RewardEarned actionType="launch_coin" />
-        </TransactionSuccess>
-      </TransactionDialog>
-
-      <ClaimRouteShell
-        icon={<Coins className="h-4 w-4 text-white" />}
-        title={t("Design your coin")}
-        subtitle={t("A few steps to design and launch your coin.")}
-        aside={
+      iconClass="text-brand-orange"
+      signedOut={{ title: t("Launch a coin"), description: t("Secure your account to launch a coin.") }}
+      title={t("Design your coin")}
+      subtitle={t("A few steps to design and launch your coin.")}
+      dialog={{ title: t("Launch your coin"), workingLabel: t("Launching your coin…"), firstStepLabel: t("Launch your coin") }}
+      success={{
+        name: name || t("Your coin"),
+        title: t("Coin launched"),
+        description: t("The supply is fixed and the liquidity is locked."),
+        reward: "launch_coin",
+        actions: [
+          coinAddress ? { href: tradeHref(coinAddress), label: t("View & trade your coin") } : undefined,
+          { href: "/launchpad", label: t("Back to Launchpad") },
+          { label: t("Launch another coin"), onClick: handleReset },
+        ],
+        children: (
           <>
-            <CoinLaunchPreview data={previewData} />
-            {aside}
+            {profileStatus === "saving" && (
+              <p className="text-xs text-muted-foreground flex items-center justify-center gap-1.5">
+                <Loader2 className="h-3 w-3 animate-spin" /> {t("Saving your coin's image & description…")}
+              </p>
+            )}
+            {profileStatus === "failed" && (
+              <p className="text-xs text-muted-foreground text-center">
+                {t("Add the image and description in collection settings.")}
+              </p>
+            )}
           </>
-        }
-      >
-        <div className="space-y-7">
+        ),
+      }}
+      aside={
+        <>
+          <CoinLaunchPreview data={previewData} />
+          {aside}
+        </>
+      }
+    >
+      <div className="space-y-7">
 
-          <section className="space-y-4">
-            <div>
-              <h3 className="text-lg font-bold">{t("Give it a face")}</h3>
+        <section className="space-y-4">
+          <div>
+            <h3 className="text-lg font-bold">{t("Give it a face")}</h3>
+          </div>
+
+            <ImageUploadField upload={upload} label={t("Coin image")} alt={t("Coin")} round />
+
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div className="space-y-1.5">
+                <Label htmlFor="name">{t("Name")}</Label>
+                <Input id="name" value={name} onChange={(e) => handleNameChange(e.target.value)} placeholder={t("My Coin")} />
+                {nameErr && <p className="text-xs text-destructive">{nameErr}</p>}
+              </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="symbol">{t("Symbol")}</Label>
+                <Input id="symbol" value={symbol} onChange={(e) => setSymbol(e.target.value.toUpperCase())} placeholder={t("COIN")} />
+                {symErr && <p className="text-xs text-destructive">{symErr}</p>}
+              </div>
             </div>
 
-              <ImageUploadField upload={upload} label={t("Coin image")} alt={t("Coin")} round />
+            <div className="space-y-1.5">
+              <Label htmlFor="description">{t("Description")}</Label>
+              <Textarea
+                id="description"
+                value={description}
+                onChange={(e) => setDescription(e.target.value.slice(0, 500))}
+                placeholder={t("Tell your community what this coin is about…")}
+                rows={3}
+              />
+            </div>
 
-              <div className="grid gap-4 sm:grid-cols-2">
-                <div className="space-y-1.5">
-                  <Label htmlFor="name">{t("Name")}</Label>
-                  <Input id="name" value={name} onChange={(e) => handleNameChange(e.target.value)} placeholder={t("My Coin")} />
-                  {nameErr && <p className="text-xs text-destructive">{nameErr}</p>}
-                </div>
-                <div className="space-y-1.5">
-                  <Label htmlFor="symbol">{t("Symbol")}</Label>
-                  <Input id="symbol" value={symbol} onChange={(e) => setSymbol(e.target.value.toUpperCase())} placeholder={t("COIN")} />
-                  {symErr && <p className="text-xs text-destructive">{symErr}</p>}
-                </div>
+        </section>
+
+        <div className="h-px bg-border/60" />
+
+        <section className="space-y-4">
+          <div>
+            <h3 className="text-lg font-bold">{t("Set the numbers")}</h3>
+          </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="supply">{t("Total supply")}</Label>
+              <div className="flex gap-2 mb-1">
+                {SUPPLY_PRESETS.map((p) => (
+                  <button
+                    key={p.label}
+                    type="button"
+                    onClick={() => setSupply(p.value)}
+                    className={cn(
+                      "rounded-2xl px-3.5 py-1.5 text-sm font-medium",
+                      supply === p.value ? "bg-brand-orange/15 text-brand-orange" : "text-muted-foreground bg-background/40",
+                    )}
+                  >
+                    {p.label}
+                  </button>
+                ))}
               </div>
+              <div className="relative">
+                <Input
+                  id="supply" inputMode="numeric"
+                  value={supply ? intl.number(Number(supply)) : ""}
+                  onChange={(e) => setSupply(e.target.value.replace(/[^\d]/g, ""))}
+                  placeholder="1,000,000"
+                  className="pr-16 text-lg font-semibold tabular-nums"
+                />
+                <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-sm font-medium text-muted-foreground">
+                  {t("coins")}
+                </span>
+              </div>
+              {supplyErr && <p className="text-xs text-destructive">{supplyErr}</p>}
+            </div>
 
-              <div className="space-y-1.5">
-                <Label htmlFor="description">{t("Description")}</Label>
-                <Textarea
-                  id="description"
-                  value={description}
-                  onChange={(e) => setDescription(e.target.value.slice(0, 500))}
-                  placeholder={t("Tell your community what this coin is about…")}
-                  rows={3}
+            <div className="space-y-1.5">
+              <Label>{t("Pair")}</Label>
+              <div className="flex gap-2 flex-wrap">
+                {QUOTE_OPTIONS.map((q) => (
+                  <button
+                    key={q}
+                    type="button"
+                    onClick={() => setQuote(q)}
+                    className={cn(
+                      "inline-flex items-center gap-1.5 rounded-2xl px-3.5 py-1.5 text-sm font-medium",
+                      quote === q ? "bg-brand-maeve/15 text-brand-maeve" : "text-muted-foreground bg-background/40",
+                    )}
+                  >
+                    <CurrencyIcon symbol={q} size={16} />
+                    {q}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="space-y-1.5">
+              <Label htmlFor="price">{t("Price ({quote} per coin)", { quote })}</Label>
+              <div className="relative">
+                <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2">
+                  <CurrencyIcon symbol={quote} size={16} />
+                </span>
+                <Input
+                  id="price" inputMode="decimal" value={price}
+                  onChange={(e) => setPrice(e.target.value.replace(/[^0-9.]/g, ""))}
+                  placeholder={String(SUGGESTED_DEFAULT_PRICE)}
+                  className="pl-9"
                 />
               </div>
-
-          </section>
-
-          <div className="h-px bg-border/60" />
-
-          <section className="space-y-4">
-            <div>
-              <h3 className="text-lg font-bold">{t("Set the numbers")}</h3>
+              {priceErr && price && <p className="text-xs text-destructive">{priceErr}</p>}
             </div>
-              <div className="space-y-1.5">
-                <Label htmlFor="supply">{t("Total supply")}</Label>
-                <div className="flex gap-2 mb-1">
-                  {SUPPLY_PRESETS.map((p) => (
-                    <button
-                      key={p.label}
-                      type="button"
-                      onClick={() => setSupply(p.value)}
-                      className={cn(
-                        "rounded-2xl px-3.5 py-1.5 text-sm font-medium",
-                        supply === p.value ? "bg-brand-orange/15 text-brand-orange" : "text-muted-foreground bg-background/40",
-                      )}
-                    >
-                      {p.label}
-                    </button>
-                  ))}
-                </div>
-                <div className="relative">
-                  <Input
-                    id="supply" inputMode="numeric"
-                    value={supply ? intl.number(Number(supply)) : ""}
-                    onChange={(e) => setSupply(e.target.value.replace(/[^\d]/g, ""))}
-                    placeholder="1,000,000"
-                    className="pr-16 text-lg font-semibold tabular-nums"
-                  />
-                  <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-sm font-medium text-muted-foreground">
-                    {t("coins")}
-                  </span>
-                </div>
-                {supplyErr && <p className="text-xs text-destructive">{supplyErr}</p>}
-              </div>
 
-              <div className="space-y-1.5">
-                <Label>{t("Pair")}</Label>
-                <div className="flex gap-2 flex-wrap">
-                  {QUOTE_OPTIONS.map((q) => (
-                    <button
-                      key={q}
-                      type="button"
-                      onClick={() => setQuote(q)}
-                      className={cn(
-                        "inline-flex items-center gap-1.5 rounded-2xl px-3.5 py-1.5 text-sm font-medium",
-                        quote === q ? "bg-brand-maeve/15 text-brand-maeve" : "text-muted-foreground bg-background/40",
-                      )}
-                    >
-                      <CurrencyIcon symbol={q} size={16} />
-                      {q}
-                    </button>
-                  ))}
-                </div>
+            {preview && (
+              <div className="rounded-xl bg-muted/50 dark:bg-muted/30 p-4">
+                <p className="text-2xs uppercase tracking-wide text-muted-foreground">{t("Starting market cap")}</p>
+                <p className="text-2xl font-bold tabular-nums text-brand-maeve">
+                  <CurrencyAmount amount={intl.number(preview.fdv)} symbol={quote} iconSize={18} />
+                </p>
               </div>
+            )}
 
-              <div className="space-y-1.5">
-                <Label htmlFor="price">{t("Price ({quote} per coin)", { quote })}</Label>
-                <div className="relative">
-                  <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2">
-                    <CurrencyIcon symbol={quote} size={16} />
-                  </span>
-                  <Input
-                    id="price" inputMode="decimal" value={price}
-                    onChange={(e) => setPrice(e.target.value.replace(/[^0-9.]/g, ""))}
-                    placeholder={String(SUGGESTED_DEFAULT_PRICE)}
-                    className="pl-9"
-                  />
-                </div>
-                {priceErr && price && <p className="text-xs text-destructive">{priceErr}</p>}
-              </div>
-
+            <div className="space-y-1.5">
+              <Label htmlFor="alloc">{t("Your allocation: {teamPct}%", { teamPct })}</Label>
+              <input
+                id="alloc" type="range" min={1} max={10} step={1}
+                value={teamPct} onChange={(e) => setTeamPct(Number(e.target.value))}
+                className="w-full accent-[hsl(var(--brand-orange))]"
+              />
               {preview && (
-                <div className="rounded-xl bg-muted/50 dark:bg-muted/30 p-4">
-                  <p className="text-2xs uppercase tracking-wide text-muted-foreground">{t("Starting market cap")}</p>
-                  <p className="text-2xl font-bold tabular-nums text-brand-maeve">
-                    <CurrencyAmount amount={intl.number(preview.fdv)} symbol={quote} iconSize={18} />
-                  </p>
-                </div>
-              )}
-
-              <div className="space-y-1.5">
-                <Label htmlFor="alloc">{t("Your allocation: {teamPct}%", { teamPct })}</Label>
-                <input
-                  id="alloc" type="range" min={1} max={10} step={1}
-                  value={teamPct} onChange={(e) => setTeamPct(Number(e.target.value))}
-                  className="w-full accent-[hsl(var(--brand-orange))]"
-                />
-                {preview && (
-                  <p className={cn("text-sm font-semibold", insufficient ? "text-destructive" : "text-foreground")}>
-                    <CurrencyAmount amount={preview.buybackHuman} symbol={quote} iconSize={14} /> {t("required")}
-                  </p>
-                )}
-                {insufficient && (
-                  <p className="text-xs text-destructive">{t("Add {quote} to continue.", { quote })}</p>
-                )}
-              </div>
-
-          </section>
-
-          <div className="h-px bg-border/60" />
-
-          <section className="space-y-4">
-              {tx.phase === "idle" && deployment.finishKey === coinKey && (
-                <p role="status" className="text-sm text-muted-foreground">
-                  {t("The coin is created. Launch again to open its market.")}
+                <p className={cn("text-sm font-semibold", insufficient ? "text-destructive" : "text-foreground")}>
+                  <CurrencyAmount amount={preview.buybackHuman} symbol={quote} iconSize={14} /> {t("required")}
                 </p>
               )}
-              <ActionButton
-                solid
-                big
-                onClick={handleLaunchClick}
-                disabled={!canLaunch || tx.phase !== "idle"}
-                className="w-full"
-              >
-                {tx.phase !== "idle" ? <><Loader2 className="h-4 w-4 mr-1.5 animate-spin" /> {t("Launching…")}</> : <>{t("Launch your coin")} <ArrowRight className="h-4 w-4 ml-1.5" /></>}
-              </ActionButton>
-              <p className="text-xs text-muted-foreground text-center">
-                <Link href="/claim/memecoin" className="underline active:text-foreground">
-                  {t("Claim an existing coin.")}
-                </Link>
+              {insufficient && (
+                <p className="text-xs text-destructive">{t("Add {quote} to continue.", { quote })}</p>
+              )}
+            </div>
+
+        </section>
+
+        <div className="h-px bg-border/60" />
+
+        <section className="space-y-4">
+            {flow.finishKey === coinKey && (
+              <p role="status" className="text-sm text-muted-foreground">
+                {t("The coin is created. Launch again to open its market.")}
               </p>
-          </section>
-        </div>
-      </ClaimRouteShell>
-    </WalletRequired>
+            )}
+            <ActionButton
+              solid
+              big
+              onClick={handleLaunchClick}
+              disabled={!canLaunch || tx.phase !== "idle"}
+              className="w-full"
+            >
+              {tx.phase !== "idle" ? <><Loader2 className="h-4 w-4 mr-1.5 animate-spin" /> {t("Launching…")}</> : <>{t("Launch your coin")} <ArrowRight className="h-4 w-4 ml-1.5" /></>}
+            </ActionButton>
+            <p className="text-xs text-muted-foreground text-center">
+              <Link href="/claim/memecoin" className="underline active:text-foreground">
+                {t("Claim an existing coin.")}
+              </Link>
+            </p>
+        </section>
+      </div>
+    </CreatePage>
   );
 }

@@ -7,7 +7,6 @@ import { PageHeader, PageHeaderSkeleton } from "../page-header.js";
 import { useEffect, useRef, useState } from "react";
 import { Boxes, GitBranch, ImagePlus, Info, Plus, Shield } from "lucide-react";
 import { assetHref, getDerivativesTerm, getService, normalizeAddress, resolveRemixPolicy } from "@medialane/sdk";
-import { useImageUpload } from "../../utils/use-image-upload.js";
 import { ImageUploadField } from "../image-upload-field.js";
 import { mintedTokenIdFromReceipt } from "@medialane/sdk/starknet";
 import Image from "../image.js";
@@ -25,7 +24,6 @@ import { Section } from "../create-form-primitives.js";
 import { TransactionSuccess } from "../transaction-success.js";
 import { TransactionDialog } from "../transaction-dialog.js";
 import { WalletRequired } from "../wallet-required.js";
-import { useMedialaneApp } from "../medialane-app.js";
 import { RewardEarned } from "../rewards/reward-earned.js";
 import { licenseName } from "../../data/ip.js";
 import { DEFAULT_LICENSE, MAX_ROYALTY_PERCENT, royaltyBps } from "../../utils/license-terms.js";
@@ -34,10 +32,8 @@ import { runIntentCalls } from "../../utils/run-intent-calls.js";
 import { checkIsOwner } from "../../utils/ownership.js";
 import { useCollection, useCollectionsByOwner } from "../../utils/use-collections.js";
 import { useToken, useTokenBalance } from "../../utils/use-tokens.js";
+import { useCreate } from "../../utils/use-create.js";
 import { useImageUrl } from "../../utils/use-image-url.js";
-import { useTransaction } from "../../utils/use-transaction.js";
-import { useSentOnce } from "../../utils/use-sent-once.js";
-import { invalidatePortfolioCache } from "../../utils/portfolio-cache.js";
 import { IpTypeOptions } from "../ip-type-options.js";
 import { useT } from "../../i18n/provider.js";
 import { msg } from "../../i18n/translate.js";
@@ -45,11 +41,9 @@ import { ActionButton } from "../action-button.js";
 
 export function RemixMint({ contract, tokenId }: { contract: string; tokenId: string }) {
   const t = useT();
-  const app = useMedialaneApp();
   const router = useRouter();
   const resolveImage = useImageUrl();
-  const walletAddress = app.walletAddress;
-  const tx = useTransaction();
+  const { owner: walletAddress, tx, upload, create, reset, finishKey, busy } = useCreate();
   const { token, isLoading: tokenLoading } = useToken(contract, tokenId);
   const { collection: parentCollection } = useCollection(contract);
   const { collections: allCollections, isLoading: collectionsLoading } = useCollectionsByOwner(walletAddress ?? null);
@@ -72,8 +66,6 @@ export function RemixMint({ contract, tokenId }: { contract: string; tokenId: st
     dealAvailable: !!getService(parentCollection?.service),
   });
 
-  const upload = useImageUpload();
-  const mint = useSentOnce(tx.phase);
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
   const [collectionKey, setCollectionKey] = useState("");
@@ -111,23 +103,18 @@ export function RemixMint({ contract, tokenId }: { contract: string; tokenId: st
     if (!name.trim()) return setFormError(msg("Name required"));
     if (!collectionKey) return setFormError(msg("Select a collection"));
     if (royalty < 0 || royalty > MAX_ROYALTY_PERCENT) return setFormError(msg("Royalty must be between 0 and 50."));
-    if (!upload.confirm()) return;
-    if (!walletAddress) return;
     setFormError(null);
-    void tx.run(async (signer) => {
-      await app.ensureSignedIn?.();
-      const client = app.getClient();
-      const api = client.api;
+    create(async ({ signer, api, owner, sendOnce }) => {
       const selected = eligibleCollections.find((c) => getCollectionKey(c) === collectionKey);
       if (!selected) throw new Error("Collection not found");
 
-      const { txHash, receipt } = await mint.sendOnce(client.provider, remixKey, async () => {
+      const { txHash, receipt } = await sendOnce(remixKey, async () => {
         const { uri: tokenUri } = await pinAssetMetadata(api, {
           ...terms,
           name: name.trim(),
           description: description.trim() || `Remix of ${originalName}`,
           imageUri: upload.uri ?? token?.metadata?.image,
-          creator: walletAddress,
+          creator: owner,
           ipType,
           royalty: String(royalty),
           templateTraits: [
@@ -140,8 +127,8 @@ export function RemixMint({ contract, tokenId }: { contract: string; tokenId: st
           api.intents.create(
             "mint",
             selected.standard === "ERC1155"
-              ? { owner: walletAddress, recipient: walletAddress, collectionContract: selected.contractAddress, tokenUri, value: "1", royaltyBps: royaltyBps(royalty) }
-              : { owner: walletAddress, collectionId: selected.collectionId!, recipient: walletAddress, tokenUri, royaltyBps: royaltyBps(royalty) },
+              ? { owner, recipient: owner, collectionContract: selected.contractAddress, tokenUri, value: "1", royaltyBps: royaltyBps(royalty) }
+              : { owner, collectionId: selected.collectionId!, recipient: owner, tokenUri, royaltyBps: royaltyBps(royalty) },
           ),
         );
       });
@@ -158,12 +145,11 @@ export function RemixMint({ contract, tokenId }: { contract: string; tokenId: st
         derivatives: terms.derivatives !== "Not Allowed",
       });
       setRemixHref(assetHref("STARKNET", selected.contractAddress, remixTokenId));
-      invalidatePortfolioCache(walletAddress);
     });
   };
 
   const handleAgain = () => {
-    tx.reset();
+    reset();
     setRemixHref(null);
   };
 
@@ -291,13 +277,13 @@ export function RemixMint({ contract, tokenId }: { contract: string; tokenId: st
 
             {formError && <p role="alert" className="text-sm text-destructive">{t(formError)}</p>}
 
-            {tx.phase === "idle" && mint.finishKey === remixKey && (
+            {finishKey === remixKey && (
               <p role="status" className="text-sm text-muted-foreground">
                 {t("The remix is created. Press again to link it to the original.")}
               </p>
             )}
 
-            <ActionButton solid big type="button" disabled={tx.phase !== "idle" || upload.uploading} onClick={handleSubmit} icon={<GitBranch className="h-5 w-5" />} className="w-full">
+            <ActionButton solid big type="button" disabled={busy} onClick={handleSubmit} icon={<GitBranch className="h-5 w-5" />} className="w-full">
               {t("Create remix")}
             </ActionButton>
           </div>
@@ -318,7 +304,7 @@ export function RemixMint({ contract, tokenId }: { contract: string; tokenId: st
                 {(attr("License") || attr("Commercial Use") || attr("Derivatives")) && (
                   <div className="rounded-2xl bg-muted/40 p-3 space-y-1.5 text-xs">
                     <p className="text-2xs font-semibold text-muted-foreground">{t("Original license")}</p>
-                    {attr("License") && <div className="flex justify-between"><span className="text-muted-foreground">{t("License")}</span><span className="font-medium">{t(licenseName(attr("License")))}</span></div>}
+                    {attr("License") && <div className="flex justify-between gap-3"><span className="text-muted-foreground">{t("License")}</span><span className="font-medium text-right">{t(licenseName(attr("License")))}</span></div>}
                     {attr("Commercial Use") && <div className="flex justify-between"><span className="text-muted-foreground">{t("Commercial")}</span><span className="font-medium">{attr("Commercial Use")}</span></div>}
                     {attr("Derivatives") && <div className="flex justify-between"><span className="text-muted-foreground">{t("Derivatives")}</span><span className="font-medium">{attr("Derivatives")}</span></div>}
                   </div>

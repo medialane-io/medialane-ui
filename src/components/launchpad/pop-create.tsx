@@ -5,15 +5,8 @@ import { useForm } from "react-hook-form";
 import type { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Award } from "lucide-react";
-import { accountPageUrl, buildCollectionMetadata, profileHref } from "@medialane/sdk";
+import { accountPageUrl, buildCollectionMetadata } from "@medialane/sdk";
 import { Form } from "../form.js";
-import { ClaimRouteShell } from "../claim-route-shell.js";
-import { TransactionSuccess } from "../transaction-success.js";
-import { MedialaneCollectionCard } from "../medialane-collection-card.js";
-import { TransactionDialog } from "../transaction-dialog.js";
-import { WalletRequired } from "../wallet-required.js";
-import { useMedialaneApp } from "../medialane-app.js";
-import { RewardEarned } from "../rewards/reward-earned.js";
 import { PopCreateFields, type PopEventType } from "./pop-create-fields.js";
 import { popCreateSchema, type PopCreateValues } from "./pop-create-schema.js";
 import { getDefaultClaimWindow, suggestLaunchpadSymbol } from "../../utils/launchpad-defaults.js";
@@ -21,16 +14,14 @@ import { runIntentCalls } from "../../utils/run-intent-calls.js";
 import { claimEndTimestamp, popEventAttributes, popEventIntent } from "../../utils/launchpad-actions.js";
 import { uploadJsonToIpfs } from "../../utils/ipfs-upload.js";
 import { useSuggestion } from "../../utils/use-suggestion.js";
-import { useTransaction } from "../../utils/use-transaction.js";
-import { useImageUpload } from "../../utils/use-image-upload.js";
 import { useT } from "../../i18n/provider.js";
+import { useCreate } from "../../utils/use-create.js";
+import { CreatePage } from "./create-page.js";
 
 export function PopCreate({ aside }: { aside?: ReactNode }) {
   const t = useT();
-  const app = useMedialaneApp();
-  const walletAddress = app.walletAddress;
-  const tx = useTransaction();
-  const upload = useImageUpload();
+  const flow = useCreate();
+  const { owner: walletAddress, create, reset, upload } = flow;
   const [eventType, setEventType] = useState<PopEventType>("Conference");
   const [isPublic, setIsPublic] = useState(false);
 
@@ -54,32 +45,27 @@ export function PopCreate({ aside }: { aside?: ReactNode }) {
 
   const handleAgain = () => {
     const defaults = getDefaultClaimWindow();
-    tx.reset();
+    reset();
     form.reset({ name: "", symbol: "", description: "", link: accountLink, claimEndDate: defaults.claimEndDate, claimEndTime: defaults.claimEndTime });
-    upload.clear();
     setEventType("Conference");
     setIsPublic(false);
   };
 
   const onSubmit = (values: PopCreateValues) => {
-    if (!upload.confirm()) return;
-    if (!walletAddress) return;
-    void tx.run(async (signer) => {
-      await app.ensureSignedIn?.();
-      const api = app.getClient().api;
+    create(async ({ signer, api, owner }) => {
       const baseUri = await uploadJsonToIpfs(api, {
         ...buildCollectionMetadata({
           name: values.name,
           description: values.description,
           image: upload.uri,
           externalLink: values.link,
-          owner: walletAddress,
+          owner,
         }),
         attributes: popEventAttributes(eventType, isPublic),
       });
       await runIntentCalls(signer, () =>
         popEventIntent(api, {
-          owner: walletAddress,
+          owner,
           name: values.name,
           symbol: values.symbol,
           baseUri,
@@ -90,54 +76,36 @@ export function PopCreate({ aside }: { aside?: ReactNode }) {
   };
 
   return (
-    <WalletRequired
+    <CreatePage
+      flow={flow}
       icon={Award}
-      iconClassName="text-brand-blue"
-      title={t("Secure an account to create a POP event")}
-      description={t("Secure your account to create certificates.")}
+      iconClass="text-brand-blue"
+      signedOut={{ title: t("Secure an account to create a POP event"), description: t("Secure your account to create certificates.") }}
+      title={t("Create a POP event")}
+      dialog={{ title: t("Create POP event"), workingLabel: t("Creating the POP event…"), firstStepLabel: t("Saving details") }}
+      success={{
+        name: eventName || t("New event"),
+        title: t("Event created"),
+        description: t("Certificates are saved permanently."),
+        reward: "launch_launchpad",
+        actions: [{ href: "/launchpad/pop", label: t("Back to POP launchpad") }, { label: t("Create another"), onClick: handleAgain }],
+      }}
+      card={{ name: eventName, collection: form.watch("symbol") || t("POP Event") }}
+      aside={aside}
     >
-      <TransactionDialog tx={tx} title={t("Create POP event")} workingLabel={t("Creating the POP event…")} firstStepLabel={t("Saving details")}>
-        <TransactionSuccess
-          name={eventName || t("New event")}
-          image={upload.preview}
-          title={t("Event created")}
-          description={t("Certificates are saved permanently.")}
-          actions={[{ href: "/launchpad/pop", label: t("Back to POP launchpad") }, { label: t("Create another"), onClick: handleAgain }]}
-        >
-          <RewardEarned actionType="launch_launchpad" />
-        </TransactionSuccess>
-      </TransactionDialog>
-
-      <ClaimRouteShell
-        icon={<Award className="h-4 w-4 text-white" />}
-        title={t("Create a POP event")}
-        aside={
-          <>
-            <MedialaneCollectionCard
-              image={upload.preview}
-              name={eventName}
-              collection={form.watch("symbol") || t("POP Event")}
-              creator={walletAddress ? `${walletAddress.slice(0, 6)}…${walletAddress.slice(-4)}` : undefined}
-              creatorHref={walletAddress ? profileHref({ address: walletAddress }) : undefined}
-            />
-            {aside}
-          </>
-        }
-      >
-        <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-5">
-            <PopCreateFields
-              form={form}
-              eventType={eventType}
-              isPublic={isPublic}
-              upload={upload}
-              isSubmitting={tx.phase !== "idle"}
-              onSetEventType={setEventType}
-              onSetPublic={setIsPublic}
-            />
-          </form>
-        </Form>
-      </ClaimRouteShell>
-    </WalletRequired>
+      <Form {...form}>
+        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-5">
+          <PopCreateFields
+            form={form}
+            eventType={eventType}
+            isPublic={isPublic}
+            upload={upload}
+            busy={flow.busy}
+            onSetEventType={setEventType}
+            onSetPublic={setIsPublic}
+          />
+        </form>
+      </Form>
+    </CreatePage>
   );
 }
