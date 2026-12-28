@@ -304,7 +304,7 @@ export function RemixMint({ contract, tokenId }: { contract: string; tokenId: st
                 {(attr("License") || attr("Commercial Use") || attr("Derivatives")) && (
                   <div className="rounded-2xl bg-muted/40 p-3 space-y-1.5 text-xs">
                     <p className="text-2xs font-semibold text-muted-foreground">{t("Original license")}</p>
-                    {attr("License") && <div className="flex justify-between"><span className="text-muted-foreground">{t("License")}</span><span className="font-medium">{t(licenseName(attr("License")))}</span></div>}
+                    {attr("License") && <div className="flex justify-between gap-3"><span className="text-muted-foreground">{t("License")}</span><span className="font-medium text-right">{t(licenseName(attr("License")))}</span></div>}
                     {attr("Commercial Use") && <div className="flex justify-between"><span className="text-muted-foreground">{t("Commercial")}</span><span className="font-medium">{attr("Commercial Use")}</span></div>}
                     {attr("Derivatives") && <div className="flex justify-between"><span className="text-muted-foreground">{t("Derivatives")}</span><span className="font-medium">{attr("Derivatives")}</span></div>}
                   </div>
