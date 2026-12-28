@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.473.0] — 2026-12-27
+
+### Changed
+
+- Sponsorship, collection, ticket, membership, mint, drop, POP, coin and comment screens create their transactions with `client.createIntent`: the app builds each one and the backend compares it with its own. A POP credential issued to an email is still built by the backend.
+- The coin form says when a name or symbol has accents or emoji, which the coin contract can't store.
+- Needs `@medialane/sdk` 0.260.0 or later.
+
 ## [0.472.0] — 2026-12-27
 
 ### Fixed
