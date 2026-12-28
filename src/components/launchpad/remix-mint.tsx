@@ -9,7 +9,7 @@ import { Boxes, ChevronDown, GitBranch, ImagePlus, Info, Percent, Plus, Shield }
 import { assetHref, getDerivativesTerm, getService, normalizeAddress, resolveRemixPolicy } from "@medialane/sdk";
 import { useImageUpload } from "../../utils/use-image-upload.js";
 import { ImageUploadField } from "../image-upload-field.js";
-import { assertTransactionSucceeded, mintedTokenIdFromReceipt } from "@medialane/sdk/starknet";
+import { mintedTokenIdFromReceipt } from "@medialane/sdk/starknet";
 import Image from "../image.js";
 import Link from "../link.js";
 import { useRouter } from "../router.js";
@@ -36,6 +36,7 @@ import { useCollection, useCollectionsByOwner } from "../../utils/use-collection
 import { useToken, useTokenBalance } from "../../utils/use-tokens.js";
 import { useImageUrl } from "../../utils/use-image-url.js";
 import { useTransaction } from "../../utils/use-transaction.js";
+import { useSentOnce } from "../../utils/use-sent-once.js";
 import { invalidatePortfolioCache } from "../../utils/portfolio-cache.js";
 import { IpTypeOptions } from "../ip-type-options.js";
 import { useT } from "../../i18n/provider.js";
@@ -72,6 +73,7 @@ export function RemixMint({ contract, tokenId }: { contract: string; tokenId: st
   });
 
   const upload = useImageUpload();
+  const mint = useSentOnce(tx.phase);
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
   const [collectionKey, setCollectionKey] = useState("");
@@ -115,6 +117,8 @@ export function RemixMint({ contract, tokenId }: { contract: string; tokenId: st
     }
   };
 
+  const remixKey = JSON.stringify([walletAddress, name, description, collectionKey, upload.uri, ipType, licenseType, commercial, derivatives, royalty]);
+
   const handleSubmit = () => {
     if (!name.trim()) return setFormError(msg("Name required"));
     if (!collectionKey) return setFormError(msg("Select a collection"));
@@ -128,10 +132,9 @@ export function RemixMint({ contract, tokenId }: { contract: string; tokenId: st
       const selected = eligibleCollections.find((c) => getCollectionKey(c) === collectionKey);
       if (!selected) throw new Error("Collection not found");
 
-      let tokenUri: string;
-      if (upload.uri) {
-        tokenUri = (
-          await pinAssetMetadata(api, {
+      const pinTokenUri = async (): Promise<string> => {
+        if (upload.uri) {
+          const pinned = await pinAssetMetadata(api, {
             imageUri: upload.uri,
             name: name.trim(),
             description: description.trim() || `Remix of ${originalName}`,
@@ -148,10 +151,10 @@ export function RemixMint({ contract, tokenId }: { contract: string; tokenId: st
               { traitType: "Parent Contract", value: contract },
               { traitType: "Parent Token ID", value: tokenId },
             ],
-          })
-        ).uri;
-      } else {
-        tokenUri = await uploadJsonToIpfs(api, {
+          });
+          return pinned.uri;
+        }
+        return uploadJsonToIpfs(api, {
           name: name.trim(),
           description: description.trim() || `Remix of ${originalName}`,
           image: token?.metadata?.image ?? "",
@@ -167,17 +170,19 @@ export function RemixMint({ contract, tokenId }: { contract: string; tokenId: st
             { trait_type: "Creator", value: walletAddress },
           ],
         });
-      }
+      };
 
-      const { txHash } = await runIntentCalls(signer, () =>
-        api.intents.create(
-          "mint",
-          selected.standard === "ERC1155"
-            ? { owner: walletAddress, recipient: walletAddress, collectionContract: selected.contractAddress, tokenUri, value: "1" }
-            : { owner: walletAddress, collectionId: selected.collectionId!, recipient: walletAddress, tokenUri, royaltyBps: 0 },
-        ),
-      );
-      const receipt = await assertTransactionSucceeded(client.provider, txHash);
+      const { txHash, receipt } = await mint.sendOnce(client.provider, remixKey, async () => {
+        const tokenUri = await pinTokenUri();
+        return runIntentCalls(signer, () =>
+          api.intents.create(
+            "mint",
+            selected.standard === "ERC1155"
+              ? { owner: walletAddress, recipient: walletAddress, collectionContract: selected.contractAddress, tokenUri, value: "1" }
+              : { owner: walletAddress, collectionId: selected.collectionId!, recipient: walletAddress, tokenUri, royaltyBps: 0 },
+          ),
+        );
+      });
       const remixTokenId = mintedTokenIdFromReceipt(receipt, selected.contractAddress);
       if (!remixTokenId) throw new Error(msg("Your remix was created, but its id could not be read."));
       await api.remix.confirmSelf({
@@ -344,6 +349,12 @@ export function RemixMint({ contract, tokenId }: { contract: string; tokenId: st
             </Section>
 
             {formError && <p role="alert" className="text-sm text-destructive">{t(formError)}</p>}
+
+            {tx.phase === "idle" && mint.finishKey === remixKey && (
+              <p role="status" className="text-sm text-muted-foreground">
+                {t("The remix is created. Press again to link it to the original.")}
+              </p>
+            )}
 
             <ActionButton solid big type="button" disabled={tx.phase !== "idle" || upload.uploading} onClick={handleSubmit} icon={<GitBranch className="h-5 w-5" />} className="w-full">
               {t("Create remix")}

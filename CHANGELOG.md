@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.471.0] — 2026-12-27
+
+### Fixed
+
+- `CoinCreate`: when the market does not open, launching again finishes the coin already created instead of creating another.
+- `RemixMint`: when linking to the original fails, trying again links the remix already created instead of creating another.
+- `useTokenHistory` loads up to 100 events, was 20, and returns `total`.
+
 ## [0.470.0] — 2026-12-27
 
 ### Removed
