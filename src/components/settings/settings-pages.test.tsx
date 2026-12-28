@@ -53,7 +53,7 @@ test("a recovery in progress can be cancelled", async () => {
   const { cancelled } = recovery({ ...off, enabled: true, state: "waiting", readyAt: 1798000000 });
   const button = await screen.findByRole("button", { name: "Cancel recovery" });
   await act(async () => { fireEvent.click(button); });
-  await waitFor(() => expect(screen.queryByRole("button", { name: "Cancel recovery" })).toBeNull());
+  await waitFor(() => expect(!!screen.queryByRole("button", { name: "Cancel recovery" })).toBe(false));
   expect(cancelled).toEqual(["cancel"]);
 });
 
