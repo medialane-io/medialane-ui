@@ -33,3 +33,12 @@ export function webLinkField() {
 export function positiveIntegerField(requiredMessage: string) {
   return z.string().min(1, requiredMessage).regex(POSITIVE_INTEGER_PATTERN, msg("Enter a whole number, 1 or more"));
 }
+
+/** What every creation form asks for first. */
+export const assetDetailsSchema = z.object({
+  name: z.string().min(1, msg("Name required")).max(FIELD_LIMITS.name),
+  description: z.string().max(FIELD_LIMITS.description).optional(),
+  link: webLinkField(),
+});
+
+export type AssetDetails = z.infer<typeof assetDetailsSchema>;

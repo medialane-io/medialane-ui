@@ -3,18 +3,15 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import * as z from "zod";
-import { buildCollectionMetadata, collectionHref, getCoordinates, profileHref } from "@medialane/sdk";
+import type * as z from "zod";
+import { accountPageUrl, buildCollectionMetadata, collectionHref, getCoordinates, profileHref } from "@medialane/sdk";
 import { ImageUploadField } from "../image-upload-field.js";
-import { FIELD_LIMITS } from "../../utils/field-limits.js";
 import { createdCollectionAddress, createdCollectionFromReceipt, deployedCollectionFromReceipt } from "@medialane/sdk/starknet";
 import { ActionButton } from "../action-button.js";
-import { Input } from "../input.js";
-import { Textarea } from "../textarea.js";
-import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from "../form.js";
+import { Form } from "../form.js";
+import { DetailsFields } from "../details-fields.js";
 import { ClaimRouteShell } from "../claim-route-shell.js";
 import { TransactionSuccess } from "../transaction-success.js";
-import { ExternalLinkField } from "../external-link-field.js";
 import { MedialaneCollectionCard } from "../medialane-collection-card.js";
 import { TransactionDialog } from "../transaction-dialog.js";
 import { WalletRequired } from "../wallet-required.js";
@@ -23,20 +20,17 @@ import { RewardEarned } from "../rewards/reward-earned.js";
 import { runIntentCalls } from "../../utils/run-intent-calls.js";
 import { serviceCollectionIntent } from "../../utils/launchpad-actions.js";
 import { uploadJsonToIpfs } from "../../utils/ipfs-upload.js";
+import { useSuggestion } from "../../utils/use-suggestion.js";
 import { useTransaction } from "../../utils/use-transaction.js";
 import { useImageUpload } from "../../utils/use-image-upload.js";
 import { invalidatePortfolioCache } from "../../utils/portfolio-cache.js";
 import { suggestLaunchpadSymbol } from "../../utils/launchpad-defaults.js";
-import { symbolField, webLinkField } from "../../utils/launchpad-rules.js";
+import { assetDetailsSchema, symbolField } from "../../utils/launchpad-rules.js";
 import type { CollectionCreatePreset } from "./collection-create-presets.js";
 import { useT } from "../../i18n/provider.js";
-import { msg } from "../../i18n/translate.js";
 
-const schema = z.object({
-  name: z.string().min(1, msg("Name required")).max(FIELD_LIMITS.name),
+const schema = assetDetailsSchema.extend({
   symbol: symbolField(),
-  description: z.string().max(FIELD_LIMITS.description).optional(),
-  external_link: webLinkField(),
 });
 type FormValues = z.infer<typeof schema>;
 
@@ -51,26 +45,18 @@ export function CollectionCreateForm({ preset, aside }: CollectionCreateFormProp
   const walletAddress = app.walletAddress;
   const tx = useTransaction();
   const upload = useImageUpload();
-  const [autoSymbol, setAutoSymbol] = useState("");
   const [viewHref, setViewHref] = useState<string | null>(null);
   const Icon = preset.icon;
 
   const form = useForm<FormValues>({
     resolver: zodResolver(schema),
-    defaultValues: { name: "", symbol: "", description: "", external_link: "" },
+    defaultValues: { name: "", symbol: "", description: "", link: "" },
   });
   const name = form.watch("name");
 
-  useEffect(() => {
-    if (!preset.suggestSymbol) return;
-    const suggested = suggestLaunchpadSymbol(name);
-    if (!suggested) return;
-    const current = form.getValues("symbol");
-    if (!current || current === autoSymbol) {
-      form.setValue("symbol", suggested, { shouldDirty: false });
-      setAutoSymbol(suggested);
-    }
-  }, [autoSymbol, name, form, preset.suggestSymbol]);
+  const accountLink = walletAddress ? accountPageUrl(walletAddress) : "";
+  useSuggestion(form.watch("link"), accountLink, (link) => form.setValue("link", link));
+  useSuggestion(form.watch("symbol"), preset.suggestSymbol ? suggestLaunchpadSymbol(name) : "", (symbol) => form.setValue("symbol", symbol));
 
   const deployedAddress =
     tx.receipt && preset.service ? deployedCollectionFromReceipt(tx.receipt, preset.service) : null;
@@ -99,8 +85,7 @@ export function CollectionCreateForm({ preset, aside }: CollectionCreateFormProp
   const handleAgain = () => {
     tx.reset();
     setViewHref(null);
-    setAutoSymbol("");
-    form.reset();
+    form.reset({ name: "", symbol: "", description: "", link: accountLink });
     upload.clear();
   };
 
@@ -116,7 +101,7 @@ export function CollectionCreateForm({ preset, aside }: CollectionCreateFormProp
           name: values.name,
           description: values.description,
           image: upload.uri,
-          externalLink: values.external_link,
+          externalLink: values.link,
           owner: walletAddress,
         }),
       );
@@ -176,39 +161,11 @@ export function CollectionCreateForm({ preset, aside }: CollectionCreateFormProp
               optional
             />
 
-            <FormField control={form.control} name="name" render={({ field }) => (
-              <FormItem>
-                <FormLabel>{t(copy.nameLabel)}</FormLabel>
-                <FormControl><Input placeholder={t(copy.namePlaceholder)} {...field} /></FormControl>
-                <FormMessage />
-              </FormItem>
-            )} />
-
-            <FormField control={form.control} name="symbol" render={({ field }) => (
-              <FormItem>
-                <FormLabel>{t("Short code")}</FormLabel>
-                <FormControl>
-                  <Input
-                    placeholder={t(copy.symbolPlaceholder)}
-                    maxLength={FIELD_LIMITS.symbol}
-                    {...field}
-                    onChange={(e) => field.onChange(e.target.value.toUpperCase())}
-                  />
-                </FormControl>
-                <FormDescription>{copy.symbolHint}</FormDescription>
-                <FormMessage />
-              </FormItem>
-            )} />
-
-            <FormField control={form.control} name="description" render={({ field }) => (
-              <FormItem>
-                <FormLabel>{t("Description")} <span className="text-muted-foreground font-normal">{t("(optional)")}</span></FormLabel>
-                <FormControl><Textarea placeholder={t(copy.descriptionPlaceholder)} rows={3} {...field} /></FormControl>
-                <FormMessage />
-              </FormItem>
-            )} />
-
-            <ExternalLinkField form={form} address={walletAddress} />
+            <DetailsFields
+              namePlaceholder={t(copy.namePlaceholder)}
+              descriptionPlaceholder={t(copy.descriptionPlaceholder)}
+              symbol={{ placeholder: t(copy.symbolPlaceholder), hint: t(copy.symbolHint) }}
+            />
 
             <ActionButton solid big type="submit" disabled={busy} icon={<Icon className="h-4 w-4" />} className="w-full">              {t(copy.submit)}            </ActionButton>
           </form>

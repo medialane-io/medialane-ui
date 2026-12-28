@@ -1,7 +1,6 @@
 import type { UseFormReturn } from "react-hook-form";
 import * as z from "zod";
-import { FIELD_LIMITS } from "../../utils/field-limits.js";
-import { symbolField, webLinkField } from "../../utils/launchpad-rules.js";
+import { assetDetailsSchema, symbolField } from "../../utils/launchpad-rules.js";
 import { msg } from "../../i18n/translate.js";
 
 function parseDateTime(date: string, time: string): number | null {
@@ -9,12 +8,9 @@ function parseDateTime(date: string, time: string): number | null {
   return Number.isNaN(timestamp) ? null : timestamp;
 }
 
-export const popCreateSchema = z
-  .object({
-    name: z.string().min(1, msg("Name required")).max(FIELD_LIMITS.name),
+export const popCreateSchema = assetDetailsSchema
+  .extend({
     symbol: symbolField(),
-    description: z.string().max(FIELD_LIMITS.description).optional(),
-    external_link: webLinkField(),
     claimEndDate: z.string().min(1, msg("Claim end date required")),
     claimEndTime: z.string().default("23:59"),
   })

@@ -5,7 +5,7 @@ import { useForm } from "react-hook-form";
 import type { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Award } from "lucide-react";
-import { buildCollectionMetadata, profileHref } from "@medialane/sdk";
+import { accountPageUrl, buildCollectionMetadata, profileHref } from "@medialane/sdk";
 import { Form } from "../form.js";
 import { ClaimRouteShell } from "../claim-route-shell.js";
 import { TransactionSuccess } from "../transaction-success.js";
@@ -20,6 +20,7 @@ import { getDefaultClaimWindow, suggestLaunchpadSymbol } from "../../utils/launc
 import { runIntentCalls } from "../../utils/run-intent-calls.js";
 import { claimEndTimestamp, popEventAttributes, popEventIntent } from "../../utils/launchpad-actions.js";
 import { uploadJsonToIpfs } from "../../utils/ipfs-upload.js";
+import { useSuggestion } from "../../utils/use-suggestion.js";
 import { useTransaction } from "../../utils/use-transaction.js";
 import { useImageUpload } from "../../utils/use-image-upload.js";
 import { useT } from "../../i18n/provider.js";
@@ -32,11 +33,10 @@ export function PopCreate({ aside }: { aside?: ReactNode }) {
   const upload = useImageUpload();
   const [eventType, setEventType] = useState<PopEventType>("Conference");
   const [isPublic, setIsPublic] = useState(false);
-  const [autoSymbol, setAutoSymbol] = useState("");
 
   const form = useForm<z.input<typeof popCreateSchema>, unknown, PopCreateValues>({
     resolver: zodResolver(popCreateSchema),
-    defaultValues: { name: "", symbol: "", description: "", external_link: "", claimEndDate: "", claimEndTime: "23:59" },
+    defaultValues: { name: "", symbol: "", description: "", link: "", claimEndDate: "", claimEndTime: "23:59" },
   });
   const eventName = form.watch("name");
 
@@ -48,24 +48,17 @@ export function PopCreate({ aside }: { aside?: ReactNode }) {
     }
   }, [form]);
 
-  useEffect(() => {
-    const suggested = suggestLaunchpadSymbol(eventName);
-    if (!suggested) return;
-    const current = form.getValues("symbol");
-    if (!current || current === autoSymbol) {
-      form.setValue("symbol", suggested, { shouldDirty: false });
-      setAutoSymbol(suggested);
-    }
-  }, [autoSymbol, eventName, form]);
+  const accountLink = walletAddress ? accountPageUrl(walletAddress) : "";
+  useSuggestion(form.watch("link"), accountLink, (link) => form.setValue("link", link));
+  useSuggestion(form.watch("symbol"), suggestLaunchpadSymbol(eventName), (symbol) => form.setValue("symbol", symbol));
 
   const handleAgain = () => {
     const defaults = getDefaultClaimWindow();
     tx.reset();
-    form.reset({ name: "", symbol: "", claimEndDate: defaults.claimEndDate, claimEndTime: defaults.claimEndTime });
+    form.reset({ name: "", symbol: "", description: "", link: accountLink, claimEndDate: defaults.claimEndDate, claimEndTime: defaults.claimEndTime });
     upload.clear();
     setEventType("Conference");
     setIsPublic(false);
-    setAutoSymbol("");
   };
 
   const onSubmit = (values: PopCreateValues) => {
@@ -79,7 +72,7 @@ export function PopCreate({ aside }: { aside?: ReactNode }) {
           name: values.name,
           description: values.description,
           image: upload.uri,
-          externalLink: values.external_link,
+          externalLink: values.link,
           owner: walletAddress,
         }),
         attributes: popEventAttributes(eventType, isPublic),
@@ -134,7 +127,6 @@ export function PopCreate({ aside }: { aside?: ReactNode }) {
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-5">
             <PopCreateFields
-              walletAddress={walletAddress}
               form={form}
               eventType={eventType}
               isPublic={isPublic}

@@ -4,19 +4,12 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
-import { Boxes, ImagePlus, Layers, ShieldCheck } from "lucide-react";
+import { Boxes, ImagePlus } from "lucide-react";
 import { assetHref, collectionHref, getService, profileHref } from "@medialane/sdk";
 import { useImageUpload } from "../../utils/use-image-upload.js";
 import { ImageUploadField } from "../image-upload-field.js";
-import { FIELD_LIMITS } from "../../utils/field-limits.js";
 import { mintedTokenIdFromReceipt } from "@medialane/sdk/starknet";
-import { Input } from "../input.js";
-import { Textarea } from "../textarea.js";
-import { Select, SelectTrigger, SelectValue } from "../select.js";
-import { CollapsibleSection } from "../collapsible-section.js";
-import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "../form.js";
-import { LicenseFields, RoyaltyInput } from "../license-fields.js";
-import { IPTypeFields } from "../ip-type-fields.js";
+import { Form, FormField, FormItem, FormLabel, FormMessage } from "../form.js";
 import { ClaimRouteShell } from "../claim-route-shell.js";
 import { TransactionSuccess } from "../transaction-success.js";
 import { MedialaneCollectionCard } from "../medialane-collection-card.js";
@@ -24,26 +17,25 @@ import { TransactionDialog } from "../transaction-dialog.js";
 import { WalletRequired } from "../wallet-required.js";
 import { useMedialaneApp } from "../medialane-app.js";
 import { RewardEarned } from "../rewards/reward-earned.js";
+import { DetailsFields } from "../details-fields.js";
+import { AssetOptionsFields } from "./asset-options-fields.js";
 import { CollectionPicker } from "./collection-picker.js";
-import { IP_TYPES, type IPType } from "../../data/ip.js";
+import { IP_TYPES } from "../../data/ip.js";
 import { DEFAULT_LICENSE, MAX_ROYALTY_PERCENT, licenseTermsSchema, royaltyBps } from "../../utils/license-terms.js";
-import { webLinkField } from "../../utils/launchpad-rules.js";
+import { assetDetailsSchema } from "../../utils/launchpad-rules.js";
 import { runIntentCalls } from "../../utils/run-intent-calls.js";
-import { pinAssetMetadata, uploadFileToIpfs } from "../../utils/ipfs-upload.js";
+import { pinAssetMetadata } from "../../utils/ipfs-upload.js";
 import { useCollectionsByOwner } from "../../utils/use-collections.js";
+import { useSuggestion } from "../../utils/use-suggestion.js";
 import { useTransaction } from "../../utils/use-transaction.js";
 import { invalidatePortfolioCache } from "../../utils/portfolio-cache.js";
 import type { MetadataField } from "../ip-type-fields.js";
-import { IpTypeOptions } from "../ip-type-options.js";
 import { useT } from "../../i18n/provider.js";
 import { ActionButton } from "../action-button.js";
 import { msg } from "../../i18n/translate.js";
 
-const schema = z.object({
+const schema = assetDetailsSchema.extend({
   collectionId: z.string().min(1, msg("Select a collection")),
-  name: z.string().min(1, msg("Name required")).max(FIELD_LIMITS.name),
-  description: z.string().max(FIELD_LIMITS.description).optional(),
-  external_url: webLinkField(),
   ipType: z.enum(IP_TYPES),
   license: licenseTermsSchema,
   royalty: z.number().min(0).max(MAX_ROYALTY_PERCENT),
@@ -54,13 +46,13 @@ const DEFAULTS: FormValues = {
   collectionId: "",
   name: "",
   description: "",
-  external_url: "",
+  link: "",
   ipType: "NFT",
   license: DEFAULT_LICENSE,
   royalty: 0,
 };
 
-function suggestedExternalUrl(collection: { contractAddress?: string | null } | null): string {
+function suggestedLink(collection: { contractAddress?: string | null } | null): string {
   return collection?.contractAddress ? `https://medialane.io${collectionHref("STARKNET", collection.contractAddress)}` : "";
 }
 
@@ -73,8 +65,6 @@ export function SingleEditionMint({ aside }: { aside?: ReactNode }) {
   const collections = allCollections.filter((c) => getService(c.service)?.id === "mip-erc721" && c.collectionId != null);
 
   const upload = useImageUpload();
-  const [licensingOpen, setLicensingOpen] = useState(false);
-  const [ipTypeOpen, setIpTypeOpen] = useState(false);
   const [metadataResetKey, setMetadataResetKey] = useState(0);
   const metadataFieldsRef = useRef<MetadataField[]>([]);
 
@@ -86,28 +76,12 @@ export function SingleEditionMint({ aside }: { aside?: ReactNode }) {
     if (collections.length > 0 && !form.getValues("collectionId")) form.setValue("collectionId", collections[0]!.collectionId!);
   }, [collections, form]);
 
-  const suggestedUrl = suggestedExternalUrl(selectedCollection);
-  const autoUrlRef = useRef("");
-
-  useEffect(() => {
-    if (!suggestedUrl) return;
-    const current = form.getValues("external_url");
-    if (!current || current === autoUrlRef.current) {
-      form.setValue("external_url", suggestedUrl);
-      autoUrlRef.current = suggestedUrl;
-    }
-  }, [suggestedUrl, form]);
-
-  const uploadDocument = async (file: File) => {
-    await app.ensureSignedIn?.();
-    return (await uploadFileToIpfs(app.getClient().api, file, "document")).uri;
-  };
+  useSuggestion(form.watch("link"), suggestedLink(selectedCollection), (link) => form.setValue("link", link));
 
   const handleAgain = () => {
     tx.reset();
     const first = collections[0] ?? null;
-    autoUrlRef.current = suggestedExternalUrl(first);
-    form.reset({ ...DEFAULTS, collectionId: first?.collectionId ?? "", external_url: autoUrlRef.current });
+    form.reset({ ...DEFAULTS, collectionId: first?.collectionId ?? "", link: suggestedLink(first) });
     metadataFieldsRef.current = [];
     setMetadataResetKey((key) => key + 1);
     upload.clear();
@@ -123,7 +97,7 @@ export function SingleEditionMint({ aside }: { aside?: ReactNode }) {
         ...values.license,
         name: values.name,
         description: values.description ?? "",
-        externalUrl: values.external_url,
+        externalUrl: values.link,
         creator: walletAddress,
         ipType: values.ipType,
         royalty: String(values.royalty),
@@ -203,73 +177,9 @@ export function SingleEditionMint({ aside }: { aside?: ReactNode }) {
 
             <ImageUploadField upload={upload} label={t("Cover image")} alt={t("Preview")} optional />
 
-            <FormField control={form.control} name="name" render={({ field }) => (
-              <FormItem>
-                <FormLabel>{t("Name")}</FormLabel>
-                <FormControl><Input placeholder={t("The title of this digital asset")} {...field} /></FormControl>
-                <FormMessage />
-              </FormItem>
-            )} />
+            <DetailsFields namePlaceholder={t("The title of this digital asset")} descriptionPlaceholder={t("Tell the story behind this NFT")} />
 
-            <FormField control={form.control} name="description" render={({ field }) => (
-              <FormItem>
-                <FormLabel>{t("Description")} <span className="text-muted-foreground font-normal">{t("(optional)")}</span></FormLabel>
-                <FormControl><Textarea placeholder={t("Tell the story behind this NFT")} rows={4} {...field} /></FormControl>
-                <FormMessage />
-              </FormItem>
-            )} />
-
-            <FormField control={form.control} name="external_url" render={({ field }) => (
-              <FormItem>
-                <FormLabel>{t("Link")} <span className="text-muted-foreground font-normal">{t("(optional)")}</span></FormLabel>
-                <FormControl><Input placeholder={t("https://yourwebsite.com")} {...field} /></FormControl>
-                <FormMessage />
-              </FormItem>
-            )} />
-
-            <CollapsibleSection
-              open={licensingOpen}
-              onOpenChange={setLicensingOpen}
-              icon={<ShieldCheck className="h-4 w-4 text-primary" />}
-              label={t("License terms")}
-            >
-              <FormField control={form.control} name="license" render={({ field }) => (
-                <LicenseFields value={field.value} onChange={field.onChange}
-                  advanced={
-                    <FormField control={form.control} name="royalty" render={({ field: royalty }) => (
-                      <FormItem>
-                        <FormLabel>{t("Royalty % (0–50)")}</FormLabel>
-                        <FormControl><RoyaltyInput value={royalty.value} onChange={royalty.onChange} /></FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )} />
-                  }
-                />
-              )} />
-            </CollapsibleSection>
-
-            <CollapsibleSection
-              open={ipTypeOpen}
-              onOpenChange={setIpTypeOpen}
-              icon={<Layers className="h-4 w-4 text-primary" />}
-              label={t("More details")}
-            >
-              <FormField control={form.control} name="ipType" render={({ field }) => (
-                <FormItem>
-                  <FormLabel>{t("Content type")}</FormLabel>
-                  <Select onValueChange={field.onChange} value={field.value}>
-                    <FormControl><SelectTrigger><SelectValue /></SelectTrigger></FormControl>
-                    <IpTypeOptions />
-                  </Select>
-                </FormItem>
-              )} />
-              <IPTypeFields
-                key={metadataResetKey}
-                ipType={form.watch("ipType") as IPType}
-                onChange={(fields) => { metadataFieldsRef.current = fields; }}
-                uploadDocument={uploadDocument}
-              />
-            </CollapsibleSection>
+            <AssetOptionsFields key={metadataResetKey} onMetadataFieldsChange={(fields) => { metadataFieldsRef.current = fields; }} />
 
             <ActionButton solid big type="submit" disabled={busy} className="w-full">
               {t("Create NFT")}

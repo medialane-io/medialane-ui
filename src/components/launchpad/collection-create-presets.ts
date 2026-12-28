@@ -18,7 +18,6 @@ export interface CollectionCreatePreset {
   cardFallbackSymbol: string;
   copy: {
     imageHeading: string;
-    nameLabel: string;
     namePlaceholder: string;
     symbolPlaceholder: string;
     symbolHint: string;
@@ -44,7 +43,6 @@ export const CLUB_PRESET: CollectionCreatePreset = {
   cardFallbackSymbol: msg("Club"),
   copy: {
     imageHeading: msg("Cover image"),
-    nameLabel: msg("Name"),
     namePlaceholder: msg("My Club"),
     symbolPlaceholder: msg("CLUB"),
     symbolHint: msg("2 to 10 letters."),
@@ -67,7 +65,6 @@ export const TICKETS_PRESET: CollectionCreatePreset = {
   cardFallbackSymbol: msg("Tickets"),
   copy: {
     imageHeading: msg("Cover image"),
-    nameLabel: msg("Name"),
     namePlaceholder: msg("My tickets"),
     symbolPlaceholder: msg("TIX"),
     symbolHint: msg("2 to 10 letters."),
@@ -90,7 +87,6 @@ export const EDITIONS_PRESET: CollectionCreatePreset = {
   cardFallbackSymbol: msg("Limited Edition NFT"),
   copy: {
     imageHeading: msg("Cover image"),
-    nameLabel: msg("Name"),
     namePlaceholder: msg("My NFT Collection"),
     symbolPlaceholder: msg("MCW"),
     symbolHint: msg("2 to 10 letters."),
@@ -116,7 +112,6 @@ export const SINGLE_PRESET: CollectionCreatePreset = {
   cardFallbackSymbol: msg("Collection"),
   copy: {
     imageHeading: msg("Cover image"),
-    nameLabel: msg("Name"),
     namePlaceholder: msg("My NFT Collection"),
     symbolPlaceholder: msg("MCW"),
     symbolHint: msg("2 to 10 letters."),

@@ -3,21 +3,20 @@
 import { PageContainer } from "../page-container.js";
 import { PageState } from "../page-state.js";
 import { PageHeaderSkeleton } from "../page-header.js";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
 import { AlertCircle, ShieldCheck } from "lucide-react";
 import { collectionHref, normalizeAddress, profileHref } from "@medialane/sdk";
-import { FIELD_LIMITS } from "../../utils/field-limits.js";
 import Link from "../link.js";
 import { Button } from "../button.js";
 import { ActionButton } from "../action-button.js";
 import { Input } from "../input.js";
-import { Textarea } from "../textarea.js";
 import { Skeleton } from "../skeleton.js";
 import { CollapsibleSection } from "../collapsible-section.js";
 import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from "../form.js";
+import { DetailsFields } from "../details-fields.js";
 import { LicenseFields, RoyaltyInput } from "../license-fields.js";
 import { ClaimRouteShell } from "../claim-route-shell.js";
 import { TransactionSuccess } from "../transaction-success.js";
@@ -29,10 +28,11 @@ import { RewardEarned } from "../rewards/reward-earned.js";
 import { DEFAULT_LICENSE, MAX_ROYALTY_PERCENT, licenseTermsSchema, royaltyBps } from "../../utils/license-terms.js";
 import { runIntentsCalls } from "../../utils/run-intent-calls.js";
 import { dateToUnixTimestamp, tierIntents, tierTraits } from "../../utils/launchpad-actions.js";
-import { positiveIntegerField, webLinkField } from "../../utils/launchpad-rules.js";
+import { assetDetailsSchema, positiveIntegerField } from "../../utils/launchpad-rules.js";
 import { pinAssetMetadata } from "../../utils/ipfs-upload.js";
 import { useCollection } from "../../utils/use-collections.js";
 import { useCollectionProfile } from "../../utils/use-profiles.js";
+import { useSuggestion } from "../../utils/use-suggestion.js";
 import { useTransaction } from "../../utils/use-transaction.js";
 import { useImageUpload } from "../../utils/use-image-upload.js";
 import { ImageUploadField } from "../image-upload-field.js";
@@ -40,10 +40,7 @@ import type { TierMintPreset } from "./tier-mint-presets.js";
 import { useT } from "../../i18n/provider.js";
 
 function makeSchema(preset: TierMintPreset) {
-  return z.object({
-    name: z.string().min(1, preset.copy.nameRequired).max(FIELD_LIMITS.name),
-    description: z.string().max(FIELD_LIMITS.description).optional(),
-    external_url: webLinkField(),
+  return assetDetailsSchema.extend({
     maxSupply: positiveIntegerField(preset.copy.supplyRequired),
     royalty: z.number().min(0).max(MAX_ROYALTY_PERCENT).default(2.5),
     license: licenseTermsSchema,
@@ -73,16 +70,13 @@ export function TierMintForm({ contract: rawContract, preset }: TierMintFormProp
   const form = useForm<z.input<ReturnType<typeof makeSchema>>, unknown, FormValues>({
     resolver: zodResolver(makeSchema(preset)),
     defaultValues: {
-      name: "", description: "", external_url: "",
+      name: "", description: "", link: "",
       maxSupply: "100", royalty: 2.5, license: DEFAULT_LICENSE,
     },
   });
 
-  useEffect(() => {
-    if (!preset.suggestExternalLink || profileLoading) return;
-    const suggested = profile?.slug ? `https://medialane.io/collection/${profile.slug}` : `https://medialane.io${collectionHref("STARKNET", contract)}`;
-    if (!form.getValues("external_url")) form.setValue("external_url", suggested);
-  }, [contract, profileLoading, profile?.slug, form, preset.suggestExternalLink]);
+  const collectionLink = `https://medialane.io${profile?.slug ? `/collection/${profile.slug}` : collectionHref("STARKNET", contract)}`;
+  useSuggestion(form.watch("link"), preset.suggestExternalLink && !profileLoading ? collectionLink : "", (link) => form.setValue("link", link));
 
   const isOwner = !!address && !!collection?.owner && normalizeAddress("STARKNET", address) === normalizeAddress("STARKNET", collection.owner);
 
@@ -103,7 +97,7 @@ export function TierMintForm({ contract: rawContract, preset }: TierMintFormProp
         name: values.name,
         description: values.description ?? "",
         imageUri: upload.uri!,
-        externalUrl: values.external_url,
+        externalUrl: values.link,
         ipType: "NFT",
         royalty: String(values.royalty),
         creator: address,
@@ -191,29 +185,7 @@ export function TierMintForm({ contract: rawContract, preset }: TierMintFormProp
           <form onSubmit={form.handleSubmit(onSubmit, () => { upload.confirm(preset.copy.imageRequired); })} className="space-y-5">
             <ImageUploadField upload={upload} label={t(preset.copy.imageHeading)} alt={t(preset.copy.imageAlt)} />
 
-            <FormField control={form.control} name="name" render={({ field }) => (
-              <FormItem>
-                <FormLabel>{t(preset.copy.nameLabel)}</FormLabel>
-                <FormControl><Input placeholder={t(preset.copy.namePlaceholder)} {...field} /></FormControl>
-                <FormMessage />
-              </FormItem>
-            )} />
-
-            <FormField control={form.control} name="description" render={({ field }) => (
-              <FormItem>
-                <FormLabel>{t("Description")} <span className="text-muted-foreground font-normal">{t("(optional)")}</span></FormLabel>
-                <FormControl><Textarea placeholder={t(preset.copy.descriptionPlaceholder)} rows={3} {...field} /></FormControl>
-                <FormMessage />
-              </FormItem>
-            )} />
-
-            <FormField control={form.control} name="external_url" render={({ field }) => (
-              <FormItem>
-                <FormLabel>{t("Link")} <span className="text-muted-foreground font-normal">{t("(optional)")}</span></FormLabel>
-                <FormControl><Input placeholder={t("https://yourwebsite.com")} {...field} /></FormControl>
-                <FormMessage />
-              </FormItem>
-            )} />
+            <DetailsFields namePlaceholder={t(preset.copy.namePlaceholder)} descriptionPlaceholder={t(preset.copy.descriptionPlaceholder)} />
 
             <CollapsibleSection open={licensingOpen} onOpenChange={setLicensingOpen} icon={<ShieldCheck className="h-4 w-4 text-primary" />} label={t("License terms")}>
               <FormField control={form.control} name="license" render={({ field }) => (

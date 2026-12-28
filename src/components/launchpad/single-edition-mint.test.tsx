@@ -73,7 +73,7 @@ test("a work is minted into the chosen collection and links to the new asset", a
 
 const OTHER_CONTRACT = "0x00000000000000000000000000000000000000000000000000000000000000d7";
 const OTHER = { collectionId: "4", contractAddress: OTHER_CONTRACT, name: "Drums", service: "mip-erc721", totalSupply: 6, image: null };
-const linkInput = (view: ReturnType<typeof setup>["view"]) => view.container.querySelector('input[name="external_url"]') as HTMLInputElement;
+const linkInput = (view: ReturnType<typeof setup>["view"]) => view.container.querySelector('input[name="link"]') as HTMLInputElement;
 const choose = (view: ReturnType<typeof setup>["view"], name: string) => {
   fireEvent.click(view.getByText("Change").closest("button")!);
   fireEvent.click(view.getByText(name, { selector: "p.font-medium" }).closest("button")!);
