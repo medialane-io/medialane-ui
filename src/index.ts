@@ -83,7 +83,6 @@ export { useConfetti } from "./utils/use-confetti.js";
 export { useOnOpen } from "./utils/use-on-open.js";
 export { useCoinGuarantees } from "./utils/use-coin-guarantees.js";
 export { originKey, useAssetOrigin, useAssetOrigins } from "./utils/use-asset-origin.js";
-export { useCoinSupply } from "./utils/use-coin-supply.js";
 export { BRAND, BRAND_COLOR } from "./data/brand.js";
 export { LIVING_RENDER_COLLECTIONS, isLivingRenderCollection } from "./data/living-render-collections.js";
 
@@ -143,15 +142,14 @@ export type { LicenseTermsBuilderProps, SponsorshipTerms, DurationUnit } from ".
 
 export {
   coinKind, coinKindLabel, coinKindLabelPlural, COIN_KINDS, coinAccentToken, coinServiceIds, isCoinService, formatCoinPrice, coinSupply, formatFdvUsd, fdvUsd,
-  type CoinKind, type CoinCollectionLike, type CoinPriceLike,
+  type CoinKind, type CoinCollectionLike, type CoinMarketStatus, type CoinPriceLike,
 } from "./data/coins.js";
 export { CoinGuarantees, type CoinGuaranteesProps, type CoinGuaranteesData } from "./components/coin-guarantees.js";
-export { CoinRow, CoinRowSkeleton, CoinAvatar, COIN_GRID, type UseCoinPrice, type CoinRowProps, type CoinMarketStatus } from "./components/coin-row.js";
+export { CoinRow, CoinRowSkeleton, CoinAvatar, COIN_GRID, type CoinRowProps } from "./components/coin-row.js";
 export { orderCoins, type CoinPriceSort } from "./data/coin-order.js";
-export {
-  CoinsExplorer, CoinsPage,
-  type CoinsExplorerProps, type CoinFilter, type CoinSort, type UseCoins, type UsePriceMap, type CoinCounts,
-} from "./components/coins-explorer.js";
+export { CoinsPage, type CoinsPageProps, type CoinFilter, type CoinSort } from "./components/coins-page.js";
+export { CoinPage, CoinPageSkeleton, type CoinPageProps } from "./components/coin-page.js";
+export { useCoins, useCoinsByCreator, useCoin, type CoinsQuery } from "./utils/use-coins.js";
 
 export { timeAgo, timeUntil, isExpired } from "./utils/time.js";
 export { toDisplayUrl, toDisplayUrlOrNull, toAbsoluteImageUrl, createImageResolver, type DisplayUrlOptions, type ImageResolver } from "./utils/ipfs.js";
@@ -566,6 +564,8 @@ export {
 export { useTokenRemixes } from "./utils/use-remix-offers.js";
 export { useRemixOffers } from "./utils/use-my-remix-offers.js";
 export { useGatedContent } from "./utils/use-gated-content.js";
+export { UsernameClaimSection, type UsernameClaimSectionProps } from "./components/settings/username-claim-section.js";
+export { ProfilePreview, type ProfilePreviewProps, type ProfileForm } from "./components/settings/profile-preview.js";
 export { useMyUsernameClaim } from "./utils/use-my-username-claim.js";
 export { PortfolioLicensingPage } from "./components/portfolio-licensing-page.js";
 export { useSwapQuote, swapQuoteKey } from "./utils/use-swap-quote.js";

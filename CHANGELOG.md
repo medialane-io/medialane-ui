@@ -1,5 +1,24 @@
 # Changelog
 
+## [0.474.0] — 2026-12-28
+
+### Added
+
+- `CoinPage`: price with its dollar value, supply, market cap, contract guarantees and description of a coin. `actions` adds what the app offers, such as trading; `settingsHref` links the creator to the coin's settings.
+- `UsernameClaimSection`: check, claim and follow a username. `signIn` replaces the form in apps where signing in is a separate step.
+- `ProfilePreview` and the `ProfileForm` type.
+- `useCoins`, `useCoin` and `useCoinsByCreator`.
+
+### Changed
+
+- `CoinsPage` loads its own coins and prices, and only takes `action`. `CoinRow` reads its own price and links to the coin's page unless `href` is given.
+- Portuguese: a coin's supply is "fornecimento", was "estoque".
+- `CoinGuarantees` shows its details in the interface language.
+
+### Removed
+
+- `CoinsExplorer`, `useCoinSupply` and the types `UseCoins`, `UsePriceMap`, `UseCoinPrice` and `CoinCounts`.
+
 ## [0.473.0] — 2026-12-27
 
 ### Changed

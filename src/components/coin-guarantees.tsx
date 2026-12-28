@@ -4,7 +4,6 @@ import { ExternalLink } from "lucide-react";
 import { cn } from "../utils/cn.js";
 import { useT } from "../i18n/provider.js";
 import { useFormat } from "../i18n/use-format.js";
-import { formatNumber } from "../i18n/format.js";
 
 export interface CoinGuaranteesData {
   isLaunched: boolean;
@@ -37,9 +36,6 @@ function whole(raw: string, decimals: number): number | null {
     return null;
   }
 }
-
-const compact = (n: number) =>
-  formatNumber(n, undefined, { notation: "compact", maximumFractionDigits: 2 });
 
 function Line({
   label,
@@ -91,6 +87,7 @@ export function CoinGuarantees({
 }: CoinGuaranteesProps) {
   const intl = useFormat();
   const t = useT();
+  const compact = (n: number) => intl.number(n, { notation: "compact", maximumFractionDigits: 2 });
   if (isLoading) {
     return (
       <div className={cn("space-y-2.5", className)}>
@@ -116,14 +113,14 @@ export function CoinGuarantees({
       <Line
         label={t("Creator allocation")}
         value={pct != null ? `${pct}%` : allocation != null ? compact(allocation) : "—"}
-        detail={`capped at ${maxTeamAllocationPercent}%`}
+        detail={t("capped at {percent}%", { percent: maxTeamAllocationPercent })}
         href={contractUrl}
       />
 
       <Line
         label={t("Total supply")}
         value={supply != null ? compact(supply) : "—"}
-        detail="fixed, cannot be increased"
+        detail={t("fixed, cannot be increased")}
         href={contractUrl}
       />
 
@@ -131,7 +128,7 @@ export function CoinGuarantees({
         <Line
           label={t("Liquidity")}
           value={t("Locked permanently")}
-          detail={data.liquidityPositionId ? `position #${data.liquidityPositionId}` : undefined}
+          detail={data.liquidityPositionId ? t("position #{id}", { id: data.liquidityPositionId }) : undefined}
           href={liquidityUrl}
         />
       ) : (
@@ -141,7 +138,7 @@ export function CoinGuarantees({
       {data.launchedAtBlock != null && (
         <Line
           label={t("Launched")}
-          value={`Block ${intl.number(data.launchedAtBlock)}`}
+          value={t("Block {number}", { number: intl.number(data.launchedAtBlock) })}
           href={blockUrl}
         />
       )}
