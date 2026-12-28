@@ -2,6 +2,8 @@ import { formatAmount } from "@medialane/sdk";
 import { executeIntent, mintedTokenIdFromReceipt } from "@medialane/sdk/starknet";
 import { uploadJsonToIpfs } from "../ipfs-upload.js";
 import type { ApiRemixOffer as RemixOffer } from "@medialane/sdk";
+import { LICENSE_TYPES } from "../../data/ip.js";
+import { royaltyBps } from "../license-terms.js";
 import { createListing, type MarketplaceContext } from "./intents.js";
 
 export interface RemixCollection {
@@ -25,6 +27,12 @@ const LISTING_DURATION_SECONDS = 30 * 24 * 60 * 60;
 const LISTING_LOOKUP_INTERVAL_MS = 2000;
 const LISTING_LOOKUP_WAIT_MS = 15_000;
 
+/** An offer only says whether derivatives are allowed; a share-alike license adds its own condition. */
+function grantedDerivatives({ derivatives, licenseType }: RemixOffer) {
+  if (!derivatives) return "Not Allowed";
+  return LICENSE_TYPES.find((l) => l.value === licenseType)?.derivatives === "Share-Alike" ? "Share-Alike" : "Allowed";
+}
+
 function remixMetadata(offer: RemixOffer, name: string, creator: string) {
   return {
     name,
@@ -36,7 +44,7 @@ function remixMetadata(offer: RemixOffer, name: string, creator: string) {
       { trait_type: "Remix Type", value: "Derivative" },
       { trait_type: "License", value: offer.licenseType },
       { trait_type: "Commercial Use", value: offer.commercial ? "Yes" : "No" },
-      { trait_type: "Derivatives", value: offer.derivatives ? "Yes" : "No" },
+      { trait_type: "Derivatives", value: grantedDerivatives(offer) },
       ...(offer.royaltyPct != null ? [{ trait_type: "Royalty", value: `${offer.royaltyPct}%` }] : []),
       { trait_type: "Creator", value: creator },
     ],
@@ -72,9 +80,10 @@ export async function approveRemix(
   const is1155 = collection.standard === "ERC1155";
 
   const tokenUri = await uploadJsonToIpfs(client.api, remixMetadata(offer, name, owner));
+  const royalty = royaltyBps(offer.royaltyPct ?? 0);
   const mintIntent = await client.api.intents.create("mint", is1155
-    ? { owner, recipient: owner, collectionContract: collection.contractAddress, tokenUri, value: "1" }
-    : { owner, collectionId: collection.collectionId!, recipient: owner, tokenUri, royaltyBps: 0 });
+    ? { owner, recipient: owner, collectionContract: collection.contractAddress, tokenUri, value: "1", royaltyBps: royalty }
+    : { owner, collectionId: collection.collectionId!, recipient: owner, tokenUri, royaltyBps: royalty });
   const { receipt } = await executeIntent(signer, client, mintIntent, { confirm: false });
   const tokenId = mintedTokenIdFromReceipt(receipt, collection.contractAddress);
   if (!tokenId) throw new Error("Minted, but could not read the assigned token id from the receipt");

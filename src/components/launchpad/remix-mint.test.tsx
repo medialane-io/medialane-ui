@@ -22,6 +22,7 @@ const MINE = "0x00000000000000000000000000000000000000000000000000000000000000c5
 function setup(parent: { owner: string; derivatives: string }, { failLinks = 0 } = {}) {
   const intents: Record<string, unknown>[] = [];
   const confirmed: Record<string, unknown>[] = [];
+  const uploads: { attributes: { trait_type: string; value: string }[] }[] = [];
   const client = {
     provider: { getTransactionReceipt: async () => ({ execution_status: "SUCCEEDED", events: [{ from_address: MINE, keys: [hash.getSelectorFromName("IPMinted"), "0x9", "0x0"], data: [] }] }) },
     api: {
@@ -33,7 +34,7 @@ function setup(parent: { owner: string; derivatives: string }, { failLinks = 0 }
         get: async () => ({ service: "mip-erc721" }),
         list: async () => ({ data: [{ collectionId: "3", contractAddress: MINE, name: "My art", service: "mip-erc721", standard: "ERC721" }] }),
       },
-      metadata: { upload: async () => ({ data: { url: "ipfs://remix" } }), signedUrl: async () => { throw new Error("Storage limit reached"); } },
+      metadata: { upload: async (file: (typeof uploads)[number]) => { uploads.push(file); return { data: { url: "ipfs://remix" } }; }, signedUrl: async () => { throw new Error("Storage limit reached"); } },
       intents: {
         create: async (_kind: string, params: Record<string, unknown>) => { intents.push(params); return { id: "i1", requiresSignature: false, calls: [{}] }; },
         syncTransaction: async () => ({ pending: false }),
@@ -55,7 +56,7 @@ function setup(parent: { owner: string; derivatives: string }, { failLinks = 0 }
       </MedialaneAppProvider>
     </SWRConfig>,
   );
-  return { view, intents, confirmed };
+  return { view, intents, confirmed, uploads };
 }
 
 test("the owner mints a remix and it is registered against its parent", async () => {
@@ -109,4 +110,23 @@ test("when linking to the original fails, trying again links the same remix", as
   expect(intents).toHaveLength(1);
   expect(confirmed).toHaveLength(1);
   expect(confirmed[0]).toMatchObject({ remixTokenId: "9", txHash: "0xabc" });
+});
+
+test("a remix records every license term and carries its royalty", async () => {
+  const { view, intents, uploads } = setup({ owner: ME, derivatives: "Not Allowed" });
+  await waitFor(() => expect((view.getByPlaceholderText("Remix of Original") as HTMLInputElement).value).toBe("Remix of Original"));
+  await waitFor(() => expect(view.getAllByText("My art").length).toBeGreaterThan(0));
+  fireEvent.click(view.getByText("Advanced options"));
+  fireEvent.change(view.getByLabelText("Royalty % (0–50)"), { target: { value: "60" } });
+  fireEvent.click(view.getByText("Create remix"));
+  expect(view.getByRole("alert").textContent).toBe("Royalty must be between 0 and 50.");
+  fireEvent.change(view.getByLabelText("Royalty % (0–50)"), { target: { value: "7.5" } });
+  fireEvent.click(view.getByText("Create remix"));
+  await waitFor(() => expect(view.getByText("View remix")).toBeTruthy());
+  expect(intents[0]).toMatchObject({ royaltyBps: 750 });
+  const terms = Object.fromEntries(uploads[0]!.attributes.map((a) => [a.trait_type, a.value]));
+  expect(terms).toMatchObject({
+    License: "CC BY-SA", "Commercial Use": "Yes", Derivatives: "Share-Alike", Attribution: "Required",
+    Territory: "Worldwide", "AI Policy": "Allowed", Royalty: "7.5%", "Parent Contract": PARENT, "Parent Token ID": "1",
+  });
 });
