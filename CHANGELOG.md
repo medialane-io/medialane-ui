@@ -12,6 +12,12 @@
 
 - `RemixMint` shows the full license terms and starts from the same license as the other forms, CC BY-SA.
 - Drops show attribution and territory, which they already recorded.
+- `EditionMint` and `PopCreate` use the same main button as the other forms and no longer fade in.
+- After "Create another", collection and event forms suggest the profile link again.
+
+### Removed
+
+- `ExternalLinkField`, which no app uses. `nameLabel` of the creation presets and `nameRequired` of the tier presets: the label is always "Name".
 
 ## [0.471.0] — 2026-12-27
 

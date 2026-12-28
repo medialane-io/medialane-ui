@@ -9,7 +9,11 @@ import { assetHref, collectionHref, normalizeAddress, profileHref } from "@media
 import { mintedTokenIdFromReceipt } from "@medialane/sdk/starknet";
 import Link from "../link.js";
 import { Button } from "../button.js";
-import { Form } from "../form.js";
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "../form.js";
+import { ActionButton } from "../action-button.js";
+import { DetailsFields } from "../details-fields.js";
+import { ImageUploadField } from "../image-upload-field.js";
+import { Input } from "../input.js";
 import { ClaimRouteShell } from "../claim-route-shell.js";
 import { TransactionSuccess } from "../transaction-success.js";
 import { MedialaneCollectionCard } from "../medialane-collection-card.js";
@@ -18,10 +22,11 @@ import { WalletRequired } from "../wallet-required.js";
 import { useMedialaneApp } from "../medialane-app.js";
 import { RewardEarned } from "../rewards/reward-earned.js";
 import type { MetadataField } from "../ip-type-fields.js";
-import { EditionMintFields } from "./edition-mint-fields.js";
+import { AssetOptionsFields } from "./asset-options-fields.js";
 import { editionMintSchema, type EditionMintValues } from "./edition-mint-schema.js";
 import { runIntentCalls } from "../../utils/run-intent-calls.js";
-import { pinAssetMetadata, uploadFileToIpfs } from "../../utils/ipfs-upload.js";
+import { pinAssetMetadata } from "../../utils/ipfs-upload.js";
+import { useSuggestion } from "../../utils/use-suggestion.js";
 import { useTransaction } from "../../utils/use-transaction.js";
 import { useImageUpload } from "../../utils/use-image-upload.js";
 import { invalidatePortfolioCache } from "../../utils/portfolio-cache.js";
@@ -34,7 +39,7 @@ const DEFAULTS: EditionMintValues = {
   recipient: "",
   name: "",
   description: "",
-  external_url: "",
+  link: "",
   ipType: "NFT",
   license: DEFAULT_LICENSE,
   royalty: 0,
@@ -50,7 +55,6 @@ export function EditionMint({ contract: rawContract, aside }: { contract: string
   const [ownerCheck, setOwnerCheck] = useState<"loading" | "ok" | "denied">("loading");
   const [collectionName, setCollectionName] = useState<string | null>(null);
   const [metadataResetKey, setMetadataResetKey] = useState(0);
-  const [autoExternalUrl, setAutoExternalUrl] = useState("");
   const metadataFieldsRef = useRef<MetadataField[]>([]);
 
   const form = useForm<EditionMintValues>({ resolver: zodResolver(editionMintSchema), defaultValues: DEFAULTS });
@@ -59,14 +63,8 @@ export function EditionMint({ contract: rawContract, aside }: { contract: string
     if (walletAddress && !form.getValues("recipient")) form.setValue("recipient", walletAddress);
   }, [walletAddress, form]);
 
-  useEffect(() => {
-    const suggested = `https://medialane.io${collectionHref("STARKNET", collectionAddress)}`;
-    const current = form.getValues("external_url");
-    if (!current || current === autoExternalUrl) {
-      form.setValue("external_url", suggested, { shouldDirty: false });
-      setAutoExternalUrl(suggested);
-    }
-  }, [autoExternalUrl, collectionAddress, form]);
+  const collectionLink = `https://medialane.io${collectionHref("STARKNET", collectionAddress)}`;
+  useSuggestion(form.watch("link"), collectionLink, (link) => form.setValue("link", link));
 
   useEffect(() => {
     if (!walletAddress) return;
@@ -81,18 +79,12 @@ export function EditionMint({ contract: rawContract, aside }: { contract: string
       .catch(() => setOwnerCheck("denied"));
   }, [app, walletAddress, collectionAddress]);
 
-  const uploadDocument = async (file: File) => {
-    await app.ensureSignedIn?.();
-    return (await uploadFileToIpfs(app.getClient().api, file, "document")).uri;
-  };
-
   const handleAgain = () => {
     tx.reset();
     metadataFieldsRef.current = [];
     setMetadataResetKey((key) => key + 1);
-    setAutoExternalUrl("");
     upload.clear();
-    form.reset({ ...DEFAULTS, recipient: walletAddress ?? "" });
+    form.reset({ ...DEFAULTS, recipient: walletAddress ?? "", link: collectionLink });
   };
 
   const onSubmit = (values: EditionMintValues) => {
@@ -106,7 +98,7 @@ export function EditionMint({ contract: rawContract, aside }: { contract: string
         name: values.name,
         description: values.description ?? "",
         imageUri: upload.uri,
-        externalUrl: values.external_url,
+        externalUrl: values.link,
         ipType: values.ipType,
         royalty: String(values.royalty),
         creator: walletAddress,
@@ -169,14 +161,35 @@ export function EditionMint({ contract: rawContract, aside }: { contract: string
           >
             <Form {...form}>
               <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-5">
-                <EditionMintFields
-                  form={form}
-                  upload={upload}
-                  mintDisabled={upload.uploading || tx.phase !== "idle"}
-                  metadataResetKey={metadataResetKey}
-                  onMetadataFieldsChange={(fields) => { metadataFieldsRef.current = fields; }}
-                  uploadDocument={uploadDocument}
-                />
+                <ImageUploadField upload={upload} label={t("Cover image")} alt={t("Cover image")} />
+
+                <DetailsFields namePlaceholder={t("The title of this digital asset")} descriptionPlaceholder={t("Tell the story behind this NFT")} />
+
+                <FormField control={form.control} name="value" render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>{t("Copies")}</FormLabel>
+                    <FormControl>
+                      <Input type="number" min={1} placeholder="1" className="max-w-[180px]" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )} />
+
+                <FormField control={form.control} name="recipient" render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>{t("Send to")}</FormLabel>
+                    <FormControl>
+                      <Input placeholder={t("Wallet address")} {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )} />
+
+                <AssetOptionsFields key={metadataResetKey} onMetadataFieldsChange={(fields) => { metadataFieldsRef.current = fields; }} />
+
+                <ActionButton solid big type="submit" disabled={upload.uploading || tx.phase !== "idle"} icon={<Sparkles className="h-4 w-4" />} className="w-full">
+                  {t("Create Limited Edition NFT")}
+                </ActionButton>
               </form>
             </Form>
           </ClaimRouteShell>

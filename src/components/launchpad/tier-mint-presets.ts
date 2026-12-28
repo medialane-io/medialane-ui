@@ -23,8 +23,6 @@ export interface TierMintPreset {
     imageHeading: string;
     imageAlt: string;
     imageRequired: string;
-    nameLabel: string;
-    nameRequired: string;
     namePlaceholder: string;
     supplyLabel: string;
     supplyRequired: string;
@@ -55,8 +53,6 @@ export const CLUB_TIER_PRESET: TierMintPreset = {
     imageHeading: msg("Cover image"),
     imageAlt: msg("Membership"),
     imageRequired: msg("Add a membership image."),
-    nameLabel: msg("Name"),
-    nameRequired: msg("Name required"),
     namePlaceholder: msg("2026 Season Pass"),
     supplyLabel: msg("Number of memberships"),
     supplyRequired: msg("Number of memberships required"),
@@ -87,8 +83,6 @@ export const TICKETS_TIER_PRESET: TierMintPreset = {
     imageHeading: msg("Cover image"),
     imageAlt: msg("Ticket"),
     imageRequired: msg("Add a ticket image."),
-    nameLabel: msg("Name"),
-    nameRequired: msg("Name required"),
     namePlaceholder: msg("Summer Concert 2026 — General Admission"),
     supplyLabel: msg("Number of tickets"),
     supplyRequired: msg("Number of tickets required"),

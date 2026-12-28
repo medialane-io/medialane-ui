@@ -331,7 +331,6 @@ const pt: Catalog = {
   "Create your first collection": "Crie sua primeira coleção",
   "Create your first event": "Crie seu primeiro evento",
   "Create your first tickets collection.": "Crie sua primeira coleção de ingressos.",
-  "Creating event…": "Criando evento…",
   "Creating the POP event…": "Criando o evento POP…",
   "Creating your club…": "Criando seu clube…",
   "Creating your collection…": "Criando sua coleção…",
