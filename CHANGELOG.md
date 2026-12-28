@@ -14,6 +14,7 @@
 - Drops show attribution and territory, which they already recorded.
 - `EditionMint` and `PopCreate` use the same main button as the other forms and no longer fade in.
 - After "Create another", collection and event forms suggest the profile link again.
+- Creating a ticket, membership, event, coin or sponsorship refreshes the portfolio, as creating an NFT already did.
 
 ### Removed
 

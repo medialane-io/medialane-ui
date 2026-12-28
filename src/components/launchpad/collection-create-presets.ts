@@ -39,7 +39,7 @@ export const CLUB_PRESET: CollectionCreatePreset = {
   signedOut: { title: msg("Secure your account to create a club"), description: msg("Create a club with membership cards.") },
   shell: { title: msg("Create club") },
   dialog: { title: msg("Create club"), workingLabel: msg("Creating your club…"), firstStepLabel: msg("Saving details") },
-  success: { title: msg("Club created"), description: msg("Each membership you create is saved permanently as yours."), fallbackName: msg("Your club"), reward: msg("create_club"), againLabel: msg("Create another") },
+  success: { title: msg("Club created"), description: msg("Each membership you create is saved permanently as yours."), fallbackName: msg("Your club"), reward: "create_club", againLabel: msg("Create another") },
   cardFallbackSymbol: msg("Club"),
   copy: {
     imageHeading: msg("Cover image"),
@@ -61,7 +61,7 @@ export const TICKETS_PRESET: CollectionCreatePreset = {
   signedOut: { title: msg("Secure your account to create tickets"), description: msg("Create a tickets collection.") },
   shell: { title: msg("Create ticket collection") },
   dialog: { title: msg("Create tickets collection"), workingLabel: msg("Creating your collection…"), firstStepLabel: msg("Saving details") },
-  success: { title: msg("Ticket collection created"), description: msg("Each ticket you create in it is saved permanently as yours."), fallbackName: msg("Your collection"), reward: msg("create_ticket_collection"), againLabel: msg("Create another") },
+  success: { title: msg("Ticket collection created"), description: msg("Each ticket you create in it is saved permanently as yours."), fallbackName: msg("Your collection"), reward: "create_ticket_collection", againLabel: msg("Create another") },
   cardFallbackSymbol: msg("Tickets"),
   copy: {
     imageHeading: msg("Cover image"),
@@ -83,7 +83,7 @@ export const EDITIONS_PRESET: CollectionCreatePreset = {
   signedOut: { title: msg("Secure your account to create a collection"), description: msg("Create a collection for your Limited Edition NFTs.") },
   shell: { title: msg("Create Limited Edition NFT Collection") },
   dialog: { title: msg("Create Limited Edition NFT Collection"), workingLabel: msg("Creating your collection…"), firstStepLabel: msg("Saving details") },
-  success: { title: msg("Collection created"), fallbackName: msg("Your collection"), reward: msg("create_collection"), againLabel: msg("Create another") },
+  success: { title: msg("Collection created"), fallbackName: msg("Your collection"), reward: "create_collection", againLabel: msg("Create another") },
   cardFallbackSymbol: msg("Limited Edition NFT"),
   copy: {
     imageHeading: msg("Cover image"),
@@ -108,7 +108,7 @@ export const SINGLE_PRESET: CollectionCreatePreset = {
   signedOut: { title: msg("Secure your account to create a collection"), description: msg("Create a collection for your NFTs.") },
   shell: { title: msg("Create NFT Collection") },
   dialog: { title: msg("Create NFT Collection"), workingLabel: msg("Creating your collection…"), firstStepLabel: msg("Saving details") },
-  success: { title: msg("Collection created"), fallbackName: msg("Your collection"), reward: msg("create_collection"), againLabel: msg("Create another") },
+  success: { title: msg("Collection created"), fallbackName: msg("Your collection"), reward: "create_collection", againLabel: msg("Create another") },
   cardFallbackSymbol: msg("Collection"),
   copy: {
     imageHeading: msg("Cover image"),
