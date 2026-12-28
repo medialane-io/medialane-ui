@@ -13,6 +13,7 @@
 
 - `CoinsPage` loads its own coins and prices, and only takes `action`. `CoinRow` reads its own price and links to the coin's page unless `href` is given.
 - Portuguese: a coin's supply is "fornecimento", was "estoque".
+- `CoinGuarantees` shows its details in the interface language.
 
 ### Removed
 

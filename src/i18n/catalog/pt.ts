@@ -1882,6 +1882,10 @@ const pt: Catalog = {
   "Sign in to see or claim a username.": "Entre para ver ou reivindicar um nome de usuário.",
   "name": "nome",
   "No coins match “{query}”.": "Nenhuma moeda corresponde a “{query}”.",
+  "capped at {percent}%": "limitada a {percent}%",
+  "fixed, cannot be increased": "fixo, não pode aumentar",
+  "position #{id}": "posição nº {id}",
+  "Block {number}": "Bloco {number}",
 };
 
 export default pt;
