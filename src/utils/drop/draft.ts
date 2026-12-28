@@ -6,8 +6,7 @@ import { MAX_DROP_SUPPLY, type DropLicense } from "./metadata.js";
 import { EMPTY_SALE, validateSale, type SaleDraft, type SaleErrors } from "./sale.js";
 import { formatNumber } from "../../i18n/format.js";
 import { msg, type Phrase } from "../../i18n/translate.js";
-import { detectMediaKind } from "../../components/fast-mint/media-kind.js";
-import type { MediaKind } from "../../components/fast-mint/types.js";
+import { detectMediaKind, type MediaKind } from "../media-kind.js";
 
 export interface DraftTrait {
   key: string;

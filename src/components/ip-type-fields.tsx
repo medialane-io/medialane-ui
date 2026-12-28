@@ -47,11 +47,9 @@ export interface IPTypeFieldsProps {
   onChange: (fields: MetadataField[]) => void;
 
   uploadDocument?: (file: File) => Promise<string>;
-
-  existingDocument?: { uri: string; name: string } | null;
 }
 
-export function IPTypeFields({ ipType, onChange, uploadDocument, existingDocument }: IPTypeFieldsProps) {
+export function IPTypeFields({ ipType, onChange, uploadDocument }: IPTypeFieldsProps) {
   const t = useT();
   const template = ipType ? IP_TEMPLATES[ipType] : null;
 
@@ -74,9 +72,6 @@ export function IPTypeFields({ ipType, onChange, uploadDocument, existingDocumen
     setDocError(null);
   }, [ipType]);
 
-  const effectiveDocUri = existingDocument?.uri ?? docUri;
-  const effectiveDocName = existingDocument?.name ?? docName;
-
   const docTraitType = template?.docUpload?.traitType ?? null;
 
   const metadataFields = useMemo(() => {
@@ -90,12 +85,12 @@ export function IPTypeFields({ ipType, onChange, uploadDocument, existingDocumen
       seen.add(k);
       fields.push({ traitType: t, value: v });
     };
-    if (docTraitType && effectiveDocUri) add(docTraitType, effectiveDocUri);
+    if (docTraitType && docUri) add(docTraitType, docUri);
     Object.entries(embedValues).forEach(([key, value]) => add(key, value));
     Object.entries(socialValues).forEach(([key, value]) => add(key, value));
     traits.forEach((row) => add(row.key, row.value));
     return fields;
-  }, [embedValues, socialValues, traits, docTraitType, effectiveDocUri]);
+  }, [embedValues, socialValues, traits, docTraitType, docUri]);
 
   useEffect(() => {
     onChange(metadataFields);
@@ -157,20 +152,12 @@ export function IPTypeFields({ ipType, onChange, uploadDocument, existingDocumen
         <p className="text-sm font-semibold">{t("{label} details", { label: t(template.label) })}</p>
       </div>
 
-      {docUpload && (uploadDocument || existingDocument) && (
+      {docUpload && uploadDocument && (
         <section className="space-y-2">
           <p className="text-2xs font-semibold text-muted-foreground">
             {t("Document")}
           </p>
-          {existingDocument ? (
-            <div className="panel flex items-center gap-3 px-4 py-3" style={panelTint("blue")}>
-              <FileText className="h-5 w-5 text-brand-blue shrink-0" />
-              <div className="min-w-0 flex-1">
-                <p className="text-sm font-medium truncate">{effectiveDocName}</p>
-                <p className="text-xs text-muted-foreground">{t("Already attached as your uploaded file")}</p>
-              </div>
-            </div>
-          ) : docUri ? (
+          {docUri ? (
             <div className="panel flex items-center gap-3 px-4 py-3" style={panelTint("blue")}>
               <FileText className="h-5 w-5 text-brand-blue shrink-0" />
               <div className="min-w-0 flex-1">

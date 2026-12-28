@@ -10,15 +10,13 @@ test("localizeService translates every copy field and keeps the ids, icon, statu
   expect(out.blurb).toBe(def.blurb.toUpperCase());
   expect(out.cta).toBe(def.cta.toUpperCase());
   expect(out.example).toBe(def.example?.toUpperCase());
-  expect(out.format).toEqual({ name: def.format!.name.toUpperCase(), hint: def.format!.hint.toUpperCase() });
   expect([out.key, out.icon, out.status, out.group]).toEqual([def.key, def.icon, def.status, def.group]);
 });
 
 test("localizeService leaves absent optional fields absent", () => {
-  const def = { ...LAUNCHPAD_SERVICE_DEFINITIONS[0]!, example: undefined, format: undefined };
+  const def = { ...LAUNCHPAD_SERVICE_DEFINITIONS[0]!, example: undefined };
   const out = localizeService(shout, def);
   expect(out.example).toBeUndefined();
-  expect(out.format).toBeUndefined();
 });
 
 test("localizeGroup translates the title, tagline and badge", () => {

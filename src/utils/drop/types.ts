@@ -1,3 +1,3 @@
-import type { FastMintSigner } from "../../components/fast-mint/types.js";
+import type { MedialaneSigner } from "../signer.js";
 
-export type DropSigner = FastMintSigner;
+export type DropSigner = MedialaneSigner;

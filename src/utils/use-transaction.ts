@@ -3,7 +3,7 @@
 import { useCallback, useState } from "react";
 import { SponsoredCallRejectedError, assertTransactionSucceeded, syncTransactionBestEffort, type ReceiptLike } from "@medialane/sdk/starknet";
 import { useMedialaneApp } from "../components/medialane-app.js";
-import type { FastMintSigner } from "../components/fast-mint/types.js";
+import type { MedialaneSigner } from "./signer.js";
 import { describeError } from "./describe-error.js";
 
 export type TransactionPhase = "idle" | "preparing" | "submitting" | "confirming" | "success" | "error";
@@ -21,7 +21,7 @@ export function useTransaction() {
   const [retryable, setRetryable] = useState(true);
 
   const run = useCallback(
-    async (work: (signer: FastMintSigner) => Promise<void>): Promise<boolean> => {
+    async (work: (signer: MedialaneSigner) => Promise<void>): Promise<boolean> => {
       setPhase("preparing");
       setTxHash(null);
       setReceipt(null);
@@ -30,7 +30,7 @@ export function useTransaction() {
       try {
         const signer = await app.getSigner();
         let hash: string | null = null;
-        const tracked: FastMintSigner = {
+        const tracked: MedialaneSigner = {
           address: signer.address,
           signTypedData: (data) => signer.signTypedData(data),
           execute: async (calls, opts) => {

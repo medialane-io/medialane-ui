@@ -520,14 +520,8 @@ export type { ClubOwnerActionsProps } from "./components/club-owner-actions.js";
 export { IPTypeFields } from "./components/ip-type-fields.js";
 export type { IPTypeFieldsProps, MetadataField } from "./components/ip-type-fields.js";
 
-export { FastMint } from "./components/fast-mint/fast-mint.js";
-export { Dropzone } from "./components/fast-mint/dropzone.js";
-export type { DropzoneProps } from "./components/fast-mint/dropzone.js";
-export { SuccessView } from "./components/fast-mint/success-view.js";
-export type { SuccessViewProps } from "./components/fast-mint/success-view.js";
-export type {
-  MediaKind, FastMintSigner, MintedAsset, FastMintProps,
-} from "./components/fast-mint/types.js";
+export type { MedialaneSigner } from "./utils/signer.js";
+export type { MediaKind } from "./utils/media-kind.js";
 export { formatActivity } from "./utils/format-activity.js";
 export type { FormattedEvent } from "./utils/format-activity.js";
 

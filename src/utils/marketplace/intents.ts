@@ -1,11 +1,11 @@
 import { UserFacingError } from "../describe-error.js";
-import type { FastMintSigner } from "../../components/fast-mint/types.js";
+import type { MedialaneSigner } from "../signer.js";
 import { SponsoredCallRejectedError, populateSignedCalls, type CreatedIntent, type MedialaneClient } from "@medialane/sdk/starknet";
 import type { Call, TypedData } from "starknet";
 import { SUPPORTED_TOKENS } from "@medialane/sdk";
 import { isErc1155Standard } from "./token-standard.js";
 
-type MarketplaceSigner = FastMintSigner;
+type MarketplaceSigner = MedialaneSigner;
 
 export interface MarketplaceContext {
   client: MedialaneClient;

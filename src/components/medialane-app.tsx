@@ -6,7 +6,7 @@ import { LazyMotion } from "framer-motion";
 
 const loadMotionFeatures = () => import("./motion-features.js").then((m) => m.default);
 import type { MedialaneClient } from "@medialane/sdk/starknet";
-import type { FastMintSigner } from "./fast-mint/types.js";
+import type { MedialaneSigner } from "../utils/signer.js";
 import type { ApiToken } from "@medialane/sdk";
 import type { ImageResolver } from "../utils/ipfs.js";
 
@@ -27,7 +27,7 @@ export type ReportTarget =
 
 export interface MedialaneApp {
   getClient: () => MedialaneClient;
-  getSigner: () => Promise<FastMintSigner> | FastMintSigner;
+  getSigner: () => Promise<MedialaneSigner> | MedialaneSigner;
   walletAddress: string | null;
   walletLoading?: boolean;
   signedIn?: boolean;

@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { COLLECTION_NAME_CLAIM, LAUNCHPAD_SERVICE_DEFINITIONS, LAUNCHPAD_SERVICE_GROUPS, getMintFormatCopy } from "./launchpad-services";
+import { COLLECTION_NAME_CLAIM, LAUNCHPAD_SERVICE_DEFINITIONS, LAUNCHPAD_SERVICE_GROUPS } from "./launchpad-services";
 
 const groupOf = (key: string) => LAUNCHPAD_SERVICE_DEFINITIONS.find((d) => d.key === key)?.group;
 
@@ -34,12 +34,6 @@ describe("the launchpad sections", () => {
     expect(LAUNCHPAD_SERVICE_DEFINITIONS.some((d) => d.key === COLLECTION_NAME_CLAIM.key)).toBe(false);
     expect(COLLECTION_NAME_CLAIM.group).toBe("claims");
   });
-
-  test("each service Fast Mint can make carries the name and hint the picker shows", () => {
-    const names = ["nfts", "limited-editions", "pop-protocol", "ip-tickets", "ip-club"].map((key) => getMintFormatCopy(key).name);
-    expect(names).toEqual(["Single NFT", "Limited Edition NFT", "Permanent certificate", "IP Ticket", "IP Club"]);
-    expect(() => getMintFormatCopy("claim-username")).toThrow();
-  });
 });
 
 describe("the service names", () => {
@@ -68,7 +62,7 @@ describe("the service names", () => {
 
   test("card text never calls an asset a work and never uses the word badge", () => {
     for (const d of [...LAUNCHPAD_SERVICE_DEFINITIONS, COLLECTION_NAME_CLAIM]) {
-      for (const text of [d.title, d.blurb, d.example ?? "", d.format?.name ?? "", d.format?.hint ?? ""]) {
+      for (const text of [d.title, d.blurb, d.example ?? ""]) {
         expect(/\bworks?\b|badge/i.test(text), `${d.key}: ${text}`).toBe(false);
       }
     }

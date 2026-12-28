@@ -73,14 +73,11 @@ export interface ServiceDefinition {
   cta: string;
 
   example?: string;
-
-  format?: { name: string; hint: string };
 }
 
 export const LAUNCHPAD_SERVICE_DEFINITIONS: ServiceDefinition[] = [
   {
     key: "nfts",
-    format: { name: msg("Single NFT"), hint: msg("One copy to keep or sell") },
     cta: msg("Create"),
     blurb: msg("Create an immutable NFT with licensing for your content."),
     title: msg("Single NFT"),
@@ -91,7 +88,6 @@ export const LAUNCHPAD_SERVICE_DEFINITIONS: ServiceDefinition[] = [
   },
   {
     key: "limited-editions",
-    format: { name: msg("Limited Edition NFT"), hint: msg("Multiple copies people can collect") },
     cta: msg("Create"),
     blurb: msg("Create an immutable, licensed NFT in multiple copies for your audience to collect and trade."),
     title: msg("Limited Edition NFT"),
@@ -162,7 +158,6 @@ export const LAUNCHPAD_SERVICE_DEFINITIONS: ServiceDefinition[] = [
   },
   {
     key: "pop-protocol",
-    format: { name: msg("Permanent certificate"), hint: msg("Digital certificates of authenticity") },
     cta: msg("Create"),
     blurb: msg("Issue soulbound certificates as lasting proof of participation and achievement."),
     title: msg("POP Protocol"),
@@ -173,7 +168,6 @@ export const LAUNCHPAD_SERVICE_DEFINITIONS: ServiceDefinition[] = [
   },
   {
     key: "ip-tickets",
-    format: { name: msg("IP Ticket"), hint: msg("Tickets people hold and show at the door") },
     cta: msg("Create"),
     blurb: msg("Create event tickets with verifiable ownership and validity, which holders can resell."),
     title: msg("IP Tickets"),
@@ -184,7 +178,6 @@ export const LAUNCHPAD_SERVICE_DEFINITIONS: ServiceDefinition[] = [
   },
   {
     key: "ip-club",
-    format: { name: msg("IP Club"), hint: msg("Membership cards for a community") },
     cta: msg("Create"),
     blurb: msg("Create memberships that give your community access to the benefits you offer."),
     title: msg("IP Club"),
@@ -243,12 +236,6 @@ export function getLaunchpadService(key: string): ServiceDefinition {
   return found;
 }
 
-export function getMintFormatCopy(key: string): { name: string; hint: string } {
-  const format = getLaunchpadService(key).format;
-  if (!format) throw new Error(`Launchpad service has no mint format: ${key}`);
-  return format;
-}
-
 type Translate = (text: string) => string;
 
 export function localizeGroup(t: Translate, group: ServiceGroupDefinition): ServiceGroupDefinition {
@@ -262,6 +249,5 @@ export function localizeService(t: Translate, def: ServiceDefinition): ServiceDe
     blurb: t(def.blurb),
     cta: t(def.cta),
     example: def.example && t(def.example),
-    format: def.format && { name: t(def.format.name), hint: t(def.format.hint) },
   };
 }
