@@ -5,7 +5,7 @@ import { PageState } from "../page-state.js";
 import { BackButton } from "../back-button.js";
 import { PageHeader, PageHeaderSkeleton } from "../page-header.js";
 import { useEffect, useRef, useState } from "react";
-import { Boxes, ChevronDown, GitBranch, ImagePlus, Info, Percent, Plus, Shield } from "lucide-react";
+import { Boxes, GitBranch, ImagePlus, Info, Plus, Shield } from "lucide-react";
 import { assetHref, getDerivativesTerm, getService, normalizeAddress, resolveRemixPolicy } from "@medialane/sdk";
 import { useImageUpload } from "../../utils/use-image-upload.js";
 import { ImageUploadField } from "../image-upload-field.js";
@@ -20,16 +20,16 @@ import { Label } from "../label.js";
 import { Skeleton } from "../skeleton.js";
 import { Textarea } from "../textarea.js";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../select.js";
-import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "../collapsible.js";
-import { Section, ToggleGroup } from "../create-form-primitives.js";
+import { LicenseFields, RoyaltyInput } from "../license-fields.js";
+import { Section } from "../create-form-primitives.js";
 import { TransactionSuccess } from "../transaction-success.js";
 import { TransactionDialog } from "../transaction-dialog.js";
 import { WalletRequired } from "../wallet-required.js";
 import { useMedialaneApp } from "../medialane-app.js";
 import { RewardEarned } from "../rewards/reward-earned.js";
-import { LICENSE_TYPES, licenseName } from "../../data/ip.js";
-import { cn } from "../../utils/cn.js";
-import { pinAssetMetadata, uploadJsonToIpfs } from "../../utils/ipfs-upload.js";
+import { licenseName } from "../../data/ip.js";
+import { DEFAULT_LICENSE, MAX_ROYALTY_PERCENT, royaltyBps } from "../../utils/license-terms.js";
+import { pinAssetMetadata } from "../../utils/ipfs-upload.js";
 import { runIntentCalls } from "../../utils/run-intent-calls.js";
 import { checkIsOwner } from "../../utils/ownership.js";
 import { useCollection, useCollectionsByOwner } from "../../utils/use-collections.js";
@@ -78,11 +78,8 @@ export function RemixMint({ contract, tokenId }: { contract: string; tokenId: st
   const [description, setDescription] = useState("");
   const [collectionKey, setCollectionKey] = useState("");
   const [ipType, setIpType] = useState<string>("Art");
-  const [licenseType, setLicenseType] = useState("CC BY");
-  const [commercial, setCommercial] = useState(false);
-  const [derivatives, setDerivatives] = useState(true);
-  const [royalty, setRoyalty] = useState("");
-  const [advancedOpen, setAdvancedOpen] = useState(false);
+  const [terms, setTerms] = useState(DEFAULT_LICENSE);
+  const [royalty, setRoyalty] = useState(0);
   const [formError, setFormError] = useState<string | null>(null);
   const [remixHref, setRemixHref] = useState<string | null>(null);
 
@@ -108,20 +105,12 @@ export function RemixMint({ contract, tokenId }: { contract: string; tokenId: st
     router.replace(assetHref("STARKNET", contract, tokenId));
   }, [token, remixPolicy.canRemixDirect, router, contract, tokenId]);
 
-  const handleLicenseChange = (value: string) => {
-    setLicenseType(value);
-    const preset = LICENSE_TYPES.find((l) => l.value === value);
-    if (preset) {
-      setCommercial(preset.commercialUse === "Yes");
-      setDerivatives(preset.derivatives !== "Not Allowed");
-    }
-  };
-
-  const remixKey = JSON.stringify([walletAddress, name, description, collectionKey, upload.uri, ipType, licenseType, commercial, derivatives, royalty]);
+  const remixKey = JSON.stringify([walletAddress, name, description, collectionKey, upload.uri, ipType, terms, royalty]);
 
   const handleSubmit = () => {
     if (!name.trim()) return setFormError(msg("Name required"));
     if (!collectionKey) return setFormError(msg("Select a collection"));
+    if (royalty < 0 || royalty > MAX_ROYALTY_PERCENT) return setFormError(msg("Royalty must be between 0 and 50."));
     if (!upload.confirm()) return;
     if (!walletAddress) return;
     setFormError(null);
@@ -132,54 +121,27 @@ export function RemixMint({ contract, tokenId }: { contract: string; tokenId: st
       const selected = eligibleCollections.find((c) => getCollectionKey(c) === collectionKey);
       if (!selected) throw new Error("Collection not found");
 
-      const pinTokenUri = async (): Promise<string> => {
-        if (upload.uri) {
-          const pinned = await pinAssetMetadata(api, {
-            imageUri: upload.uri,
-            name: name.trim(),
-            description: description.trim() || `Remix of ${originalName}`,
-            creator: walletAddress,
-            ipType,
-            licenseType,
-            commercialUse: commercial ? "Yes" : "No",
-            derivatives: derivatives ? "Allowed" : "Not Allowed",
-            attribution: "Required",
-            geographicScope: "Worldwide",
-            aiPolicy: "Not Allowed",
-            royalty: royalty || "0",
-            templateTraits: [
-              { traitType: "Parent Contract", value: contract },
-              { traitType: "Parent Token ID", value: tokenId },
-            ],
-          });
-          return pinned.uri;
-        }
-        return uploadJsonToIpfs(api, {
+      const { txHash, receipt } = await mint.sendOnce(client.provider, remixKey, async () => {
+        const { uri: tokenUri } = await pinAssetMetadata(api, {
+          ...terms,
           name: name.trim(),
           description: description.trim() || `Remix of ${originalName}`,
-          image: token?.metadata?.image ?? "",
-          attributes: [
-            { trait_type: "Parent Contract", value: contract },
-            { trait_type: "Parent Token ID", value: tokenId },
-            { trait_type: "Remix Type", value: "Derivative" },
-            { trait_type: "IP Type", value: ipType },
-            { trait_type: "License", value: licenseType },
-            { trait_type: "Commercial Use", value: commercial ? "Yes" : "No" },
-            { trait_type: "Derivatives", value: derivatives ? "Allowed" : "Not Allowed" },
-            ...(royalty ? [{ trait_type: "Royalty", value: `${royalty}%` }] : []),
-            { trait_type: "Creator", value: walletAddress },
+          imageUri: upload.uri ?? token?.metadata?.image,
+          creator: walletAddress,
+          ipType,
+          royalty: String(royalty),
+          templateTraits: [
+            { traitType: "Parent Contract", value: contract },
+            { traitType: "Parent Token ID", value: tokenId },
+            { traitType: "Remix Type", value: "Derivative" },
           ],
         });
-      };
-
-      const { txHash, receipt } = await mint.sendOnce(client.provider, remixKey, async () => {
-        const tokenUri = await pinTokenUri();
         return runIntentCalls(signer, () =>
           api.intents.create(
             "mint",
             selected.standard === "ERC1155"
-              ? { owner: walletAddress, recipient: walletAddress, collectionContract: selected.contractAddress, tokenUri, value: "1" }
-              : { owner: walletAddress, collectionId: selected.collectionId!, recipient: walletAddress, tokenUri, royaltyBps: 0 },
+              ? { owner: walletAddress, recipient: walletAddress, collectionContract: selected.contractAddress, tokenUri, value: "1", royaltyBps: royaltyBps(royalty) }
+              : { owner: walletAddress, collectionId: selected.collectionId!, recipient: walletAddress, tokenUri, royaltyBps: royaltyBps(royalty) },
           ),
         );
       });
@@ -191,9 +153,9 @@ export function RemixMint({ contract, tokenId }: { contract: string; tokenId: st
         remixContract: selected.contractAddress,
         remixTokenId,
         txHash,
-        licenseType,
-        commercial,
-        derivatives,
+        licenseType: terms.licenseType,
+        commercial: terms.commercialUse === "Yes",
+        derivatives: terms.derivatives !== "Not Allowed",
       });
       setRemixHref(assetHref("STARKNET", selected.contractAddress, remixTokenId));
       invalidatePortfolioCache(walletAddress);
@@ -314,38 +276,17 @@ export function RemixMint({ contract, tokenId }: { contract: string; tokenId: st
             </Section>
 
             <Section title={t("License terms")} icon={<Shield className="h-4 w-4" />}>
-              <div className="space-y-1.5">
-                <Label>{t("License")}</Label>
-                <Select value={licenseType} onValueChange={handleLicenseChange}>
-                  <SelectTrigger><SelectValue /></SelectTrigger>
-                  <SelectContent>{LICENSE_TYPES.map((l) => <SelectItem key={l.value} value={l.value}>{t(l.label)}</SelectItem>)}</SelectContent>
-                </Select>
-              </div>
-              <div className="grid grid-cols-2 gap-4">
-                <div className="space-y-1.5">
-                  <Label className="text-xs text-muted-foreground uppercase tracking-wide">{t("Commercial use")}</Label>
-                  <ToggleGroup value={commercial ? "Yes" : "No"} options={["Yes", "No"]} onChange={(v) => setCommercial(v === "Yes")} />
-                </div>
-                <div className="space-y-1.5">
-                  <Label className="text-xs text-muted-foreground uppercase tracking-wide">{t("Derivatives")}</Label>
-                  <ToggleGroup value={derivatives ? "Allowed" : "Not Allowed"} options={["Allowed", "Not Allowed"]} onChange={(v) => setDerivatives(v === "Allowed")} />
-                </div>
-              </div>
-              <Collapsible open={advancedOpen} onOpenChange={setAdvancedOpen}>
-                <CollapsibleTrigger asChild>
-                  <button type="button" className="flex items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground transition-colors">
-                    <ChevronDown className={cn("h-3.5 w-3.5 transition-transform", advancedOpen && "rotate-180")} />
-                    {t("Royalty & advanced")}
-                  </button>
-                </CollapsibleTrigger>
-                <CollapsibleContent className="pt-3 space-y-3">
-                  <div className="space-y-1.5">
-                    <Label className="flex items-center gap-1.5"><Percent className="h-3.5 w-3.5" />{t("Royalty %")}</Label>
-                    <Input type="number" min="0" max="50" step="1" placeholder="0" value={royalty} onChange={(e) => setRoyalty(e.target.value)} />
-                    <p className="text-xs text-muted-foreground">{t("Percentage of future sales sent back to you (0–50%)")}</p>
+              <LicenseFields
+                value={terms}
+                onChange={setTerms}
+                advanced={
+                  <div className="space-y-2">
+                    <Label htmlFor="remix-royalty">{t("Royalty % (0–50)")}</Label>
+                    <RoyaltyInput id="remix-royalty" value={royalty} onChange={setRoyalty} />
+                    <p className="text-xs text-muted-foreground">{t("On secondary sales.")}</p>
                   </div>
-                </CollapsibleContent>
-              </Collapsible>
+                }
+              />
             </Section>
 
             {formError && <p role="alert" className="text-sm text-destructive">{t(formError)}</p>}

@@ -92,7 +92,7 @@ describe("approveRemix", () => {
     expect(result).toEqual({ contract: "0xc721", tokenId: "42" });
     expect(log.created[0]).toEqual({
       kind: "mint",
-      params: { owner: OWNER, collectionId: "7", recipient: OWNER, tokenUri: "ipfs://meta", royaltyBps: 0 },
+      params: { owner: OWNER, collectionId: "7", recipient: OWNER, tokenUri: "ipfs://meta", royaltyBps: 500 },
     });
     expect(log.created[1].params).toMatchObject({ nftContract: "0xc721", tokenId: "42" });
   });
@@ -102,7 +102,7 @@ describe("approveRemix", () => {
     const result = await approveRemix(ctx, { offer: OFFER, collection: COLLECTION_1155, name: "My remix" }, FAST);
     expect(result).toEqual({ contract: "0xc1155", tokenId: "9" });
     expect(log.created[0].params).toEqual({
-      owner: OWNER, recipient: OWNER, collectionContract: "0xc1155", tokenUri: "ipfs://meta", value: "1",
+      owner: OWNER, recipient: OWNER, collectionContract: "0xc1155", tokenUri: "ipfs://meta", value: "1", royaltyBps: 500,
     });
     expect(log.created[1].params).toMatchObject({ tokenId: "9", amount: "1" });
   });
@@ -154,5 +154,15 @@ describe("approveRemix", () => {
         { trait_type: "Creator", value: OWNER },
       ]),
     });
+  });
+
+  test.each([
+    [{ derivatives: true, licenseType: "CC BY" }, "Allowed"],
+    [{ derivatives: true, licenseType: "CC BY-SA" }, "Share-Alike"],
+    [{ derivatives: false, licenseType: "CC BY-ND" }, "Not Allowed"],
+  ])("the derivatives granted by %o are recorded as %s", async (granted, value) => {
+    const { ctx, log } = fixture();
+    await approveRemix(ctx, { offer: { ...OFFER, ...granted }, collection: COLLECTION_721, name: "My remix" }, FAST);
+    expect((log.uploads[0] as { attributes: unknown[] }).attributes).toContainEqual({ trait_type: "Derivatives", value });
   });
 });

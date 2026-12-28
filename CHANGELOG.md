@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.472.0] — 2026-12-27
+
+### Fixed
+
+- `RemixMint` and `approveRemix` send the royalty with the mint. Before, it was only written in the metadata.
+- `RemixMint` records the same license terms with or without a new image, and keeps "Share-Alike".
+- `approveRemix` records derivatives as "Allowed", "Share-Alike" or "Not Allowed", the words every other asset uses.
+
+### Changed
+
+- `RemixMint` shows the full license terms and starts from the same license as the other forms, CC BY-SA.
+
 ## [0.471.0] — 2026-12-27
 
 ### Fixed
