@@ -22,14 +22,17 @@ export function walletStep(
   return { type: "restore-key", walletAddress: wallet.walletAddress };
 }
 
-/** Asks the backend for the account's wallet and the chain whether this browser's key is on it. */
+/**
+ * Asks the backend for the account's wallet and the chain whether this browser's key is on it.
+ * Only a definite answer from the chain counts against the key; a failed check does not.
+ */
 export async function checkWalletStep({ getClient, ownerStore, mediaWallet }: AppWallet): Promise<WalletStep> {
   const wallet = await getClient().api.account.sessionWallet();
   const local = ownerStore.load();
   const pending = ownerStore.loadReplacement()?.address ?? null;
   if (!wallet || !local) return walletStep(wallet, local ? { address: local.address, onWallet: false } : null, pending);
   const forThisWallet = normalizeWalletAddress(local.address) === normalizeWalletAddress(wallet.walletAddress);
-  const onWallet = forThisWallet && !wallet.needsKeySetup ? await mediaWallet.isOwnerOf(wallet.walletAddress, local.ownerPubKey) : false;
+  const onWallet = forThisWallet && !wallet.needsKeySetup ? await mediaWallet.isOwnerOf(wallet.walletAddress, local.ownerPubKey).catch(() => true) : false;
   return walletStep(wallet, { address: local.address, onWallet }, pending);
 }
 

@@ -587,7 +587,11 @@ export {
   DialogContent, DialogHeader, DialogFooter, DialogTitle, DialogDescription,
 } from "./components/dialog.js";
 export { SelfFundConsentDialog, feeLabelFor } from "./components/wallet/self-fund-consent-dialog.js";
-export { NewBrowserWallet, type NewBrowserWalletProps } from "./components/wallet/new-browser-wallet.js";
+export { ConnectAccount, type ConnectAccountProps } from "./components/connect/connect-account.js";
+export { FinishAccount, type FinishAccountProps } from "./components/connect/finish-account.js";
+export { SignInFlow, type SignInFlowProps, type SignInStep } from "./components/connect/sign-in-flow.js";
+export type { ValueProp } from "./components/connect/value-prop-carousel.js";
+export { safeRelativePath } from "./utils/safe-redirect.js";
 export { RecoveryKeyRestore, type RecoveryKeyRestoreProps } from "./components/wallet/recovery-key-restore.js";
 export { ExportKeySection, type ExportKeySectionProps } from "./components/wallet/export-key-section.js";
 export { useDrops, useMyDrops, useDrop, useDropMints, useDropFee, useDropFile, useDropChain } from "./utils/use-drops.js";
