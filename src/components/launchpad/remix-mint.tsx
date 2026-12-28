@@ -104,7 +104,7 @@ export function RemixMint({ contract, tokenId }: { contract: string; tokenId: st
     if (!collectionKey) return setFormError(msg("Select a collection"));
     if (royalty < 0 || royalty > MAX_ROYALTY_PERCENT) return setFormError(msg("Royalty must be between 0 and 50."));
     setFormError(null);
-    create(async ({ signer, api, owner, sendOnce }) => {
+    create(async ({ signer, client, api, owner, sendOnce }) => {
       const selected = eligibleCollections.find((c) => getCollectionKey(c) === collectionKey);
       if (!selected) throw new Error("Collection not found");
 
@@ -124,11 +124,11 @@ export function RemixMint({ contract, tokenId }: { contract: string; tokenId: st
           ],
         });
         return runIntentCalls(signer, () =>
-          api.intents.create(
+          client.createIntent(
             "mint",
             selected.standard === "ERC1155"
-              ? { owner, recipient: owner, collectionContract: selected.contractAddress, tokenUri, value: "1", royaltyBps: royaltyBps(royalty) }
-              : { owner, collectionId: selected.collectionId!, recipient: owner, tokenUri, royaltyBps: royaltyBps(royalty) },
+              ? { service: "mip-erc1155", owner, recipient: owner, collectionContract: selected.contractAddress, tokenUri, value: "1", royaltyBps: royaltyBps(royalty) }
+              : { service: "mip-erc721", owner, collectionId: selected.collectionId!, recipient: owner, tokenUri, royaltyBps: royaltyBps(royalty) },
           ),
         );
       });

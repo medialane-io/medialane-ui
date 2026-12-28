@@ -26,6 +26,10 @@ function setup(collectionOwner = OWNER) {
   const executed: { calls: unknown[]; opts: unknown }[] = [];
   const client = {
     provider: { getTransactionReceipt: async () => ({ execution_status: "SUCCEEDED", events: [] }) },
+    createIntent: async (kind: string, params: Record<string, unknown>) => {
+      intents.push({ kind, params });
+      return { id: `i-${kind}`, requiresSignature: false, calls: [{ kind }] };
+    },
     api: {
       collections: { get: async () => ({ owner: collectionOwner, name: "Rio Club", symbol: "RIO" }) },
       chainReads: { clubMembershipCount: async () => 4 },
@@ -34,10 +38,6 @@ function setup(collectionOwner = OWNER) {
         upload: async () => ({ data: { url: "ipfs://meta" } }),
       },
       intents: {
-        create: async (kind: string, params: Record<string, unknown>) => {
-          intents.push({ kind, params });
-          return { id: `i-${kind}`, requiresSignature: false, calls: [{ kind }] };
-        },
         syncTransaction: async () => ({ pending: false }),
       },
       rewards: { config: async () => ({ actions: [], levels: [] }) },

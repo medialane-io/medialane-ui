@@ -77,7 +77,7 @@ export function TierMintForm({ contract: rawContract, preset }: TierMintFormProp
   };
 
   const onSubmit = (values: FormValues) => {
-    create(async ({ signer, api, owner }) => {
+    create(async ({ signer, client, api, owner }) => {
       const pinned = await pinAssetMetadata(api, {
         ...values.license,
         name: values.name,
@@ -89,7 +89,7 @@ export function TierMintForm({ contract: rawContract, preset }: TierMintFormProp
         creator: owner,
         templateTraits: tierTraits(preset.traitType, values.maxSupply, contract),
       });
-      const intents = await tierIntents(api, {
+      const intents = await tierIntents(client, {
         owner,
         contract,
         service: preset.service,

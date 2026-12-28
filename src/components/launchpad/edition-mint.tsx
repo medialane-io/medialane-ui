@@ -80,7 +80,7 @@ export function EditionMint({ contract: rawContract, aside }: { contract: string
   };
 
   const onSubmit = (values: EditionMintValues) => {
-    create(async ({ signer, api, owner }) => {
+    create(async ({ signer, client, api, owner }) => {
       const pinned = await pinAssetMetadata(api, {
         ...values.license,
         name: values.name,
@@ -93,7 +93,8 @@ export function EditionMint({ contract: rawContract, aside }: { contract: string
         templateTraits: metadataFieldsRef.current,
       });
       await runIntentCalls(signer, () =>
-        api.intents.create("mint", {
+        client.createIntent("mint", {
+          service: "mip-erc1155",
           owner,
           recipient: values.recipient,
           collectionContract: collectionAddress,

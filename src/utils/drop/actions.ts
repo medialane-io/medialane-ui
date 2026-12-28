@@ -15,7 +15,7 @@ export async function launchDrop(
     terms: DropTermsBody; allowlistRoot?: string; description?: string; image?: string;
   },
 ): Promise<{ collection: string; txHash: string }> {
-  const res = await deps.client.api.intents.create("create-collection", {
+  const res = await deps.client.createIntent("create-collection", {
     owner: input.owner,
     name: input.name,
     symbol: input.symbol,

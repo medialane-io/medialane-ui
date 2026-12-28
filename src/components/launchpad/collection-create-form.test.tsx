@@ -23,13 +23,13 @@ function setup(events: unknown[], ipNft = "0x0") {
       getTransactionReceipt: async () => ({ execution_status: "SUCCEEDED", events }),
       callContract: async () => ["0x0", "0x0", "0x0", "0x0", "0x0", "0xaa", ipNft],
     },
+    createIntent: async (_kind: string, params: unknown) => {
+      created.push(params);
+      return { id: "i1", requiresSignature: false, calls: [] };
+    },
     api: {
       metadata: { upload: async () => ({ data: { url: "ipfs://meta" } }), signedUrl: async () => { throw new Error("Storage limit reached"); } },
       intents: {
-        create: async (_kind: string, params: unknown) => {
-          created.push(params);
-          return { id: "i1", requiresSignature: false, calls: [] };
-        },
         syncTransaction: async () => ({ pending: false }),
       },
       collections: { register: async () => ({}) },

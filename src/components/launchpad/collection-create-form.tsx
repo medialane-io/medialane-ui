@@ -81,7 +81,7 @@ export function CollectionCreateForm({ preset, aside }: CollectionCreateFormProp
   };
 
   const onSubmit = (values: FormValues) => {
-    create(async ({ signer, api, owner }) => {
+    create(async ({ signer, client, api, owner }) => {
       const baseUri = await uploadJsonToIpfs(
         api,
         buildCollectionMetadata({
@@ -93,7 +93,7 @@ export function CollectionCreateForm({ preset, aside }: CollectionCreateFormProp
         }),
       );
       await runIntentCalls(signer, () =>
-        serviceCollectionIntent(api, {
+        serviceCollectionIntent(client, {
           owner,
           name: values.name,
           symbol: values.symbol,

@@ -81,9 +81,9 @@ export async function approveRemix(
 
   const tokenUri = await uploadJsonToIpfs(client.api, remixMetadata(offer, name, owner));
   const royalty = royaltyBps(offer.royaltyPct ?? 0);
-  const mintIntent = await client.api.intents.create("mint", is1155
-    ? { owner, recipient: owner, collectionContract: collection.contractAddress, tokenUri, value: "1", royaltyBps: royalty }
-    : { owner, collectionId: collection.collectionId!, recipient: owner, tokenUri, royaltyBps: royalty });
+  const mintIntent = await client.createIntent("mint", is1155
+    ? { service: "mip-erc1155", owner, recipient: owner, collectionContract: collection.contractAddress, tokenUri, value: "1", royaltyBps: royalty }
+    : { service: "mip-erc721", owner, collectionId: collection.collectionId!, recipient: owner, tokenUri, royaltyBps: royalty });
   const { receipt } = await executeIntent(signer, client, mintIntent, { confirm: false });
   const tokenId = mintedTokenIdFromReceipt(receipt, collection.contractAddress);
   if (!tokenId) throw new Error("Minted, but could not read the assigned token id from the receipt");

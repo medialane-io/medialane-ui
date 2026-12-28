@@ -52,7 +52,7 @@ export function PopCreate({ aside }: { aside?: ReactNode }) {
   };
 
   const onSubmit = (values: PopCreateValues) => {
-    create(async ({ signer, api, owner }) => {
+    create(async ({ signer, client, api, owner }) => {
       const baseUri = await uploadJsonToIpfs(api, {
         ...buildCollectionMetadata({
           name: values.name,
@@ -64,7 +64,7 @@ export function PopCreate({ aside }: { aside?: ReactNode }) {
         attributes: popEventAttributes(eventType, isPublic),
       });
       await runIntentCalls(signer, () =>
-        popEventIntent(api, {
+        popEventIntent(client, {
           owner,
           name: values.name,
           symbol: values.symbol,
