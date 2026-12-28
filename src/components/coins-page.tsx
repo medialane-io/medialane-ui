@@ -3,36 +3,22 @@
 import { useState, useMemo } from "react";
 import { Search } from "lucide-react";
 import { cn } from "../utils/cn.js";
-import { CoinRow, CoinRowSkeleton, COIN_GRID, type UseCoinPrice } from "./coin-row.js";
+import { CoinRow, CoinRowSkeleton, COIN_GRID } from "./coin-row.js";
 import { PageContainer } from "./page-container.js";
 import { PageHeader } from "./page-header.js";
 import { StatPillRow } from "./stat-tile.js";
 import { orderCoins, type CoinPriceSort } from "../data/coin-order.js";
-import { coinKind, coinKindLabelPlural, coinServiceIds, COIN_KINDS, type CoinCollectionLike, type CoinKind } from "../data/coins.js";
+import { coinKind, coinKindLabelPlural, coinServiceIds, COIN_KINDS, type CoinKind } from "../data/coins.js";
+import { useCoins } from "../utils/use-coins.js";
+import { usePriceMap } from "../utils/use-coin-price.js";
 import { emptyMessages } from "../utils/empty-messages.js";
 import { useT } from "../i18n/provider.js";
 import { msg } from "../i18n/translate.js";
 
 export type CoinFilter = "all" | CoinKind;
 export type CoinSort = "recent" | "name";
-export type CoinCounts = Record<string, number>;
 
-export type UseCoins = (opts: { filter: CoinFilter; sort: CoinSort }) => {
-  collections: CoinCollectionLike[];
-  isLoading: boolean;
-  counts?: CoinCounts;
-};
-
-export type UsePriceMap = () => { prices: Record<string, number | null>; isLoading: boolean };
-
-export interface CoinsExplorerProps {
-  useCoins: UseCoins;
-  usePrice: UseCoinPrice;
-  usePriceMap?: UsePriceMap;
-
-  coinHref: (collection: CoinCollectionLike) => string;
-  heading?: boolean;
-
+export interface CoinsPageProps {
   action?: React.ReactNode;
 }
 
@@ -41,24 +27,22 @@ const SORT_OPTIONS: { label: string; value: CoinSort }[] = [
   { label: msg("Name"), value: "name" },
 ];
 
-const noPriceMap: UsePriceMap = () => ({ prices: {}, isLoading: false });
-
-export function CoinsExplorer({ useCoins, usePrice, usePriceMap, coinHref, heading = true, action }: CoinsExplorerProps) {
+export function CoinsPage({ action }: CoinsPageProps) {
   const t = useT();
   const [filter, setFilter] = useState<CoinFilter>("all");
   const [sort, setSort] = useState<CoinSort>("recent");
   const [query, setQuery] = useState("");
   const [priceSort, setPriceSort] = useState<CoinPriceSort | undefined>(undefined);
 
-  const { collections, isLoading, counts } = useCoins({ filter, sort });
-  const { prices } = (usePriceMap ?? noPriceMap)();
+  const { coins, isLoading, counts } = useCoins({ service: filter === "all" ? undefined : coinServiceIds(filter)[0], sort });
+  const { prices } = usePriceMap();
   const items = useMemo(() => {
     const q = query.trim().toLowerCase();
     const matched = q
-      ? collections.filter((c) => (c.name ?? "").toLowerCase().includes(q) || (c.symbol ?? "").toLowerCase().includes(q))
-      : collections;
-    return usePriceMap ? orderCoins(matched, prices, priceSort) : matched;
-  }, [collections, query, usePriceMap, prices, priceSort]);
+      ? coins.filter((c) => (c.name ?? "").toLowerCase().includes(q) || (c.symbol ?? "").toLowerCase().includes(q))
+      : coins;
+    return orderCoins(matched, prices, priceSort);
+  }, [coins, query, prices, priceSort]);
 
   const showKind = useMemo(() => new Set(items.map((c) => coinKind(c.service))).size > 1, [items]);
 
@@ -80,16 +64,10 @@ export function CoinsExplorer({ useCoins, usePrice, usePriceMap, coinHref, headi
   const activeIndex = pillFilters.indexOf(filter);
 
   return (
-    <div className="space-y-8">
-      {heading && (
-        <PageHeader title={t("Coins")} action={action}>
-          <StatPillRow
-            items={statItems}
-            onSelect={(index) => setFilter(pillFilters[index])}
-            activeIndex={activeIndex}
-          />
-        </PageHeader>
-      )}
+    <PageContainer className="space-y-8">
+      <PageHeader title={t("Coins")} action={action}>
+        <StatPillRow items={statItems} onSelect={(index) => setFilter(pillFilters[index])} activeIndex={activeIndex} />
+      </PageHeader>
 
       <div className="flex items-center gap-2">
         <div className="relative flex-1">
@@ -116,17 +94,13 @@ export function CoinsExplorer({ useCoins, usePrice, usePriceMap, coinHref, headi
       <div>
         <div className={cn(COIN_GRID, "border-b border-border px-2 pb-2 text-2xs font-medium uppercase tracking-wide text-muted-foreground")}>
           <span>{t("Token")}</span>
-          {usePriceMap ? (
-            <button
-              type="button"
-              onClick={() => setPriceSort(priceSort === undefined ? "desc" : priceSort === "desc" ? "asc" : undefined)}
-              className={cn("text-right uppercase tracking-wide", priceSort ? "text-foreground" : "text-muted-foreground")}
-            >
-              {t("Price")}{priceSort === "desc" ? " ↓" : priceSort === "asc" ? " ↑" : ""}
-            </button>
-          ) : (
-            <span className="text-right">{t("Price")}</span>
-          )}
+          <button
+            type="button"
+            onClick={() => setPriceSort(priceSort === undefined ? "desc" : priceSort === "desc" ? "asc" : undefined)}
+            className={cn("text-right uppercase tracking-wide", priceSort ? "text-foreground" : "text-muted-foreground")}
+          >
+            {t("Price")}{priceSort === "desc" ? " ↓" : priceSort === "asc" ? " ↑" : ""}
+          </button>
         </div>
 
         {isLoading && items.length === 0 ? (
@@ -134,7 +108,7 @@ export function CoinsExplorer({ useCoins, usePrice, usePriceMap, coinHref, headi
         ) : items.length === 0 ? (
           <div className="py-16 text-center">
             {query.trim() ? (
-              <p className="text-sm text-muted-foreground">{`No coins match "${query.trim()}".`}</p>
+              <p className="text-sm text-muted-foreground">{t("No coins match “{query}”.", { query: query.trim() })}</p>
             ) : (
               <>
                 <p className="text-sm font-medium">{t(emptyMessages.coins.title)}</p>
@@ -144,24 +118,10 @@ export function CoinsExplorer({ useCoins, usePrice, usePriceMap, coinHref, headi
           </div>
         ) : (
           items.map((c) => (
-            <CoinRow
-              key={`${c.chain}-${c.contractAddress}`}
-              collection={c}
-              usePrice={usePrice}
-              href={coinHref(c)}
-              showKind={showKind}
-            />
+            <CoinRow key={`${c.chain}-${c.contractAddress}`} collection={c} showKind={showKind} />
           ))
         )}
       </div>
-    </div>
-  );
-}
-
-export function CoinsPage(props: Omit<CoinsExplorerProps, "heading">) {
-  return (
-    <PageContainer>
-      <CoinsExplorer {...props} />
     </PageContainer>
   );
 }

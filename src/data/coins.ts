@@ -27,6 +27,8 @@ export interface CoinPriceLike {
   quoteUsdRate?: number | null;
 }
 
+export type CoinMarketStatus = "live" | "pre-launch" | "unavailable";
+
 const KIND_BY_SERVICE: Record<string, CoinKind> = {
   "creator-coin": "creator",
   "unruggable-erc20": "unruggable",

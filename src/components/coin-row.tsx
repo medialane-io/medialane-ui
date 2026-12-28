@@ -1,31 +1,25 @@
 "use client";
 
+import { coinHref } from "@medialane/sdk";
 import Link from "./link.js";
 import Image from "./image.js";
 import { cn } from "../utils/cn.js";
 import { PriceDisplay } from "./price-display.js";
 import {
   coinKind, coinKindLabel, coinAccentToken,
-  type CoinCollectionLike, type CoinPriceLike,
+  type CoinCollectionLike, type CoinMarketStatus, type CoinPriceLike,
 } from "../data/coins.js";
 import { formatUsdPrice } from "../utils/format.js";
+import { useCoinPrice } from "../utils/use-coin-price.js";
 import { useImageUrl } from "../utils/use-image-url.js";
 import { useT } from "../i18n/provider.js";
-
-export type CoinMarketStatus = "live" | "pre-launch" | "unavailable";
-
-export type UseCoinPrice = (collection: CoinCollectionLike) => {
-  price: CoinPriceLike | null;
-  status?: CoinMarketStatus;
-  isLoading: boolean;
-};
 
 export const COIN_GRID = "grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 sm:gap-4";
 
 export interface CoinRowProps {
   collection: CoinCollectionLike;
-  usePrice: UseCoinPrice;
-  href: string;
+  /** Where the row leads; the coin's page by default. */
+  href?: string;
   showKind?: boolean;
 }
 
@@ -55,7 +49,7 @@ export function CoinAvatar({ collection, size = 36 }: { collection: CoinCollecti
   );
 }
 
-function PriceCell({ price, status, isLoading }: { price: CoinPriceLike | null; status?: CoinMarketStatus; isLoading: boolean }) {
+function PriceCell({ price, status, isLoading }: { price: CoinPriceLike | null; status: CoinMarketStatus; isLoading: boolean }) {
   const t = useT();
   if (isLoading) return <span className="ml-auto block h-4 w-16 animate-pulse rounded-full bg-muted-foreground/20" />;
   if (!price) {
@@ -86,13 +80,13 @@ function PriceCell({ price, status, isLoading }: { price: CoinPriceLike | null; 
   );
 }
 
-export function CoinRow({ collection, usePrice, href, showKind = false }: CoinRowProps) {
+export function CoinRow({ collection, href, showKind = false }: CoinRowProps) {
   const t = useT();
-  const { price, status, isLoading } = usePrice(collection);
+  const { price, status, isLoading } = useCoinPrice(collection);
 
   return (
     <Link
-      href={href}
+      href={href ?? coinHref("STARKNET", collection.contractAddress)}
       className={cn(
         COIN_GRID,
         "border-b border-border/40 px-2 py-2.5 text-sm transition-colors",

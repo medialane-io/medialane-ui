@@ -1,11 +1,11 @@
 "use client";
 
-import { msg } from "../i18n/translate.js";
 import type { ReactNode } from "react";
-import { Globe, MessageCircle, Send, Twitter, UserRound } from "lucide-react";
+import { UserRound } from "lucide-react";
 import type { ApiCreatorProfile } from "@medialane/sdk";
 import { AssetHeaderBlock } from "./asset-top-sections.js";
 import { MediaHeader, HeaderStats, HeaderStat } from "./media-header.js";
+import { PROFILE_LINKS } from "../data/profile-links.js";
 import { profileIdentity } from "../utils/profile-identity.js";
 import { useFormat } from "../i18n/use-format.js";
 import { useT } from "../i18n/provider.js";
@@ -23,13 +23,6 @@ export interface CreatorHeaderProps {
   children?: ReactNode;
 }
 
-const SOCIALS = [
-  { key: "websiteUrl", label: msg("Website"), icon: Globe },
-  { key: "twitterUrl", label: "X", icon: Twitter },
-  { key: "discordUrl", label: "Discord", icon: MessageCircle },
-  { key: "telegramUrl", label: "Telegram", icon: Send },
-] as const;
-
 export function CreatorHeader({ creator, image, stats, loading = false, children }: CreatorHeaderProps) {
   const intl = useFormat();
   const t = useT();
@@ -38,7 +31,7 @@ export function CreatorHeader({ creator, image, stats, loading = false, children
     name: creator?.name,
     walletAddress: creator?.walletAddress,
   });
-  const socials = creator ? SOCIALS.filter((s) => creator[s.key]) : [];
+  const socials = creator ? PROFILE_LINKS.filter((s) => creator[s.key]) : [];
 
   return (
     <MediaHeader image={image} imageAlt={name ?? identity} fallbackIcon={UserRound} loading={loading || !creator}>

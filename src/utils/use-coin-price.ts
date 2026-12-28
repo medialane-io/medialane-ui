@@ -2,8 +2,7 @@
 
 import useSWR from "swr";
 import { getTokenBySymbol, type ApiCoinPrices } from "@medialane/sdk";
-import type { CoinMarketStatus } from "../components/coin-row.js";
-import type { CoinCollectionLike, CoinPriceLike } from "../data/coins.js";
+import type { CoinCollectionLike, CoinMarketStatus, CoinPriceLike } from "../data/coins.js";
 import { useMedialaneClient } from "./use-medialane-client.js";
 import { normalizeAddress } from "@medialane/sdk";
 
