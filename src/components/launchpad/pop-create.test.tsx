@@ -18,10 +18,10 @@ function setup(metadata: Record<string, unknown> = {}) {
   const uploads: Record<string, unknown>[] = [];
   const client = {
     provider: { getTransactionReceipt: async () => ({ execution_status: "SUCCEEDED", events: [] }) },
+    createIntent: async (_kind: string, params: Record<string, unknown>) => { intents.push(params); return { id: "i1", requiresSignature: false, calls: [{}] }; },
     api: {
       metadata: { upload: async (m: Record<string, unknown>) => { uploads.push(m); return { data: { url: "ipfs://pop" } }; }, ...metadata },
       intents: {
-        create: async (_kind: string, params: Record<string, unknown>) => { intents.push(params); return { id: "i1", requiresSignature: false, calls: [{}] }; },
         syncTransaction: async () => ({ pending: false }),
       },
       rewards: { config: async () => ({ actions: [], levels: [] }) },

@@ -15,7 +15,7 @@ export async function launchDrop(
     terms: DropTermsBody; allowlistRoot?: string; description?: string; image?: string;
   },
 ): Promise<{ collection: string; txHash: string }> {
-  const res = await deps.client.api.intents.create("create-collection", {
+  const res = await deps.client.createIntent("create-collection", {
     owner: input.owner,
     name: input.name,
     symbol: input.symbol,
@@ -37,7 +37,7 @@ export async function mintDrop(
   deps: DropDeps,
   input: { claimer: string; collection: string; quantity: bigint; proof: string[] | null },
 ): Promise<{ txHash: string; tokenIds: string[] }> {
-  const res = await deps.client.api.intents.create("drop-claim", {
+  const res = await deps.client.createIntent("drop-claim", {
     claimer: input.claimer,
     collection: input.collection,
     quantity: input.quantity.toString(),
@@ -48,7 +48,7 @@ export async function mintDrop(
 }
 
 export async function manageDrop(deps: DropDeps, params: CreateDropManageIntentParams): Promise<{ txHash: string }> {
-  const res = await deps.client.api.intents.create("drop-manage", params);
+  const res = await deps.client.createIntent("drop-manage", params);
   const { txHash } = await executeIntent(deps.signer, deps.client, res);
   return { txHash };
 }

@@ -72,7 +72,7 @@ export function SponsorshipOfferPage({ offerId }: { offerId: string }) {
     void tx.run(async (signer) => {
       const value = BigInt(Math.round(Number(amount) * 10 ** paymentToken.decimals));
       await runIntentCalls(signer, () =>
-        app.getClient().api.intents.create("sponsorship-bid", { sponsor: walletAddress, offerId: offer.offerId, amount: value.toString(), paymentToken: offer.paymentToken }),
+        app.getClient().createIntent("sponsorship-bid", { sponsor: walletAddress, offerId: offer.offerId, amount: value.toString(), paymentToken: offer.paymentToken }),
       );
     });
   };
@@ -84,7 +84,7 @@ export function SponsorshipOfferPage({ offerId }: { offerId: string }) {
     void tx
       .run(async (signer) => {
         await runIntentCalls(signer, () =>
-          app.getClient().api.intents.create("sponsorship-bid-accept", { author: walletAddress, offerId: offer.offerId, sponsor }),
+          app.getClient().createIntent("sponsorship-bid-accept", { author: walletAddress, offerId: offer.offerId, sponsor }),
         );
       })
       .finally(() => setActiveSponsor(null));

@@ -1,4 +1,7 @@
-import type { ApiClient, ApiIntentCreated } from "@medialane/sdk";
+import type { ApiIntentCreated } from "@medialane/sdk";
+import type { MedialaneClient } from "@medialane/sdk/starknet";
+
+type IntentClient = Pick<MedialaneClient, "createIntent">;
 
 export function claimEndTimestamp(date: string, time: string): number {
   return Math.floor(new Date(`${date}T${time}:00`).getTime() / 1000);
@@ -19,18 +22,18 @@ export function popEventAttributes(eventType: string, isPublic: boolean) {
 }
 
 export function popEventIntent(
-  api: ApiClient,
+  client: IntentClient,
   p: { owner: string; name: string; symbol: string; baseUri: string; claimEndTimestamp: number },
 ): Promise<ApiIntentCreated> {
-  return api.intents.create("create-collection", { ...p, service: "pop-protocol" });
+  return client.createIntent("create-collection", { ...p, service: "pop-protocol" });
 }
 
 export function serviceCollectionIntent(
-  api: ApiClient,
+  client: IntentClient,
   p: { owner: string; name: string; symbol: string; baseUri: string; service?: "ip-club" | "ip-tickets" | "mip-erc1155" },
 ): Promise<ApiIntentCreated> {
   const { service, ...rest } = p;
-  return api.intents.create("create-collection", { ...rest, ...(service ? { service } : {}) });
+  return client.createIntent("create-collection", { ...rest, ...(service ? { service } : {}) });
 }
 
 export function tierTraits(traitType: string, maxSupply: string, contract: string) {
@@ -43,7 +46,7 @@ export function tierTraits(traitType: string, maxSupply: string, contract: strin
 }
 
 export async function tierIntents(
-  api: ApiClient,
+  client: IntentClient,
   p: {
     owner: string;
     contract: string;
@@ -56,7 +59,7 @@ export async function tierIntents(
     metadataUri: string;
   },
 ): Promise<ApiIntentCreated[]> {
-  const tier = await api.intents.create("create-tier", {
+  const tier = await client.createIntent("create-tier", {
     owner: p.owner,
     collection: p.contract,
     service: p.service,
@@ -66,7 +69,8 @@ export async function tierIntents(
     royaltyBps: p.royaltyBps,
     metadataUri: p.metadataUri,
   });
-  const mint = await api.intents.create("mint", {
+  const mint = await client.createIntent("mint", {
+    service: p.service,
     owner: p.owner,
     recipient: p.owner,
     collectionContract: p.contract,

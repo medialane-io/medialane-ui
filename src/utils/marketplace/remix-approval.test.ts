@@ -58,7 +58,6 @@ function fixture({
         },
       },
       intents: {
-        create: createIntent,
         confirm: async () => ({}),
         get: async () => ({ status: "CONFIRMED", orderHash }),
         syncTransaction: async () => ({ applied: 1, pending: false }),
@@ -92,7 +91,7 @@ describe("approveRemix", () => {
     expect(result).toEqual({ contract: "0xc721", tokenId: "42" });
     expect(log.created[0]).toEqual({
       kind: "mint",
-      params: { owner: OWNER, collectionId: "7", recipient: OWNER, tokenUri: "ipfs://meta", royaltyBps: 500 },
+      params: { service: "mip-erc721", owner: OWNER, collectionId: "7", recipient: OWNER, tokenUri: "ipfs://meta", royaltyBps: 500 },
     });
     expect(log.created[1].params).toMatchObject({ nftContract: "0xc721", tokenId: "42" });
   });
@@ -102,7 +101,7 @@ describe("approveRemix", () => {
     const result = await approveRemix(ctx, { offer: OFFER, collection: COLLECTION_1155, name: "My remix" }, FAST);
     expect(result).toEqual({ contract: "0xc1155", tokenId: "9" });
     expect(log.created[0].params).toEqual({
-      owner: OWNER, recipient: OWNER, collectionContract: "0xc1155", tokenUri: "ipfs://meta", value: "1", royaltyBps: 500,
+      service: "mip-erc1155", owner: OWNER, recipient: OWNER, collectionContract: "0xc1155", tokenUri: "ipfs://meta", value: "1", royaltyBps: 500,
     });
     expect(log.created[1].params).toMatchObject({ tokenId: "9", amount: "1" });
   });

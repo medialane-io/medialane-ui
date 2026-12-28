@@ -24,11 +24,11 @@ function setup(collectionOwner: string, metadata: Record<string, unknown> = {}, 
   const intents: Record<string, unknown>[] = [];
   const client = {
     provider: { getTransactionReceipt: async () => ({ execution_status: "SUCCEEDED", events: [{ from_address: CONTRACT, keys: [hash.getSelectorFromName("IPMinted"), "0x4", "0x0"], data: [] }] }) },
+    createIntent: async (_kind: string, params: Record<string, unknown>) => { intents.push(params); return { id: "i1", requiresSignature: false, calls: [{}] }; },
     api: {
       collections: { get: async () => ({ owner: collectionOwner, name: collectionName }) },
       metadata: { signedUrl: async () => ({ data: { url: "https://upload.example/signed" } }), upload: async () => ({ data: { url: "ipfs://meta" } }), ...metadata },
       intents: {
-        create: async (_kind: string, params: Record<string, unknown>) => { intents.push(params); return { id: "i1", requiresSignature: false, calls: [{}] }; },
         syncTransaction: async () => ({ pending: false }),
       },
       rewards: { config: async () => ({ actions: [], levels: [] }) },

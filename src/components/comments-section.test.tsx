@@ -22,10 +22,10 @@ function setup(walletAddress: string | null) {
   const comment = { id: "k1", author: OTHER, content: "Great work", postedAt: new Date().toISOString(), txHash: null };
   const client = {
     provider: { getTransactionReceipt: async () => ({ execution_status: "SUCCEEDED", events: [] }) },
+    createIntent: async (kind: string, params: Record<string, unknown>) => { intents.push({ kind, params }); return { id: "i1", requiresSignature: false, calls: [{}] }; },
     api: {
       tokens: { comments: async () => ({ data: [comment], meta: { total: 1 } }) },
       intents: {
-        create: async (kind: string, params: Record<string, unknown>) => { intents.push({ kind, params }); return { id: "i1", requiresSignature: false, calls: [{}] }; },
         syncTransaction: async () => ({ pending: false }),
       },
       rewards: { config: async () => ({ actions: [], levels: [] }) },

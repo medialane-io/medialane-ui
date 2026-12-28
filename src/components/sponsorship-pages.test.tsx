@@ -30,6 +30,7 @@ function setup(ui: React.ReactNode, data: { offer?: ReturnType<typeof offer>; bi
   const intents: { kind: string; params: Record<string, unknown> }[] = [];
   const client = {
     provider: { getTransactionReceipt: async () => ({ execution_status: "SUCCEEDED", events: [] }) },
+    createIntent: async (kind: string, params: Record<string, unknown>) => { intents.push({ kind, params }); return { id: "i1", requiresSignature: false, calls: [{}] }; },
     api: {
       tokens: { get: async () => ({ metadata: { name: "My Song", image: null } }) },
       sponsorship: {
@@ -40,7 +41,6 @@ function setup(ui: React.ReactNode, data: { offer?: ReturnType<typeof offer>; bi
         licenses: async () => ({ data: [], meta: { page: 1, limit: 50, total: 0 } }),
       },
       intents: {
-        create: async (kind: string, params: Record<string, unknown>) => { intents.push({ kind, params }); return { id: "i1", requiresSignature: false, calls: [{}] }; },
         syncTransaction: async () => ({ pending: false }),
       },
       rewards: { config: async () => ({ actions: [], levels: [] }) },

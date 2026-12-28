@@ -25,6 +25,7 @@ function setup(parent: { owner: string; derivatives: string }, { failLinks = 0 }
   const uploads: { attributes: { trait_type: string; value: string }[] }[] = [];
   const client = {
     provider: { getTransactionReceipt: async () => ({ execution_status: "SUCCEEDED", events: [{ from_address: MINE, keys: [hash.getSelectorFromName("IPMinted"), "0x9", "0x0"], data: [] }] }) },
+    createIntent: async (_kind: string, params: Record<string, unknown>) => { intents.push(params); return { id: "i1", requiresSignature: false, calls: [{}] }; },
     api: {
       tokens: {
         get: async () => ({ owner: parent.owner, metadata: { name: "Original", image: null, description: null, attributes: [{ trait_type: "Derivatives", value: parent.derivatives }] } }),
@@ -36,7 +37,6 @@ function setup(parent: { owner: string; derivatives: string }, { failLinks = 0 }
       },
       metadata: { upload: async (file: (typeof uploads)[number]) => { uploads.push(file); return { data: { url: "ipfs://remix" } }; }, signedUrl: async () => { throw new Error("Storage limit reached"); } },
       intents: {
-        create: async (_kind: string, params: Record<string, unknown>) => { intents.push(params); return { id: "i1", requiresSignature: false, calls: [{}] }; },
         syncTransaction: async () => ({ pending: false }),
       },
       remix: { confirmSelf: async (body: Record<string, unknown>) => { if (failLinks-- > 0) throw new Error("offline"); confirmed.push(body); return {}; } },

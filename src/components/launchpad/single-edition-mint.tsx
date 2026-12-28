@@ -80,7 +80,7 @@ export function SingleEditionMint({ aside }: { aside?: ReactNode }) {
   };
 
   const onSubmit = (values: FormValues) => {
-    create(async ({ signer, api, owner }) => {
+    create(async ({ signer, client, api, owner }) => {
       const pinned = await pinAssetMetadata(api, {
         ...values.license,
         name: values.name,
@@ -93,7 +93,8 @@ export function SingleEditionMint({ aside }: { aside?: ReactNode }) {
         templateTraits: metadataFieldsRef.current,
       });
       await runIntentCalls(signer, () =>
-        api.intents.create("mint", {
+        client.createIntent("mint", {
+          service: "mip-erc721",
           owner,
           collectionId: values.collectionId,
           recipient: owner,

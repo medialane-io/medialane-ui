@@ -84,7 +84,7 @@ export function CommentsSection({ contract, tokenId, className }: CommentsSectio
     void tx
       .run(async (signer) => {
         await runIntentCalls(signer, () =>
-          app.getClient().api.intents.create("comment", { author: signer.address, nftContract: contract, tokenId, text: body }),
+          app.getClient().createIntent("comment", { author: signer.address, nftContract: contract, tokenId, text: body }),
         );
       })
       .then((ok) => {

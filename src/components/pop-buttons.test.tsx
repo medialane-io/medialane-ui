@@ -29,10 +29,10 @@ function setup(ui: React.ReactNode, opts: { claimed?: boolean; root?: string } =
       getTransactionReceipt: async () => ({ execution_status: "SUCCEEDED", events: [] }),
       callContract: async () => [opts.claimed ? "0x1" : "0x0"],
     },
+    createIntent: async (kind: string, params: Record<string, unknown>) => { intents.push({ kind, params }); return { id: "i1", requiresSignature: false, calls: [{}] }; },
     api: {
       chainReads: { popClaimInfo: async () => ({ root: opts.root ?? "0x0", claimEndTime: 0 }) },
       intents: {
-        create: async (kind: string, params: Record<string, unknown>) => { intents.push({ kind, params }); return { id: "i1", requiresSignature: false, calls: [{}] }; },
         syncTransaction: async () => ({ pending: false }),
       },
       rewards: { config: async () => ({ actions: [], levels: [] }) },

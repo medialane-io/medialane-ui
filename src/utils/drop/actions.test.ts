@@ -9,12 +9,13 @@ const intent = { id: "i1", requiresSignature: false, calls: [{ contractAddress: 
 function deps(receiptEvents: unknown[]) {
   const sent: { method: string; body: unknown }[] = [];
   const executed: { calls: unknown; opts: unknown }[] = [];
+  const create = async (method: string, body: unknown) => {
+    sent.push({ method, body });
+    return intent;
+  };
   const api = {
     intents: {
-      create: async (method: string, body: unknown) => {
-        sent.push({ method, body });
-        return intent;
-      },
+      create,
       confirm: async () => ({}),
       syncTransaction: async () => ({ applied: 0, pending: false }),
     },
@@ -23,7 +24,7 @@ function deps(receiptEvents: unknown[]) {
     sent,
     executed,
     deps: {
-      client: { api, provider: { getTransactionReceipt: async () => ({ execution_status: "SUCCEEDED", finality_status: "ACCEPTED_ON_L2", events: receiptEvents }) } } as never,
+      client: { api, createIntent: create, provider: { getTransactionReceipt: async () => ({ execution_status: "SUCCEEDED", finality_status: "ACCEPTED_ON_L2", events: receiptEvents }) } } as never,
       signer: {
         address: "0x2",
         execute: async (calls: unknown, opts: unknown) => { executed.push({ calls, opts }); return { txHash: "0xtx" }; },
