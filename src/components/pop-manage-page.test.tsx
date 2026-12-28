@@ -20,10 +20,10 @@ function setup(owner: string) {
   const intents: { kind: string; params: Record<string, unknown> }[] = [];
   const client = {
     provider: { getTransactionReceipt: async () => ({ execution_status: "SUCCEEDED", events: [] }) },
+    createIntent: async (kind: string, params: Record<string, unknown>) => { intents.push({ kind, params }); return { id: "i1", requiresSignature: false, calls: [{}] }; },
     api: {
       collections: { get: async () => ({ contractAddress: C, name: "Meetup", owner }) },
       intents: {
-        create: async (kind: string, params: Record<string, unknown>) => { intents.push({ kind, params }); return { id: "i1", requiresSignature: false, calls: [{}] }; },
         syncTransaction: async () => ({ pending: false }),
       },
     },

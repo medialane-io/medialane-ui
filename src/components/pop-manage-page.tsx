@@ -156,7 +156,7 @@ export function PopManagePage({ contract }: { contract: string }) {
   const issue = (recipient: string) => {
     setDone(successMessages.certificateIssued(t));
     void tx.run(async (signer) => {
-      await runIntentCalls(signer, () => app.getClient().api.intents.create("pop-manage", { owner: signer.address, collection: contract, action: "issue", recipient }));
+      await runIntentCalls(signer, () => app.getClient().createIntent("pop-manage", { owner: signer.address, collection: contract, action: "issue", recipient }));
     });
   };
 
@@ -166,7 +166,7 @@ export function PopManagePage({ contract }: { contract: string }) {
     setDone(successMessages.participantsPublished({ count }, t));
     void tx
       .run(async (signer) => {
-        await runIntentCalls(signer, () => app.getClient().api.intents.create("pop-manage", { owner: signer.address, collection: contract, action: "set_allowlist_root", root: list.root }));
+        await runIntentCalls(signer, () => app.getClient().createIntent("pop-manage", { owner: signer.address, collection: contract, action: "set_allowlist_root", root: list.root }));
       })
       .then((ok) => {
         if (ok) setLinks(popClaimLinks(window.location.origin, contract, list));

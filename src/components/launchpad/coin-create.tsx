@@ -121,15 +121,15 @@ export function CoinCreate({ aside, tradeHref }: CoinCreateProps) {
     const supplyRaw = toRaw(BigInt(supply));
     const teamRaw = teamCoinsRaw(supplyRaw, teamPct);
     const buybackRaw = buybackQuoteRaw(teamRaw, priceNum, quoteToken.decimals);
-    create(async ({ signer, api, sendOnce }) => {
+    create(async ({ signer, client, api, sendOnce }) => {
 
       const { receipt: deployReceipt } = await sendOnce(coinKey, () =>
-        runIntentCalls(signer, () => api.intents.create("create-coin", { owner, name, symbol, initialSupply: supplyRaw.toString() })),
+        runIntentCalls(signer, () => client.createIntent("create-coin", { owner, name, symbol, initialSupply: supplyRaw.toString() })),
       );
       const address = parseCreatorCoinCreated(deployReceipt as CreatorCoinReceiptLike);
 
       await runIntentCalls(signer, () =>
-        api.intents.create("launch-coin", {
+        client.createIntent("launch-coin", {
           owner,
           creatorCoin: address,
           quoteToken: quoteToken.address,

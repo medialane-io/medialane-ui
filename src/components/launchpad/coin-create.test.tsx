@@ -25,9 +25,9 @@ function setup({ failLaunches = 0 } = {}) {
       getTransactionReceipt: async () => ({ execution_status: "SUCCEEDED", events: [{ from_address: factory, keys: [hash.getSelectorFromName("CreatorCoinCreated")], data: [ME, COIN] }] }),
       callContract: async () => ["0xffffffffffffffffffffffff", "0x0"],
     },
+    createIntent: async (kind: string, params: Record<string, unknown>) => { intents.push({ kind, params }); return { id: `i-${kind}`, requiresSignature: false, calls: [{ kind }] }; },
     api: {
       intents: {
-        create: async (kind: string, params: Record<string, unknown>) => { intents.push({ kind, params }); return { id: `i-${kind}`, requiresSignature: false, calls: [{ kind }] }; },
         syncTransaction: async () => ({ pending: false }),
       },
       metadata: { signedUrl: async () => { throw new Error("Storage limit reached"); } },

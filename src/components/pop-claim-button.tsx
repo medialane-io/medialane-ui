@@ -52,7 +52,7 @@ export function PopClaimButton({ collectionAddress }: { collectionAddress: strin
   const claim = () => {
     if (!proof) return;
     void tx.run(async (signer) => {
-      await runIntentCalls(signer, () => app.getClient().api.intents.create("pop-claim", { claimer: signer.address, collection: collectionAddress, proof }));
+      await runIntentCalls(signer, () => app.getClient().createIntent("pop-claim", { claimer: signer.address, collection: collectionAddress, proof }));
     });
   };
 

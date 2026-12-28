@@ -40,7 +40,7 @@ export function PopBurnButton({ collectionAddress, tokenId, onBurned }: PopBurnB
 
   const remove = () =>
     void tx.run(async (signer) => {
-      await runIntentCalls(signer, () => app.getClient().api.intents.create("pop-burn", { owner: signer.address, collection: collectionAddress, tokenId: String(tokenId) }));
+      await runIntentCalls(signer, () => app.getClient().createIntent("pop-burn", { owner: signer.address, collection: collectionAddress, tokenId: String(tokenId) }));
     });
 
   return (
