@@ -2,27 +2,26 @@
 
 import { useState } from "react";
 import { Loader2, Mail } from "lucide-react";
+import type { AccountApi } from "@medialane/sdk";
 import { AccountSection } from "../account/account-section.js";
 import { Button } from "../button.js";
 import { Input } from "../input.js";
 import { StatusPill } from "../status-pill.js";
 import { describeError } from "../../utils/describe-error.js";
-import { formatDeadline, type EmailStatus } from "../../utils/settings-status.js";
+import { formatDeadline } from "../../utils/settings-status.js";
+import { refreshSession, useSessionEmail } from "../../utils/use-session.js";
 import type { EmailCodeApi } from "../../utils/use-email-code.js";
 import { useLocale, useT } from "../../i18n/provider.js";
 import { EmailVerifyDialog } from "./email-verify-dialog.js";
 import { SettingsPage } from "./settings-shell.js";
 
 export interface EmailSettingsPageProps {
-  /** Null while the session is loading. */
-  status: EmailStatus | null;
-  changeEmail: (email: string) => Promise<void>;
-  markVerified: () => Promise<void> | void;
-  codeApi: () => EmailCodeApi;
+  api: () => Pick<AccountApi, "changeMyEmail"> & EmailCodeApi;
 }
 
 /** Settings > Email. */
-export function EmailSettingsPage({ status, changeEmail, markVerified, codeApi }: EmailSettingsPageProps) {
+export function EmailSettingsPage({ api }: EmailSettingsPageProps) {
+  const status = useSessionEmail();
   const t = useT();
   const locale = useLocale();
   const [dialogOpen, setDialogOpen] = useState(false);
@@ -38,7 +37,8 @@ export function EmailSettingsPage({ status, changeEmail, markVerified, codeApi }
     setChangeStatus("saving");
     setChangeError(null);
     try {
-      await changeEmail(email);
+      await api().changeMyEmail(email);
+      await refreshSession();
       setEditOpen(false);
       setInput("");
       setChangeStatus("idle");
@@ -140,8 +140,8 @@ export function EmailSettingsPage({ status, changeEmail, markVerified, codeApi }
           open={dialogOpen}
           onOpenChange={setDialogOpen}
           email={status.email}
-          onVerified={markVerified}
-          codeApi={codeApi}
+          onVerified={async () => void (await refreshSession())}
+          codeApi={api}
           codeSent={codeSent}
         />
       ) : null}

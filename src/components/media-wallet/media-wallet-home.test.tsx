@@ -10,6 +10,7 @@ const { MediaWalletAppContext } = await import("./types.js");
 const { MedialaneAppProvider } = await import("../medialane-app.js");
 import { getTokenBySymbol } from "@medialane/sdk";
 import type { MediaWalletAppProps } from "./types.js";
+import { SignedIn, TEST_WALLET, testOwner, testSession, testWallet } from "../../test-wallet.js";
 import type { MedialaneApp } from "../medialane-app.js";
 
 afterEach(() => {
@@ -20,10 +21,8 @@ afterEach(() => {
 
 const app = (over: Partial<MediaWalletAppProps>): MediaWalletAppProps =>
   ({
-    useWalletSession: () => ({ address: "0x36a8000000000000000000000000000000000020d2", hasWallet: true, isDeployed: true, signer: null }),
+    wallet: testWallet().wallet,
     resolveImage: () => null,
-    useAccountEmail: () => null,
-    useEmailStatus: () => null,
     emailBanner: { href: "/verify", text: () => "" },
     ...over,
   }) as unknown as MediaWalletAppProps;
@@ -43,28 +42,28 @@ const medialaneApp = {
   onRequireWallet: () => {},
 } as unknown as MedialaneApp;
 
-const renderHome = (props: MediaWalletAppProps) =>
+const renderHome = (props: MediaWalletAppProps, session = testSession()) =>
   render(
-    <MedialaneAppProvider value={medialaneApp}>
-      <MediaWalletAppContext.Provider value={props}>
-        <MediaWalletHome onNavigate={() => {}} onClose={() => {}} />
-      </MediaWalletAppContext.Provider>
-    </MedialaneAppProvider>,
+    <SignedIn session={session} deployed>
+      <MedialaneAppProvider value={medialaneApp}>
+        <MediaWalletAppContext.Provider value={props}>
+          <MediaWalletHome onNavigate={() => {}} onClose={() => {}} />
+        </MediaWalletAppContext.Provider>
+      </MedialaneAppProvider>
+    </SignedIn>,
   );
 
 test("the email banner uses the app's link and text", () => {
   const { getByText } = renderHome(
-    app({
-      useEmailStatus: () => ({ email: "me@example.com", emailVerified: false, deadline: "2026-10-20" }),
-      emailBanner: { href: "/settings/email", text: (deadline) => `Verify by ${deadline}` },
-    }),
+    app({ emailBanner: { href: "/settings/email", text: (deadline) => `Verify by ${deadline}` } }),
+    testSession({ emailDeadline: "2026-10-20" }),
   );
   expect(getByText("Verify by 2026-10-20").closest("a")?.getAttribute("href")).toBe("/settings/email");
 });
 
 test("no email banner once the email is verified", () => {
   const { queryByText } = renderHome(
-    app({ useEmailStatus: () => ({ email: "me@example.com", emailVerified: true }), emailBanner: { href: "/verify", text: () => "Verify soon" } }),
+    app({ emailBanner: { href: "/verify", text: () => "Verify soon" } }),
   );
   expect(queryByText("Verify soon")).toBeNull();
 });
@@ -84,7 +83,8 @@ test("without minted NFTs the NFTs title is not shown", async () => {
 test("the Creator Launchpad card comes after the NFTs", async () => {
   ownedTokens = [{ contractAddress: "0xabc", tokenId: "1", metadata: { name: "One", image: null, ipType: null } }];
   const { getByText } = renderHome(
-    app({ useWalletSession: () => ({ address: "0x36a8000000000000000000000000000000000030e3", hasWallet: true, isDeployed: true, signer: null }) } as never),
+    app({ wallet: testWallet({ stored: testOwner("0x36a8000000000000000000000000000000000030e3") }).wallet }),
+    testSession({ walletAddress: "0x36a8000000000000000000000000000000000030e3" }),
   );
   await waitFor(() => expect(getByText("NFTs")).toBeTruthy());
   const nfts = getByText("NFTs");
@@ -101,15 +101,17 @@ test("Fund your account is a soft button, not a filled one", () => {
 
 const renderFundAccount = (props: MediaWalletAppProps) =>
   render(
-    <MedialaneAppProvider value={medialaneApp}>
-      <MediaWalletAppContext.Provider value={props}>
-        <div id="media-wallet-canvas" />
-        <MediaWalletHome onNavigate={() => {}} onClose={() => {}} autoOpenFundAccount />
-      </MediaWalletAppContext.Provider>
-    </MedialaneAppProvider>,
+    <SignedIn deployed>
+      <MedialaneAppProvider value={medialaneApp}>
+        <MediaWalletAppContext.Provider value={props}>
+          <div id="media-wallet-canvas" />
+          <MediaWalletHome onNavigate={() => {}} onClose={() => {}} autoOpenFundAccount />
+        </MediaWalletAppContext.Provider>
+      </MedialaneAppProvider>
+    </SignedIn>,
   );
 
-const ADDRESS = "0x36a8000000000000000000000000000000000020d2";
+const ADDRESS = TEST_WALLET;
 
 test("Fund your account lists each funding option the app enables, each opening in a new tab", async () => {
   const { findByText, getByText } = renderFundAccount(
@@ -172,7 +174,8 @@ test("the exchange and transfer guides open in the panel, and Back returns to th
 test("an account that holds only USDC can send it", async () => {
   heldToken = getTokenBySymbol("USDC")!.address;
   const { findByText } = renderHome(
-    app({ useWalletSession: () => ({ address: "0x36a8000000000000000000000000000000000040f4", hasWallet: true, isDeployed: true, signer: null }) } as never),
+    app({ wallet: testWallet({ stored: testOwner("0x36a8000000000000000000000000000000000040f4") }).wallet }),
+    testSession({ walletAddress: "0x36a8000000000000000000000000000000000040f4" }),
   );
   expect((await findByText("Send")).closest("button")?.disabled).toBe(false);
 });

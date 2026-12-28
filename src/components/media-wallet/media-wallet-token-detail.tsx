@@ -13,6 +13,7 @@ import { SectionHeader } from "./section-header.js";
 import { WalletActivityIcon } from "./wallet-activity-icon.js";
 import { useUsdPrices, usdPriceFor } from "../../utils/use-usd-prices.js";
 import type { WalletToken } from "../../utils/media-wallet/wallet-tokens.js";
+import { useWalletSession } from "../../utils/use-wallet-session.js";
 import { useMediaWalletApp, type MediaWalletView } from "./types.js";
 import { useMedialaneApp } from "../medialane-app.js";
 import { useT } from "../../i18n/provider.js";
@@ -25,8 +26,8 @@ export function MediaWalletTokenDetail({
   onNavigate: (view: MediaWalletView) => void;
 }) {
   const t = useT();
-  const { useWalletSession, explorerUrl } = useMediaWalletApp();
-  const { address: walletAddress } = useWalletSession();
+  const { wallet, explorerUrl } = useMediaWalletApp();
+  const { address: walletAddress } = useWalletSession(wallet);
   const { rawBalance: bal } = useErc20Balance(token.address, walletAddress);
   const usdPrices = useUsdPrices();
   const price = usdPriceFor(usdPrices, token.symbol) ?? null;

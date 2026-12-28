@@ -64,5 +64,8 @@ export function createAppWallet(config: AppWalletConfig) {
     deployProxyUrl: config.deployProxyUrl ?? APP_WALLET_DEFAULTS.deployProxyUrl,
   });
 
-  return { ownerStore, passkeyOwner, walletConsent, mediaWallet };
+  return { ownerStore, passkeyOwner, walletConsent, mediaWallet, getClient: config.getClient };
 }
+
+/** An app's Media Wallet: where its key is saved, how it is unlocked, and the API client it uses. */
+export type AppWallet = ReturnType<typeof createAppWallet>;

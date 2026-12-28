@@ -11,6 +11,8 @@ const { useWalletSecurity } = await import("../../utils/use-wallet-security.js")
 beforeEach(() => localStorage.clear());
 afterEach(() => cleanup());
 
+const { SignedIn, testSession } = await import("../../test-wallet.js");
+
 const ADDRESS = "0x" + "ab".repeat(31);
 const sealed = { address: ADDRESS, ownerPubKey: "0x1" } as never;
 const loadSealed = () => sealed;
@@ -119,8 +121,12 @@ test("showing the recovery key counts as a way to recover from then on", async (
 test("changing the email saves it and asks for the code already sent", async () => {
   const changed: string[] = [];
   const requested: string[] = [];
-  const codeApi = () => ({ requestEmailCode: async (to: string) => { requested.push(to); }, verifyEmailCode: async () => {} }) as never;
-  render(<EmailSettingsPage status={{ email: "a@b.co", verified: true }} changeEmail={async (email) => { changed.push(email); }} markVerified={() => {}} codeApi={codeApi} />);
+  const api = () => ({
+    changeMyEmail: async (email: string) => { changed.push(email); },
+    requestEmailCode: async (to: string) => { requested.push(to); },
+    verifyEmailCode: async () => {},
+  }) as never;
+  render(<SignedIn session={testSession({ email: "a@b.co" })}><EmailSettingsPage api={api} /></SignedIn>);
   fireEvent.click(screen.getByRole("button", { name: "Change email" }));
   fireEvent.change(screen.getByPlaceholderText("name@example.com"), { target: { value: "new@b.co" } });
   await act(async () => { fireEvent.click(screen.getByRole("button", { name: "Save" })); });

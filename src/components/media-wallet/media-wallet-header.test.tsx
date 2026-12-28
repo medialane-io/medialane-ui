@@ -7,16 +7,20 @@ mock.module("next/image", () => ({
 const { cleanup, render } = await import("@testing-library/react");
 const { MediaWalletHeader } = await import("./media-wallet-header.js");
 const { MediaWalletAppContext } = await import("./types.js");
+import type { ApiSession } from "@medialane/sdk";
 import type { MediaWalletAppProps } from "./types.js";
+import { SignedIn, testSession } from "../../test-wallet.js";
 
 afterEach(() => cleanup());
 
 const ADDRESS = "0x36a8000000000000000000000000000000000020d2";
-const renderHeader = (app: Partial<MediaWalletAppProps>) =>
+const renderHeader = (app: Partial<MediaWalletAppProps>, session: ApiSession | null = null) =>
   render(
-    <MediaWalletAppContext.Provider value={{ useAccountEmail: () => null, ...app } as MediaWalletAppProps}>
-      <MediaWalletHeader address={ADDRESS} onNavigate={() => {}} />
-    </MediaWalletAppContext.Provider>,
+    <SignedIn session={session}>
+      <MediaWalletAppContext.Provider value={app as MediaWalletAppProps}>
+        <MediaWalletHeader address={ADDRESS} onNavigate={() => {}} />
+      </MediaWalletAppContext.Provider>
+    </SignedIn>,
   );
 
 test("without an identity it shows the wallet icon and the short address", () => {
@@ -38,7 +42,7 @@ test("with an identity it shows the app's avatar, headline and badge", () => {
 });
 
 test("shows the account email when there is one", () => {
-  const { getByText } = renderHeader({ useAccountEmail: () => "me@example.com" });
+  const { getByText } = renderHeader({}, testSession({ email: "me@example.com" }));
   expect(getByText("me@example.com")).toBeTruthy();
 });
 

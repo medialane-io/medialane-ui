@@ -7,15 +7,16 @@ import { short } from "../../utils/media-wallet/wallet-format.js";
 import { MediaWalletIcon } from "../media-wallet-icon.js";
 import { CopyIcon } from "./copy-icon.js";
 import { useMediaWalletApp, type MediaWalletHeaderIdentity } from "./types.js";
+import { useSessionEmail } from "../../utils/use-session.js";
 import { useT } from "../../i18n/provider.js";
 
 const noIdentity = (): MediaWalletHeaderIdentity => ({});
 
 export function MediaWalletHeader({ address, onNavigate }: { address: string; onNavigate: () => void }) {
   const t = useT();
-  const { useHeaderIdentity = noIdentity, useAccountEmail } = useMediaWalletApp();
+  const { useHeaderIdentity = noIdentity } = useMediaWalletApp();
   const headerIdentity = useHeaderIdentity(address);
-  const accountEmail = useAccountEmail();
+  const accountEmail = useSessionEmail()?.email;
   const [copied, setCopied] = useState(false);
   const avatarUrl = headerIdentity?.avatarUrl ?? null;
 

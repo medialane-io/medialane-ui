@@ -14,6 +14,8 @@ import { ActionModal, BusyOverlay } from "./action-modal.js";
 import { CurrencySheet } from "./currency-sheet.js";
 import { WALLET_TOKENS, type WalletToken } from "../../utils/media-wallet/wallet-tokens.js";
 import { SuccessDialog } from "./success-dialog.js";
+import { useWalletSession } from "../../utils/use-wallet-session.js";
+import { useWalletWrite } from "../../utils/use-wallet-write.js";
 import { useMediaWalletApp, type MediaWalletView } from "./types.js";
 import { shortenAddress } from "../../utils/address.js";
 import { sendToken } from "../../utils/send-token.js";
@@ -51,10 +53,10 @@ export function MediaWalletSend({
   onDone: () => void;
 }) {
   const t = useT();
-  const { useWalletSession, useWriteAction } = useMediaWalletApp();
+  const { wallet } = useMediaWalletApp();
   const { getClient } = useMedialaneApp();
-  const { address } = useWalletSession();
-  const { run, status, reset, error } = useWriteAction();
+  const { address } = useWalletSession(wallet);
+  const { run, status, reset, error } = useWalletWrite(wallet);
 
   const [currency, setCurrency] = useState<WalletToken>(initialToken ?? WALLET_TOKENS[0]);
   const [pickerOpen, setPickerOpen] = useState(false);

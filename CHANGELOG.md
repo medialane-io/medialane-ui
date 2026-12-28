@@ -1,5 +1,24 @@
 # Changelog
 
+## [0.475.0] — 2026-12-28
+
+### Added
+
+- `useWalletSession(wallet)`: the signed-in account's Media Wallet on this browser, with its signer and status. A saved key is used only when it belongs to the account's wallet and is still on it.
+- `useWalletWrite(wallet)`: signs and sends with that wallet, and succeeds once the transaction went through onchain.
+- `useWalletAdapter(wallet)`: the wallet part of `MedialaneAppProvider`'s value.
+- `useSessionEmail`, `checkWalletStep` and `refreshWalletStep`.
+- `createAppWallet` also returns `getClient`; its result is the new type `AppWallet`.
+
+### Changed
+
+- `MediaWalletOverlay` takes the `AppWallet` as `wallet` and reads the session, email and wallet itself.
+- `EmailSettingsPage` only takes `api`.
+
+### Removed
+
+- `MediaWalletOverlay`'s `useWalletSession`, `useWriteAction`, `useAccountEmail` and `useEmailStatus`, and the types `MediaWalletSession` and `WalletWriteAction`.
+
 ## [0.474.0] — 2026-12-28
 
 ### Added
