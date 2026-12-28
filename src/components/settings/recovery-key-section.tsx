@@ -1,21 +1,19 @@
 "use client";
 
 import { KeyRound } from "lucide-react";
-import type { SealedOwner } from "@medialane/sdk/starknet";
 import { AccountSection } from "../account/account-section.js";
-import type { LoadSealedOwner } from "../account/wallet-types.js";
+import type { AppWallet } from "../../utils/app-wallet.js";
 import { ExportKeySection } from "../wallet/export-key-section.js";
 import { saveRecoveryKeySaved } from "../../utils/recovery-state.js";
 import { useT } from "../../i18n/provider.js";
 
 export interface RecoveryKeySectionProps {
-  loadSealed: LoadSealedOwner;
-  unlock: (sealed: SealedOwner) => Promise<string>;
+  wallet: AppWallet;
   className?: string;
 }
 
 /** Shows the recovery key, and remembers on this browser that it has been shown. */
-export function RecoveryKeySection({ loadSealed, unlock, className }: RecoveryKeySectionProps) {
+export function RecoveryKeySection({ wallet, className }: RecoveryKeySectionProps) {
   const t = useT();
   return (
     <AccountSection
@@ -25,9 +23,9 @@ export function RecoveryKeySection({ loadSealed, unlock, className }: RecoveryKe
       className={className}
     >
       <ExportKeySection
-        loadSealed={loadSealed}
+        loadSealed={wallet.ownerStore.load}
         unlock={async (sealed) => {
-          const key = await unlock(sealed);
+          const key = await wallet.passkeyOwner.unlockOwnerKey(sealed);
           saveRecoveryKeySaved(sealed.address);
           return key;
         }}

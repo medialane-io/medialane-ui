@@ -1,4 +1,6 @@
 import { afterEach, beforeEach, expect, mock, test } from "bun:test";
+import type { ReactNode } from "react";
+import type { AppWallet } from "../../utils/app-wallet.js";
 
 mock.module("next/navigation", () => ({ useSearchParams: () => new URLSearchParams(), usePathname: () => "/settings", useRouter: () => ({ push: () => {} }) }));
 
@@ -6,34 +8,30 @@ const { act, cleanup, fireEvent, render, screen, waitFor } = await import("@test
 const { EmailSettingsPage } = await import("./email-settings-page.js");
 const { RecoverySettingsPage } = await import("./recovery-settings-page.js");
 const { WalletSettingsPage } = await import("./wallet-settings-page.js");
-const { useWalletSecurity } = await import("../../utils/use-wallet-security.js");
+
+const { useWalletSession } = await import("../../utils/use-wallet-session.js");
 
 beforeEach(() => localStorage.clear());
 afterEach(() => cleanup());
 
-const { SignedIn, testSession } = await import("../../test-wallet.js");
+const { SignedIn, testOwner, testSession, testWallet } = await import("../../test-wallet.js");
 
-const ADDRESS = "0x" + "ab".repeat(31);
-const sealed = { address: ADDRESS, ownerPubKey: "0x1" } as never;
-const loadSealed = () => sealed;
-const unlock = async () => "0x" + "12".repeat(16);
 const off = { enabled: false, state: "none", readyAt: null, securityPeriod: null, newOwnerGuid: null, guardianPubkey: "0x9" };
-
-const quiet = { getGuardians: async () => [], getEscape: async () => null };
+const Open = ({ children }: { children: ReactNode }) => <>{children}</>;
 
 function recovery(first: object | "down", chain: object = {}) {
   let status: unknown = first;
   const guardians: string[] = [];
   const cancelled: string[] = [];
-  const api = { account: { walletRecovery: async () => { if (status === "down") throw new Error("down"); return status; } } } as never;
-  const wallet = {
-    ...quiet,
-    ...chain,
-    setFirstGuardian: async (_: unknown, key: string) => { guardians.push(key); status = { ...off, enabled: true }; },
-    cancelEscape: async () => { cancelled.push("cancel"); status = { ...off, enabled: true }; },
-  } as never;
-  const getApi = () => api;
-  render(<RecoverySettingsPage address={ADDRESS} api={getApi} wallet={wallet} loadSealed={loadSealed} unlock={unlock} recoverWithKey={<button type="button">Enter recovery key</button>} />);
+  const { wallet } = testWallet({
+    accountApi: { walletRecovery: async () => { if (status === "down") throw new Error("down"); return status; } },
+    media: {
+      setFirstGuardian: async (_: unknown, key: string) => { guardians.push(key); status = { ...off, enabled: true }; },
+      cancelEscape: async () => { cancelled.push("cancel"); status = { ...off, enabled: true }; },
+      ...chain,
+    },
+  });
+  render(<SignedIn deployed><RecoverySettingsPage wallet={wallet} gate={Open} /></SignedIn>);
   return { guardians, cancelled };
 }
 
@@ -93,12 +91,12 @@ test("when the service cannot be reached the card says so, still warns from the 
   expect(screen.getByRole("button", { name: "Try again" })).toBeTruthy();
 });
 
-function Wallet({ wallet }: { wallet: never }) {
-  const security = useWalletSecurity(ADDRESS, wallet);
-  return <WalletSettingsPage address={ADDRESS} isDeployed explorerUrl="https://explorer.example" security={security} loadSealed={loadSealed} unlock={unlock} />;
-}
+const Wallet = ({ wallet }: { wallet: AppWallet }) => (
+  <SignedIn deployed><WalletSettingsPage wallet={wallet} explorerUrl="https://explorer.example" /></SignedIn>
+);
 
-const chain = (owners: number, guardians: number) => ({ getOwners: async () => Array(owners).fill({}), getGuardians: async () => Array(guardians).fill({}) }) as never;
+const chain = (owners: number, guardians: number) =>
+  testWallet({ media: { getOwners: async () => Array(owners).fill({}), getGuardians: async () => Array(guardians).fill({}) } }).wallet;
 
 test("the wallet page reads recovery from the chain", async () => {
   render(<Wallet wallet={chain(1, 0)} />);
@@ -133,4 +131,15 @@ test("changing the email saves it and asks for the code already sent", async () 
   expect(await screen.findByText("Verify the email")).toBeTruthy();
   expect(changed).toEqual(["new@b.co"]);
   expect(requested).toEqual([]);
+});
+
+test("the switch dialog stays open when the switched key closes the sign-in gate", async () => {
+  const { wallet, save } = testWallet({ accountApi: { walletRecovery: async () => off } });
+  const Gate = ({ children }: { children: ReactNode }) => (useWalletSession(wallet).hasWallet ? <>{children}</> : <p>gate closed</p>);
+  render(<SignedIn deployed><RecoverySettingsPage wallet={wallet} gate={Gate} /></SignedIn>);
+  fireEvent.click(await screen.findByRole("button", { name: "Enter recovery key" }));
+  expect(await screen.findByRole("dialog")).toBeTruthy();
+  await act(async () => save(testOwner("0x123")));
+  expect(screen.getByText("gate closed")).toBeTruthy();
+  expect(screen.getByRole("dialog")).toBeTruthy();
 });
