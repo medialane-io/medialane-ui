@@ -7,7 +7,7 @@ import { Label } from "../../label.js";
 import { Textarea } from "../../textarea.js";
 import { ToggleGroup } from "../../create-form-primitives.js";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../../select.js";
-import { AI_POLICIES, DERIVATIVES_OPTIONS, LICENSE_TYPES } from "../../../data/ip.js";
+import { LicenseFields } from "../../license-fields.js";
 import type { DropDraft, DropDraftErrors } from "../../../utils/drop/draft.js";
 import { collectorPriceLine, type SaleDraft } from "../../../utils/drop/sale.js";
 import { parseAllowlist } from "../../../utils/drop/allowlist.js";
@@ -115,34 +115,14 @@ export function TimingFields({ draft, setDraft, errors }: FieldsProps) {
   );
 }
 
-export function LicenseFields({ draft, setDraft }: Omit<FieldsProps, "errors">) {
+export function DropLicenseFields({ draft, setDraft }: Omit<FieldsProps, "errors">) {
   const t = useT();
   const license = draft.license;
-  const set = (patch: Partial<typeof license>) => setDraft({ license: { ...license, ...patch } });
-  const def = LICENSE_TYPES.find((l) => l.value === license.licenseType);
   return (
     <>
-      <Field label={t("License")}>
-        <Select value={license.licenseType} onValueChange={(v) => {
-          const next = LICENSE_TYPES.find((l) => l.value === v);
-          set(next ? { licenseType: v, commercialUse: next.commercialUse, derivatives: next.derivatives, attribution: next.attribution } : { licenseType: v });
-        }}>
-          <SelectTrigger><SelectValue /></SelectTrigger>
-          <SelectContent>{LICENSE_TYPES.map((l) => <SelectItem key={l.value} value={l.value}>{t(l.label)}</SelectItem>)}</SelectContent>
-        </Select>
-        {def && <p className="text-xs text-muted-foreground">{t(def.description)}</p>}
-      </Field>
-      <Field label={t("Commercial use")}>
-        <ToggleGroup tone="neutral" value={license.commercialUse} options={["Yes", "No"]} onChange={(v) => set({ commercialUse: v })} />
-      </Field>
-      <Field label={t("Derivatives")}>
-        <ToggleGroup tone="neutral" value={license.derivatives} options={DERIVATIVES_OPTIONS} onChange={(v) => set({ derivatives: v })} />
-      </Field>
-      <Field label={t("AI & data mining")}>
-        <ToggleGroup tone="neutral" value={license.aiPolicy} options={AI_POLICIES} onChange={(v) => set({ aiPolicy: v })} />
-      </Field>
+      <LicenseFields tone="neutral" value={license} onChange={(terms) => setDraft({ license: { ...license, ...terms } })} />
       <Field label={t("Content type")}>
-        <Select value={license.ipType} onValueChange={(v) => set({ ipType: v })}>
+        <Select value={license.ipType} onValueChange={(ipType) => setDraft({ license: { ...license, ipType } })}>
           <SelectTrigger><SelectValue /></SelectTrigger>
           <IpTypeOptions />
         </Select>

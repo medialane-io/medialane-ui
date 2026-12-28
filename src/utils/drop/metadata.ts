@@ -1,15 +1,16 @@
-import { buildAssetMetadata, type BuildAssetMetadataInput } from "@medialane/sdk";
+import { buildAssetMetadata } from "@medialane/sdk";
 import type { DraftTrait } from "./draft.js";
+import type { LicenseTerms } from "../license-terms.js";
 
 export const MAX_DROP_SUPPLY = 2000;
 export const MAX_DROP_METADATA_BYTES = 5 * 1024 * 1024;
 
 export type DropKind = "edition" | "collection";
 
-export type DropLicense = Record<
-  keyof Pick<BuildAssetMetadataInput, "ipType" | "licenseType" | "commercialUse" | "derivatives" | "attribution" | "geographicScope" | "aiPolicy" | "royalty">,
-  string
->;
+export interface DropLicense extends LicenseTerms {
+  ipType: string;
+  royalty: string;
+}
 
 export interface DropMetadataInput {
   name: string;

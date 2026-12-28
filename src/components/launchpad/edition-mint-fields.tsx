@@ -2,21 +2,19 @@
 
 import { useState } from "react";
 import type { UseFormReturn } from "react-hook-form";
-import { ChevronDown, Layers, ShieldCheck, Sparkles } from "lucide-react";
+import { Layers, ShieldCheck, Sparkles } from "lucide-react";
 import { ImageUploadField } from "../image-upload-field.js";
 import type { FileUpload } from "../../utils/use-file-upload.js";
 import { Button } from "../button.js";
 import { Input } from "../input.js";
 import { Textarea } from "../textarea.js";
-import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "../collapsible.js";
 import { CollapsibleSection } from "../collapsible-section.js";
 import { FormControl, FormField, FormItem, FormLabel, FormMessage } from "../form.js";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../select.js";
+import { Select, SelectTrigger, SelectValue } from "../select.js";
 import { FadeIn } from "../motion-primitives.js";
 import { IPTypeFields, type MetadataField } from "../ip-type-fields.js";
-import { ToggleGroup } from "../create-form-primitives.js";
-import { AI_POLICIES, DERIVATIVES_OPTIONS, LICENSE_TYPES, type IPType } from "../../data/ip.js";
-import { cn } from "../../utils/cn.js";
+import { LicenseFields, RoyaltyInput } from "../license-fields.js";
+import type { IPType } from "../../data/ip.js";
 import type { EditionMintValues } from "./edition-mint-schema.js";
 import { IpTypeOptions } from "../ip-type-options.js";
 import { useT } from "../../i18n/provider.js";
@@ -40,18 +38,7 @@ export function EditionMintFields({
 }: EditionMintFieldsProps) {
   const t = useT();
   const [licensingOpen, setLicensingOpen] = useState(false);
-  const [advancedOpen, setAdvancedOpen] = useState(false);
   const [ipTypeOpen, setIpTypeOpen] = useState(false);
-
-  const handleLicenseChange = (value: string) => {
-    form.setValue("licenseType", value);
-    const preset = LICENSE_TYPES.find((license) => license.value === value);
-    if (preset) {
-      form.setValue("commercialUse", preset.commercialUse);
-      form.setValue("derivatives", preset.derivatives);
-      form.setValue("attribution", preset.attribution);
-    }
-  };
 
   return (
     <div className="space-y-5">
@@ -126,94 +113,19 @@ export function EditionMintFields({
           icon={<ShieldCheck className="h-4 w-4 text-primary" />}
           label={t("License terms")}
         >
-                <FormField control={form.control} name="licenseType" render={({ field }) => (
+          <FormField control={form.control} name="license" render={({ field }) => (
+            <LicenseFields value={field.value} onChange={field.onChange}
+              advanced={
+                <FormField control={form.control} name="royalty" render={({ field: royalty }) => (
                   <FormItem>
-                    <FormLabel>{t("License")}</FormLabel>
-                    <Select value={field.value} onValueChange={handleLicenseChange}>
-                      <FormControl>
-                        <SelectTrigger><SelectValue /></SelectTrigger>
-                      </FormControl>
-                      <SelectContent>
-                        {LICENSE_TYPES.map((license) => (
-                          <SelectItem key={license.value} value={license.value}>{t(license.label)}</SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                    {(() => {
-                      const preset = LICENSE_TYPES.find((license) => license.value === field.value);
-                      return preset ? <p className="text-xs text-muted-foreground mt-1">{t(preset.description)}</p> : null;
-                    })()}
+                    <FormLabel>{t("Royalty % (0–50)")}</FormLabel>
+                    <FormControl><RoyaltyInput value={royalty.value} onChange={royalty.onChange} /></FormControl>
                     <FormMessage />
                   </FormItem>
                 )} />
-
-                <FormField control={form.control} name="commercialUse" render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>{t("Commercial use")}</FormLabel>
-                    <ToggleGroup value={field.value} options={["Yes", "No"]} onChange={field.onChange} />
-                  </FormItem>
-                )} />
-
-                <FormField control={form.control} name="derivatives" render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>{t("Derivatives")}</FormLabel>
-                    <ToggleGroup value={field.value} options={DERIVATIVES_OPTIONS} onChange={field.onChange} />
-                  </FormItem>
-                )} />
-
-                <FormField control={form.control} name="attribution" render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>{t("Attribution")}</FormLabel>
-                    <ToggleGroup value={field.value} options={["Required", "Not Required"]} onChange={field.onChange} />
-                  </FormItem>
-                )} />
-
-                <Collapsible open={advancedOpen} onOpenChange={setAdvancedOpen}>
-                  <CollapsibleTrigger asChild>
-                    <button
-                      type="button"
-                      className="flex items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground transition-colors"
-                    >
-                      <ChevronDown className={cn("h-3.5 w-3.5 transition-transform", advancedOpen && "rotate-180")} />
-                      {t("Advanced options")}
-                    </button>
-                  </CollapsibleTrigger>
-                  <CollapsibleContent className="space-y-4 pt-3">
-                    <FormField control={form.control} name="geographicScope" render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>{t("Territory")}</FormLabel>
-                        <FormControl>
-                          <Input placeholder={t("Worldwide")} {...field} />
-                        </FormControl>
-                      </FormItem>
-                    )} />
-
-                    <FormField control={form.control} name="aiPolicy" render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>{t("AI & data mining")}</FormLabel>
-                        <ToggleGroup value={field.value} options={AI_POLICIES} onChange={field.onChange} />
-                      </FormItem>
-                    )} />
-
-                    <FormField control={form.control} name="royalty" render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>{t("Royalty % (0–50)")}</FormLabel>
-                        <FormControl>
-                          <Input
-                            type="number"
-                            min={0}
-                            max={50}
-                            step={0.5}
-                            placeholder="0"
-                            {...field}
-                            onChange={(event) => field.onChange(parseFloat(event.target.value) || 0)}
-                          />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )} />
-                  </CollapsibleContent>
-                </Collapsible>
+              }
+            />
+          )} />
         </CollapsibleSection>
       </FadeIn>
 

@@ -2,6 +2,7 @@ import { RESERVED_TRAITS } from "@medialane/sdk";
 import { isPositiveInteger } from "../launchpad-rules.js";
 import { suggestLaunchpadSymbol } from "../launchpad-defaults.js";
 import { parseAllowlist } from "./allowlist.js";
+import { DEFAULT_LICENSE } from "../license-terms.js";
 import { MAX_DROP_SUPPLY, type DropLicense } from "./metadata.js";
 import { EMPTY_SALE, validateSale, type SaleDraft, type SaleErrors } from "./sale.js";
 import { formatNumber } from "../../i18n/format.js";
@@ -42,8 +43,7 @@ export const EMPTY_DRAFT: DropDraft = {
   listOnly: false,
   allowlist: "",
   license: {
-    ipType: "Art", licenseType: "CC BY-SA", commercialUse: "Yes", derivatives: "Share-Alike",
-    attribution: "Required", geographicScope: "Worldwide", aiPolicy: "Allowed", royalty: "0",
+    ...DEFAULT_LICENSE, ipType: "Art", royalty: "0",
   },
   gated: { enabled: false, title: "", url: "", type: "" },
 };

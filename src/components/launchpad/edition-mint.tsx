@@ -25,6 +25,7 @@ import { pinAssetMetadata, uploadFileToIpfs } from "../../utils/ipfs-upload.js";
 import { useTransaction } from "../../utils/use-transaction.js";
 import { useImageUpload } from "../../utils/use-image-upload.js";
 import { invalidatePortfolioCache } from "../../utils/portfolio-cache.js";
+import { DEFAULT_LICENSE, royaltyBps } from "../../utils/license-terms.js";
 import { useT } from "../../i18n/provider.js";
 import { msg } from "../../i18n/translate.js";
 
@@ -35,12 +36,7 @@ const DEFAULTS: EditionMintValues = {
   description: "",
   external_url: "",
   ipType: "NFT",
-  licenseType: "CC BY-SA",
-  commercialUse: "Yes",
-  derivatives: "Share-Alike",
-  attribution: "Required",
-  geographicScope: "Worldwide",
-  aiPolicy: "Allowed",
+  license: DEFAULT_LICENSE,
   royalty: 0,
 };
 
@@ -106,17 +102,12 @@ export function EditionMint({ contract: rawContract, aside }: { contract: string
       await app.ensureSignedIn?.();
       const api = app.getClient().api;
       const pinned = await pinAssetMetadata(api, {
+        ...values.license,
         name: values.name,
         description: values.description ?? "",
         imageUri: upload.uri,
         externalUrl: values.external_url,
         ipType: values.ipType,
-        licenseType: values.licenseType,
-        commercialUse: values.commercialUse,
-        derivatives: values.derivatives,
-        attribution: values.attribution,
-        geographicScope: values.geographicScope,
-        aiPolicy: values.aiPolicy,
         royalty: String(values.royalty),
         creator: walletAddress,
         templateTraits: metadataFieldsRef.current.filter((f) => f.traitType.trim() && f.value.trim()).map((f) => ({ traitType: f.traitType.trim(), value: f.value.trim() })),
@@ -128,7 +119,7 @@ export function EditionMint({ contract: rawContract, aside }: { contract: string
           collectionContract: collectionAddress,
           tokenUri: pinned.uri,
           value: values.value,
-          royaltyBps: Math.round(values.royalty * 100),
+          royaltyBps: royaltyBps(values.royalty),
         }),
       );
       invalidatePortfolioCache(walletAddress);
