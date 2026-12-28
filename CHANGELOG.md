@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.476.0] — 2026-12-28
+
+### Added
+
+- `NewBrowserWallet`: the ways forward for someone signed in on a browser without their wallet's key: recovery key, link by email, new wallet, another email, support.
+- `RecoveryKeyRestore`: opens the signed-in account's wallet on this browser with its recovery key.
+
+### Changed
+
+- `RecoverySettingsPage` takes `wallet` and the app's sign-in `gate`, and includes switching to another wallet with its recovery key.
+- `WalletSettingsPage` and `DevicesSettingsPage` take the `AppWallet` as `wallet` and read the address, key and status themselves.
+- A recovery key that is incomplete, does not open a wallet, or cannot be checked now says which.
+
 ## [0.475.0] — 2026-12-28
 
 ### Added

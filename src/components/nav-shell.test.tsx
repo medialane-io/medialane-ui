@@ -11,7 +11,7 @@ test("the account sheet shows its content once opened and closes on Escape", asy
   act(() => useNavAccountSheet().open());
   expect(await view.findByText("account panel")).toBeTruthy();
   act(() => { fireEvent.keyDown(document, { key: "Escape" }); });
-  await waitFor(() => expect(view.queryByText("account panel")).toBeNull());
+  await waitFor(() => expect(!!view.queryByText("account panel")).toBe(false));
 });
 
 test("the nav shell module does not import the animation library statically", async () => {

@@ -20,7 +20,7 @@ type RecoveryApi = Parameters<typeof turnOnRecovery>[0];
 
 export interface RecoveryByEmailSectionProps {
   address: string;
-  api: () => RecoveryApi;
+  getClient: () => { api: RecoveryApi };
   wallet: Parameters<typeof turnOnRecovery>[1] & Pick<MediaWallet, "cancelEscape" | "getGuardians" | "getEscape">;
   loadSealed: LoadSealedOwner;
 }
@@ -34,7 +34,7 @@ const isReplacingKey = (escape: EscapeInfo | null) =>
  * A wallet can have a guardian of its own instead. The service knows nothing about that one, so
  * the guardian and any key replacement under way are read from the chain.
  */
-export function RecoveryByEmailSection({ address, api, wallet, loadSealed }: RecoveryByEmailSectionProps) {
+export function RecoveryByEmailSection({ address, getClient, wallet, loadSealed }: RecoveryByEmailSectionProps) {
   const intl = useFormat();
   const t = useT();
   const [status, setStatus] = useState<WalletRecovery | "unreachable" | null>(null);
@@ -45,11 +45,11 @@ export function RecoveryByEmailSection({ address, api, wallet, loadSealed }: Rec
 
   const refresh = useCallback(async () => {
     await Promise.all([
-      api().account.walletRecovery().then(setStatus).catch(() => setStatus("unreachable")),
+      getClient().api.account.walletRecovery().then(setStatus).catch(() => setStatus("unreachable")),
       wallet.getGuardians(address).then(setGuardians).catch(() => setGuardians([])),
       wallet.getEscape(address).then(setEscape).catch(() => setEscape(null)),
     ]);
-  }, [address, api, wallet]);
+  }, [address, getClient, wallet]);
   useEffect(() => {
     void refresh();
   }, [refresh]);
@@ -70,9 +70,9 @@ export function RecoveryByEmailSection({ address, api, wallet, loadSealed }: Rec
 
   const turnOn = () =>
     run("on", async (sealed) => {
-      await turnOnRecovery(api(), wallet, sealed);
+      await turnOnRecovery(getClient().api, wallet, sealed);
       for (let attempt = 0; attempt < READ_ATTEMPTS; attempt++) {
-        const next = await api().account.walletRecovery();
+        const next = await getClient().api.account.walletRecovery();
         setStatus(next);
         if (next.enabled) return;
         await new Promise((resolve) => setTimeout(resolve, READ_DELAY_MS));

@@ -27,7 +27,7 @@ test("removing a device asks first, and cancelling keeps it", async () => {
   fireEvent.click(view.getAllByRole("button", { name: "Remove" })[0]!);
   expect(view.getByText("Remove this device from the account?")).toBeTruthy();
   fireEvent.click(view.getByRole("button", { name: "Cancel" }));
-  await waitFor(() => expect(view.queryByRole("dialog")).toBeNull());
+  await waitFor(() => expect(!!view.queryByRole("dialog")).toBe(false));
   expect(removed).toEqual([]);
 });
 
@@ -37,7 +37,7 @@ test("confirming removes the chosen device and closes the dialog", async () => {
   await waitFor(() => view.getAllByRole("button", { name: "Remove" }));
   fireEvent.click(view.getAllByRole("button", { name: "Remove" })[0]!);
   fireEvent.click(view.getByRole("button", { name: "Remove device" }));
-  await waitFor(() => expect(view.queryByRole("dialog")).toBeNull());
+  await waitFor(() => expect(!!view.queryByRole("dialog")).toBe(false));
   expect(removed).toEqual([owners[1]!.guid]);
 });
 

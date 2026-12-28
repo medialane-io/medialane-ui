@@ -65,6 +65,6 @@ test("a failed request can be sent again", async () => {
 test("an asset missing from a collection that is on Medialane is not found, with no request and no waiting state", async () => {
   const { findByText, queryByText } = renderAsset({ collection: async () => ({ contractAddress: "0xc0", name: "Heroes" }) as ApiCollection });
   await findByText("Asset not found");
-  await waitFor(() => expect(queryByText("Add to Medialane")).toBeNull());
+  await waitFor(() => expect(!!queryByText("Add to Medialane")).toBe(false));
   expect(queryByText(/Preparing/)).toBeNull();
 });

@@ -101,7 +101,7 @@ test("without search the menu only filters commands", async () => {
   const { view, input } = await openMenu(false);
   fireEvent.change(input, { target: { value: "find" } });
 
-  await waitFor(() => expect(view.queryByText("Medialane")).toBeNull());
+  await waitFor(() => expect(!!view.queryByText("Medialane")).toBe(false));
   expect(view.getByText("Search")).toBeTruthy();
   await new Promise((r) => setTimeout(r, 300));
   expect(view.queryByText(/All results/)).toBeNull();
