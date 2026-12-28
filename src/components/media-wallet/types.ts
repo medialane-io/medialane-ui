@@ -1,5 +1,5 @@
 import { createContext, useContext, type ReactNode } from "react";
-import type { MediaWallet, StarknetVenueSigner } from "@medialane/sdk/starknet";
+import type { AppWallet } from "../../utils/app-wallet.js";
 import type { WalletToken } from "../../utils/media-wallet/wallet-tokens.js";
 import type { RampStarknetConfig } from "../../utils/ramp-starknet.js";
 
@@ -9,22 +9,6 @@ export type MediaWalletView =
   | { name: "token"; token: WalletToken }
   | { name: "activity" };
 
-export type WalletWriteStatus = "idle" | "processing" | "confirming" | "success" | "error";
-
-export interface WalletWriteAction {
-  run: (execute: (signer: StarknetVenueSigner) => Promise<{ txHash: string } | void>) => Promise<void>;
-  status: WalletWriteStatus;
-  reset: () => void;
-  error: string | null;
-}
-
-export interface MediaWalletSession {
-  address: string | null;
-  hasWallet: boolean;
-  isDeployed: boolean | null;
-  signer: StarknetVenueSigner | null;
-}
-
 export interface MediaWalletHeaderIdentity {
   avatarUrl?: string | null;
   headline?: string;
@@ -32,13 +16,9 @@ export interface MediaWalletHeaderIdentity {
 }
 
 export interface MediaWalletAppProps {
-  wallet: Pick<MediaWallet, "completeDeployment">;
-  useWalletSession: () => MediaWalletSession;
-  useWriteAction: () => WalletWriteAction;
+  wallet: AppWallet;
   resolveImage: (uri: string | null | undefined) => string | null;
   explorerUrl: string;
-  useAccountEmail: () => string | null;
-  useEmailStatus: () => { email: string | null; emailVerified: boolean; deadline?: string | null } | null;
   emailBanner: { href: string; text: (deadline: string | null | undefined) => string };
   useHeaderIdentity?: (address: string) => MediaWalletHeaderIdentity;
   /** The ways to fund the Starknet account offered under "Fund your account". */

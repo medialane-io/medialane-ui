@@ -3,10 +3,11 @@ import { afterEach, expect, test } from "bun:test";
 import { cleanup, render } from "@testing-library/react";
 import { ActivateCard } from "./activate-card.js";
 import { MediaWalletAppContext, type MediaWalletAppProps } from "./types.js";
+import { testWallet } from "../../test-wallet.js";
 
 afterEach(() => cleanup());
 
-const app = { wallet: { completeDeployment: async () => {} } } as unknown as MediaWalletAppProps;
+const app = { wallet: testWallet().wallet } as MediaWalletAppProps;
 const renderCard = () =>
   render(
     <MediaWalletAppContext.Provider value={app}>

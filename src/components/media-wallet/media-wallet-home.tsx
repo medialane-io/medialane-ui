@@ -18,6 +18,8 @@ import { NftStrip } from "./nft-strip.js";
 import { useUsdPrices, usdPriceFor } from "../../utils/use-usd-prices.js";
 import { fmt, fmtUsd, rawToNumber } from "../../utils/media-wallet/wallet-format.js";
 import { successMessages } from "../../utils/success-messages.js";
+import { useSessionEmail } from "../../utils/use-session.js";
+import { useWalletSession } from "../../utils/use-wallet-session.js";
 import { useMediaWalletApp, type MediaWalletView } from "./types.js";
 import { useT } from "../../i18n/provider.js";
 import { IconTile } from "../icon-tile.js";
@@ -32,11 +34,11 @@ export function MediaWalletHome({
   autoOpenFundAccount?: boolean;
 }) {
   const t = useT();
-  const { useWalletSession, useEmailStatus, resolveImage, emailBanner } = useMediaWalletApp();
-  const { address, isDeployed } = useWalletSession();
-  const emailStatus = useEmailStatus();
+  const { wallet, resolveImage, emailBanner } = useMediaWalletApp();
+  const { address, isDeployed } = useWalletSession(wallet);
+  const email = useSessionEmail();
   const router = useRouter();
-  const needsEmailVerification = !!emailStatus?.email && !emailStatus.emailVerified;
+  const needsEmailVerification = email !== null && !email.verified;
 
   const balances: Record<WalletToken["symbol"], ReturnType<typeof useTokenBalance>> = {
     STRK: useTokenBalance("STRK", address),
@@ -159,7 +161,7 @@ export function MediaWalletHome({
           </IconTile>
           <div className="min-w-0 flex-1">
             <div className="text-sm font-semibold">{t("Verify your email")}</div>
-            <div className="text-xs text-muted-foreground">{emailBanner.text(emailStatus?.deadline)}</div>
+            <div className="text-xs text-muted-foreground">{emailBanner.text(email?.deadline)}</div>
           </div>
         </Link>
       )}

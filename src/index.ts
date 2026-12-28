@@ -156,7 +156,16 @@ export { toDisplayUrl, toDisplayUrlOrNull, toAbsoluteImageUrl, createImageResolv
 export { useImageUrl } from "./utils/use-image-url.js";
 export { isSameAddress } from "./utils/same-address.js";
 export { createAppWallet } from "./utils/app-wallet.js";
-export type { AppWalletConfig } from "./utils/app-wallet.js";
+export type { AppWallet, AppWalletConfig } from "./utils/app-wallet.js";
+export { useWalletSession } from "./utils/use-wallet-session.js";
+export type { WalletSession } from "./utils/use-wallet-session.js";
+export type { WalletStatus } from "./utils/wallet-status.js";
+export { useWalletWrite } from "./utils/use-wallet-write.js";
+export type { WalletWrite, WalletWriteStatus } from "./utils/use-wallet-write.js";
+export { useWalletAdapter } from "./utils/use-wallet-adapter.js";
+export type { WalletAdapter } from "./utils/use-wallet-adapter.js";
+export { checkWalletStep, refreshWalletStep } from "./utils/wallet-step.js";
+export type { WalletStep } from "./utils/wallet-step.js";
 export { rampStarknetUrl } from "./utils/ramp-starknet.js";
 export type { RampStarknetAsset, RampStarknetConfig } from "./utils/ramp-starknet.js";
 export { layerswapStarknetUrl } from "./utils/layerswap-starknet.js";
@@ -230,7 +239,7 @@ export {
   ListingAssetSummary,
   MarketplaceConfirmStep,
 } from "./components/marketplace-dialog-primitives.js";
-export { useSession, refreshSession, sessionEmail, fetchSession } from "./utils/use-session.js";
+export { useSession, useSessionEmail, refreshSession, sessionEmail, fetchSession } from "./utils/use-session.js";
 export { OrderFields } from "./components/order-fields.js";
 export type { OrderFieldsProps } from "./components/order-fields.js";
 export { LISTABLE_CURRENCIES, orderFormSchema, counterOfferFormSchema } from "./utils/order-form.js";
@@ -545,10 +554,7 @@ export type {
   MediaWalletAppProps,
   StarknetFundingOptions,
   MediaWalletHeaderIdentity,
-  MediaWalletSession,
   MediaWalletView,
-  WalletWriteAction,
-  WalletWriteStatus,
 } from "./components/media-wallet/types.js";
 export { useAccounts } from "./utils/use-accounts.js";
 export { useSearch, SEARCH_MIN_LENGTH, type UseSearchOptions } from "./utils/use-search.js";

@@ -8,20 +8,17 @@ const { act, cleanup, fireEvent, render, waitFor } = await import("@testing-libr
 const { MediaWalletOverlay, useMediaWallet } = await import("./media-wallet-overlay.js");
 const { MedialaneAppProvider } = await import("../medialane-app.js");
 import type { MediaWalletAppProps } from "./types.js";
+import { SignedIn, testWallet } from "../../test-wallet.js";
 import type { MedialaneApp } from "../medialane-app.js";
 
 afterEach(() => cleanup());
 
 const props = {
-  useWalletSession: () => ({ address: "0x36a8000000000000000000000000000000000020d2", hasWallet: true, isDeployed: true, signer: null }),
-  useWriteAction: () => ({ status: "idle", run: async () => {}, reset: () => {} }),
   resolveImage: () => null,
-  useAccountEmail: () => null,
-  useEmailStatus: () => null,
   emailBanner: { href: "/verify", text: () => "" },
   explorerUrl: "https://voyager.online",
-  wallet: { completeDeployment: async () => {} },
-} as unknown as MediaWalletAppProps;
+  wallet: testWallet().wallet,
+} satisfies MediaWalletAppProps;
 
 const medialaneApp = {
   getClient: () => ({
@@ -35,9 +32,11 @@ const medialaneApp = {
 
 const renderOverlay = () =>
   render(
-    <MedialaneAppProvider value={medialaneApp}>
-      <MediaWalletOverlay {...props} />
-    </MedialaneAppProvider>,
+    <SignedIn deployed>
+      <MedialaneAppProvider value={medialaneApp}>
+        <MediaWalletOverlay {...props} />
+      </MedialaneAppProvider>
+    </SignedIn>,
   );
 
 test("the wallet overlay renders nothing until first opened, then shows the wallet", async () => {

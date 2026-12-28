@@ -16,7 +16,7 @@ export function ActivateCard({ onActivated }: { onActivated: (txHash?: string) =
     setError(null);
     setBusy(true);
     try {
-      await wallet.completeDeployment(() => {});
+      await wallet.mediaWallet.completeDeployment(() => {});
       onActivated();
     } catch (e) {
       setError(describeError(e).message);
