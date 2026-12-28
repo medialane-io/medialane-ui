@@ -19,12 +19,12 @@ function setup() {
   const intents: { kind: string; params: Record<string, unknown> }[] = [];
   const client = {
     provider: { getTransactionReceipt: async () => ({ execution_status: "SUCCEEDED", events: [] }) },
+    createIntent: async (kind: string, params: Record<string, unknown>) => { intents.push({ kind, params }); return { id: "i1", requiresSignature: false, calls: [{}] }; },
     api: {
       tokens: { ownedBy: async () => ({ data: [{ contractAddress: C, tokenId: "1", metadata: { name: "My Song", image: null } }], meta: { page: 1, limit: 100, total: 1 } }) },
       metadata: { upload: async () => ({ data: { url: "ipfs://terms" } }) },
       sponsorship: { proposals: async () => ({ data: [] }) },
       intents: {
-        create: async (kind: string, params: Record<string, unknown>) => { intents.push({ kind, params }); return { id: "i1", requiresSignature: false, calls: [{}] }; },
         syncTransaction: async () => ({ pending: false }),
       },
       rewards: { config: async () => ({ actions: [], levels: [] }) },

@@ -39,11 +39,11 @@ function PendingProposalsPanel({ nftContract }: { nftContract: string }) {
     setActiveId(proposalId);
     void tx
       .run(async (signer) => {
-        const api = app.getClient().api;
+        const client = app.getClient();
         await runIntentCalls(signer, () =>
           decision === "accept"
-            ? api.intents.create("sponsorship-proposal-accept", { owner: walletAddress, proposalId })
-            : api.intents.create("sponsorship-proposal-reject", { owner: walletAddress, proposalId }),
+            ? client.createIntent("sponsorship-proposal-accept", { owner: walletAddress, proposalId })
+            : client.createIntent("sponsorship-proposal-reject", { owner: walletAddress, proposalId }),
         );
         await mutate();
       })
@@ -123,18 +123,18 @@ export function SponsorshipCreate({ aside }: { aside?: ReactNode }) {
     const durationDays = toDurationDays(terms);
     if (!durationDays) return setFormError(msg("Choose how long the license should last."));
 
-    create(async ({ signer, api, owner }) => {
+    create(async ({ signer, client, api, owner }) => {
       const licenseTermsUri = await uploadJsonToIpfs(api, toLicenseMetadata(terms));
       const amount = BigInt(Math.round(Number(terms.amount) * 10 ** token.decimals)).toString();
       const duration = durationDays * 86400;
       const royaltyBps = Math.round(Number(terms.royaltyPercent || "0") * 100);
       await runIntentCalls(signer, () =>
         mode === "offer"
-          ? api.intents.create("sponsorship-offer", {
+          ? client.createIntent("sponsorship-offer", {
               author: owner, nftContract: chosen.contractAddress, tokenId: chosen.tokenId, minAmount: amount,
               duration, paymentToken: token.address, licenseTermsUri, transferable: terms.transferable, royaltyBps,
             })
-          : api.intents.create("sponsorship-proposal", {
+          : client.createIntent("sponsorship-proposal", {
               proposer: owner, nftContract: chosen.contractAddress, tokenId: chosen.tokenId, amount,
               duration, paymentToken: token.address, licenseTermsUri, transferable: terms.transferable, royaltyBps,
             }),

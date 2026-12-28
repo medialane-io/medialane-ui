@@ -21,7 +21,7 @@ import type { T } from "../i18n/make-t.js";
 import { msg } from "../i18n/translate.js";
 import { ActionButton } from "./action-button.js";
 
-type Api = ReturnType<ReturnType<typeof useMedialaneApp>["getClient"]>["api"];
+type Client = ReturnType<ReturnType<typeof useMedialaneApp>["getClient"]>;
 
 function useRowAction(copy: { title: string; working: string; message: (t: T) => SuccessMessage }) {
   const t = useT();
@@ -30,11 +30,11 @@ function useRowAction(copy: { title: string; working: string; message: (t: T) =>
   const [activeId, setActiveId] = useState<string | null>(null);
   const busy = tx.phase === "preparing" || tx.phase === "submitting" || tx.phase === "confirming";
 
-  const run = (id: string, create: (api: Api) => ReturnType<Parameters<typeof runIntentCalls>[1]>, then: () => Promise<unknown>) => {
+  const run = (id: string, create: (client: Client) => ReturnType<Parameters<typeof runIntentCalls>[1]>, then: () => Promise<unknown>) => {
     setActiveId(id);
     void tx
       .run(async (signer) => {
-        await runIntentCalls(signer, () => create(app.getClient().api));
+        await runIntentCalls(signer, () => create(app.getClient()));
       })
       .then((ok) => (ok ? then() : undefined))
       .finally(() => setActiveId(null));
@@ -78,7 +78,7 @@ function OfferBidsRow({ offer }: { offer: ApiSponsorshipOffer }) {
             onClick={() =>
               action.run(
                 bid.id,
-                (api) => api.intents.create("sponsorship-bid-accept", { author: walletAddress!, offerId: offer.offerId, sponsor: bid.sponsor }),
+                (client) => client.createIntent("sponsorship-bid-accept", { author: walletAddress!, offerId: offer.offerId, sponsor: bid.sponsor }),
                 () => mutate(),
               )
             }
@@ -102,10 +102,10 @@ function ReceivedProposals({ walletAddress }: { walletAddress: string }) {
   const respond = (proposalId: string, decision: "accept" | "reject") =>
     action.run(
       proposalId,
-      (api) =>
+      (client) =>
         decision === "accept"
-          ? api.intents.create("sponsorship-proposal-accept", { owner: walletAddress, proposalId })
-          : api.intents.create("sponsorship-proposal-reject", { owner: walletAddress, proposalId }),
+          ? client.createIntent("sponsorship-proposal-accept", { owner: walletAddress, proposalId })
+          : client.createIntent("sponsorship-proposal-reject", { owner: walletAddress, proposalId }),
       () => mutate(),
     );
 
@@ -160,7 +160,7 @@ function SentProposals({ walletAddress }: { walletAddress: string }) {
             variant="soft"
             disabled={action.busy}
             onClick={() =>
-              action.run(p.proposalId, (api) => api.intents.create("sponsorship-proposal-withdraw", { proposer: walletAddress, proposalId: p.proposalId }), () => mutate())
+              action.run(p.proposalId, (client) => client.createIntent("sponsorship-proposal-withdraw", { proposer: walletAddress, proposalId: p.proposalId }), () => mutate())
             }
           >
             <Spinner active={action.busy && action.activeId === p.proposalId} idle={null} className="mr-1.5" />
