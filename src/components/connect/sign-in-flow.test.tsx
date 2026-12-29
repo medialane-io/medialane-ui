@@ -120,7 +120,7 @@ describe("a new email", () => {
     let fail = true;
     show({ accountApi: { requestEmailCode: async () => { if (fail) throw new Error("Failed to fetch"); } } });
     await enterEmail();
-    await screen.findByText("Check the connection and try again.");
+    await screen.findByText("The connection to Medialane dropped before an answer arrived. Check the internet connection, then repeat this.");
     fail = false;
     await press("Continue");
     await screen.findByText(/Enter the 6-digit code/);

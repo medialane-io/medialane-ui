@@ -64,7 +64,7 @@ test("a failed availability check is shown and can be tried again", async () => 
   const view = open(<UsernameClaimSection />);
   await typeName(view, "ana");
   fireEvent.click(view.getByRole("button", { name: "Check" }));
-  await waitFor(() => expect(view.getByRole("alert").textContent).toBe("Check the connection and try again."));
+  await waitFor(() => expect(view.getByRole("alert").textContent).toBe("The connection to Medialane dropped before an answer arrived. Check the internet connection, then repeat this."));
   expect((view.getByRole("button", { name: "Check" }) as HTMLButtonElement).disabled).toBe(false);
 });
 

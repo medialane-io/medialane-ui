@@ -9,6 +9,7 @@ import { useT } from "../../i18n/provider.js";
 interface PendingRequest {
   resolve: (consented: boolean) => void;
   feeEstimate: SelfFundFeeEstimate | null | "loading";
+  reason?: string;
 }
 
 function amountLabel(raw: bigint, unit: string): string {
@@ -28,9 +29,9 @@ export function SelfFundConsentDialog({ consent }: { consent: SelfFundConsent })
   const [pending, setPending] = useState<PendingRequest | null>(null);
 
   useEffect(() => {
-    consent.registerHandler((feeEstimatePromise) => {
+    consent.registerHandler((feeEstimatePromise: Promise<SelfFundFeeEstimate | null>, reason?: string) => {
       return new Promise<boolean>((resolve) => {
-        setPending({ resolve, feeEstimate: "loading" });
+        setPending({ resolve, feeEstimate: "loading", reason });
         void feeEstimatePromise.then((feeEstimate) => {
           setPending((current) => (current ? { ...current, feeEstimate } : current));
         });
@@ -52,9 +53,9 @@ export function SelfFundConsentDialog({ consent }: { consent: SelfFundConsent })
   return (
     <Dialog open={pending !== null} onOpenChange={(next) => { if (!next) respond(false); }}>
       <DialogContent className="sm:max-w-md">
-        <DialogTitle>{t("Network fee needed")}</DialogTitle>
+        <DialogTitle>{t("Medialane can't cover this fee right now")}</DialogTitle>
         <DialogDescription>
-          {t("Pay with the wallet balance.")}
+          {pending?.reason ? t(pending.reason) : t("This action needs a network fee.")}
         </DialogDescription>
         <div className="rounded-2xl bg-muted px-4 py-3 flex items-center justify-between">
           <span className="text-sm text-muted-foreground">{t("Network fee")}</span>
@@ -62,13 +63,15 @@ export function SelfFundConsentDialog({ consent }: { consent: SelfFundConsent })
         </div>
         {balanceLabel && (
           <div className="flex items-center justify-between px-4">
-            <span className="text-sm text-muted-foreground">{t("Your balance")}</span>
+            <span className="text-sm text-muted-foreground">{t("Wallet balance")}</span>
             <span className="text-sm font-semibold">{balanceLabel}</span>
           </div>
         )}
-        {notEnough && (
-          <p className="text-sm text-destructive">
-            {t("Try again later.")}
+        {estimate && (
+          <p className="text-sm text-muted-foreground">
+            {notEnough
+              ? t("The wallet balance is lower than the fee, so this action waits until Medialane covers it again.")
+              : t("Paying the fee from the wallet completes this action now.")}
           </p>
         )}
         <div className="flex justify-end gap-2">
@@ -77,7 +80,7 @@ export function SelfFundConsentDialog({ consent }: { consent: SelfFundConsent })
             onClick={() => respond(false)}
             className="px-4 py-2 rounded-2xl text-sm font-medium text-muted-foreground hover:bg-muted transition-colors"
           >
-            {t("Try again later")}
+            {t("Close without paying")}
           </button>
           <button
             type="button"

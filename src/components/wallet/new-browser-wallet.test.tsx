@@ -86,7 +86,7 @@ test("support can be written to, a failure keeps the note, and a note is optiona
   const note = screen.getByLabelText("What happened? (optional)") as HTMLTextAreaElement;
   fireEvent.change(note, { target: { value: "lost phone" } });
   fireEvent.click(await option("Send"));
-  await screen.findByText("Check the connection and try again.");
+  await screen.findByText("The connection to Medialane dropped before an answer arrived. Check the internet connection, then repeat this.");
   expect(note.value).toBe("lost phone");
   fail = false;
   fireEvent.change(note, { target: { value: "  " } });

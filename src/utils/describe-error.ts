@@ -4,11 +4,10 @@ import { WrongNetworkError, isBareExecuteFailure, isUserRejectedRequest, collect
 import { describeWalletFailure, passkeyUnsupportedReason } from "./wallet-failure.js";
 import { msg } from "../i18n/translate.js";
 
-export const NOT_SUBMITTED = "Nothing was submitted.";
-export const NETWORK_BUSY = "Try again in a minute.";
-export const CONNECTION_FAILED = "Check the connection and try again.";
-export const INSUFFICIENT_BALANCE = "Add funds to continue.";
-export const NOT_EXECUTABLE = "Check the balance and try again.";
+export const NOT_SUBMITTED = "The request was closed before it was signed, so nothing was sent.";
+export const NETWORK_BUSY = "Too many requests reached Medialane at once. Wait one minute before repeating this.";
+export const CONNECTION_FAILED = "The connection to Medialane dropped before an answer arrived. Check the internet connection, then repeat this.";
+export const INSUFFICIENT_BALANCE = "The wallet balance is lower than the amount this needs. Add funds to continue.";
 
 export interface ErrorNotice {
   title?: string;
@@ -30,7 +29,7 @@ function unexplained(error: unknown): ErrorNotice {
   const id = (error as { requestId?: unknown } | null)?.requestId;
   const reference = (typeof id === "string" && id !== "" ? id : crypto.randomUUID()).slice(0, 8);
   console.error("[medialane] unexplained failure", { reference, error });
-  return notice(undefined, `Share reference ${reference} with support.`);
+  return notice(undefined, `This stopped for a reason Medialane could not identify. Share reference ${reference} with support to find out what happened.`);
 }
 
 function isBusy(error: unknown): boolean {
@@ -77,10 +76,6 @@ export function describeError(error: unknown): ErrorNotice {
 
   if (error instanceof SponsoredCallRejectedError && error.code === "insufficient_balance") {
     return notice("Insufficient balance", INSUFFICIENT_BALANCE);
-  }
-
-  if (error instanceof SponsoredCallRejectedError && error.code === "not_executable") {
-    return notice(undefined, NOT_EXECUTABLE);
   }
 
   if (error instanceof UserFacingError) {
