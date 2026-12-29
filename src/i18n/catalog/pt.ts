@@ -211,6 +211,8 @@ const pt: Catalog = {
   "Change": "Alterar",
   "Check": "Verificar",
   "Check spam or": "Verifique o spam ou",
+  "This didn't go through. Nothing was sent. Please try again.": "Não foi concluído. Nada foi enviado. Tente de novo.",
+  "This is a problem on our side. Nothing was sent. Please try again in a few minutes.": "O problema é nosso. Nada foi enviado. Tente de novo em alguns minutos.",
   "Check the connection and try again.": "Verifique a conexão e tente de novo.",
   "Check the connection.": "Verifique a conexão.",
   "Check your connection and try again.": "Verifique sua conexão e tente novamente.",

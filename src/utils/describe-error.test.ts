@@ -103,7 +103,15 @@ describe("a transaction the network would not execute", () => {
     const notice = describeError(
       new SponsoredCallRejectedError("The transaction could not be executed as submitted", { code: "not_executable", detail: "RPC: paymaster_buildTransaction ..." }),
     );
-    expect(notice.message).toBe("Check the balance and try again.");
+    expect(notice.message).toBe("This didn't go through. Nothing was sent. Please try again.");
+    expect(notice.message).not.toMatch(/balance|funds/i);
+    expect(notice.retryable).toBe(true);
+  });
+
+  test("an outage is ours, never the user's balance, and can be retried", async () => {
+    const { SponsoredCallRejectedError } = await import("@medialane/sdk/starknet");
+    const notice = describeError(new SponsoredCallRejectedError("server wording", { code: "network_unavailable", status: 503 }));
+    expect(notice.message).toBe("This is a problem on our side. Nothing was sent. Please try again in a few minutes.");
     expect(notice.retryable).toBe(true);
   });
 

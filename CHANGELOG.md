@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.477.1] — 2026-12-28
+
+### Fixed
+
+- A transaction that fails for an unknown reason no longer tells people to check their balance. Only a confirmed shortage mentions funds.
+- An outage says the problem is ours, that nothing was sent, and can be tried again.
+
 ## [0.477.0] — 2026-12-28
 
 ### Added

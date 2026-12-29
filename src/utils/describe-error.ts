@@ -8,7 +8,8 @@ export const NOT_SUBMITTED = "Nothing was submitted.";
 export const NETWORK_BUSY = "Try again in a minute.";
 export const CONNECTION_FAILED = "Check the connection and try again.";
 export const INSUFFICIENT_BALANCE = "Add funds to continue.";
-export const NOT_EXECUTABLE = "Check the balance and try again.";
+export const NOT_EXECUTABLE = msg("This didn't go through. Nothing was sent. Please try again.");
+export const SERVICE_UNAVAILABLE = msg("This is a problem on our side. Nothing was sent. Please try again in a few minutes.");
 
 export interface ErrorNotice {
   title?: string;
@@ -81,6 +82,10 @@ export function describeError(error: unknown): ErrorNotice {
 
   if (error instanceof SponsoredCallRejectedError && error.code === "not_executable") {
     return notice(undefined, NOT_EXECUTABLE);
+  }
+
+  if (error instanceof SponsoredCallRejectedError && error.code === "network_unavailable") {
+    return notice(undefined, SERVICE_UNAVAILABLE);
   }
 
   if (error instanceof UserFacingError) {
