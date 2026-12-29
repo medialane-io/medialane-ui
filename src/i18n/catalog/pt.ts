@@ -1931,6 +1931,18 @@ const pt: Catalog = {
   "fixed, cannot be increased": "fixo, não pode aumentar",
   "position #{id}": "posição nº {id}",
   "Block {number}": "Bloco {number}",
+  "Add funds in Brazil": "Adicionar Fundos no Brasil",
+  "Total, fees included": "Total, taxas incluídas",
+  "Credits": "Créditos",
+  "Address": "Endereço",
+  "CEP": "CEP",
+  "CPF or CNPJ": "CPF ou CNPJ",
+  "Full name or company": "Nome completo ou empresa",
+  "{credits} credits for {price}": "{credits} créditos por {price}",
+  "The boleto arrives by email.": "O boleto chega por email.",
+  "Credits are added after the payment is confirmed. Reference: {reference}": "Os créditos são adicionados após a confirmação do pagamento. Referência: {reference}",
+  "Check the CPF or CNPJ and the CEP.": "Confira o CPF ou CNPJ e o CEP.",
+  "Add an email to the account to receive the boleto.": "Adicione um email à conta para receber o boleto.",
 };
 
 export default pt;

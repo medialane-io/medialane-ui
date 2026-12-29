@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.479.0] — 2026-12-28
+
+### Added
+
+- `FundAccountPanel`: add funds with Pix or boleto.
+
+### Changed
+
+- Requires `@medialane/sdk` 0.262.0.
+
 ## [0.478.0] — 2026-12-28
 
 ### Changed

@@ -8,6 +8,7 @@ import { CurrencyIcon } from "../currency-icon.js";
 import { ActionModal } from "./action-modal.js";
 import { AddressQr } from "./address-qr.js";
 import { CopyAddress } from "./copy-address.js";
+import { FUNDING_INPUT } from "./funding-field.js";
 import { FundingNote } from "./funding-note.js";
 import { FundingRow, FundingRows } from "./funding-row.js";
 import { useT } from "../../i18n/provider.js";
@@ -24,8 +25,6 @@ import {
   type NearIntentsStarknetQuoteRequest,
 } from "../../utils/near-intents-starknet.js";
 
-const INPUT =
-  "w-full rounded-2xl border border-border bg-foreground/[0.05] px-4 py-3 text-sm outline-none transition-colors focus:border-brand-purple";
 const STATUS_REFRESH_MS = 10_000;
 
 interface Deposit {
@@ -133,7 +132,7 @@ export function NearIntentsReceive({ api, address, onBack, onClose }: {
             placeholder="0.00"
             inputMode="decimal"
             autoComplete="off"
-            className={INPUT}
+            className={FUNDING_INPUT}
           />
           <button
             onClick={() => setChoosingCoin(true)}
@@ -163,7 +162,7 @@ export function NearIntentsReceive({ api, address, onBack, onClose }: {
             }}
             spellCheck={false}
             autoComplete="off"
-            className={`${INPUT} font-mono`}
+            className={`${FUNDING_INPUT} font-mono`}
           />
           {problem?.problem === "refund-address" ? (
             <p className="px-1 text-xs text-destructive">{t("Not a valid address on {network}.", { network: coin.network })}</p>
