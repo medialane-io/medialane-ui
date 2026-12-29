@@ -43,7 +43,7 @@ describe("restoring the account's wallet", () => {
   for (const [why, chain, text] of [
     ["was removed from the wallet", { owner: async () => false }, "This key does not open a wallet."],
     ["is for a wallet that does not exist", { deployed: async () => false }, "This key does not open a wallet."],
-    ["cannot be checked", { owner: async () => { throw new Error("Failed to fetch"); } }, "Check the connection and try again."],
+    ["cannot be checked", { owner: async () => { throw new Error("Failed to fetch"); } }, "The connection to Medialane dropped before an answer arrived. Check the internet connection, then repeat this."],
   ] as const) {
     test(`a key that ${why} is not saved, and says why`, async () => {
       const store = show({ stored: null, ...chain });
@@ -130,7 +130,7 @@ describe("switching to another wallet", () => {
     const store = show({ accountApi: { recoverWalletWithKey: async () => { throw new Error("Failed to fetch"); } } });
     paste(keyFor(OTHER));
     fireEvent.click(button("Recover wallet"));
-    await screen.findByText("Check the connection and try again.");
+    await screen.findByText("The connection to Medialane dropped before an answer arrived. Check the internet connection, then repeat this.");
     expect(events).toEqual(["proof"]);
     expect(store.load()).toEqual(testOwner());
   });

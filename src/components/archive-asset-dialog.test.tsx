@@ -127,7 +127,7 @@ describe("ArchiveAssetDialog", () => {
     const { executed } = show({ failExecute: true });
     await screen.findByText("Archive this asset permanently?");
     await act(async () => { fireEvent.click(screen.getByRole("button", { name: "Archive permanently" })); });
-    await screen.findByText(/Nothing was submitted/);
+    await screen.findByText(/nothing was sent/);
     expect((screen.getByRole("button", { name: "Archive permanently" }) as HTMLButtonElement).disabled).toBe(false);
     expect(executed).toEqual([]);
   });

@@ -6,12 +6,12 @@ import { SelfFundConsentDialog } from "./self-fund-consent-dialog.js";
 afterEach(() => cleanup());
 
 function setup() {
-  let handler: ((fee: Promise<SelfFundFeeEstimate | null>) => Promise<boolean>) | null = null;
+  let handler: ((fee: Promise<SelfFundFeeEstimate | null>, reason?: string) => Promise<boolean>) | null = null;
   const consent = { registerHandler: (h: typeof handler) => { handler = h; } } as unknown as SelfFundConsent;
   const view = render(<SelfFundConsentDialog consent={consent} />);
-  const ask = (fee: SelfFundFeeEstimate | null) => {
+  const ask = (fee: SelfFundFeeEstimate | null, reason?: string) => {
     let answer: Promise<boolean> = Promise.resolve(false);
-    act(() => { answer = handler!(Promise.resolve(fee)); });
+    act(() => { answer = handler!(Promise.resolve(fee), reason); });
     return answer;
   };
   return { view, ask };
@@ -21,17 +21,17 @@ const fee = (feeRaw: bigint, balanceRaw: bigint): SelfFundFeeEstimate => ({ feeR
 
 test("shows the fee and resolves true when the person agrees to pay", async () => {
   const { view, ask } = setup();
-  const answer = ask(fee(10n ** 15n, 10n ** 18n));
+  const answer = ask(fee(10n ** 15n, 10n ** 18n), "AVNU is not working right now.");
   expect(await view.findByRole("dialog")).toBeTruthy();
-  expect(view.getByText("Pay with the wallet balance.")).toBeTruthy();
+  expect(view.getByText("AVNU is not working right now.")).toBeTruthy();
   fireEvent.click(await view.findByRole("button", { name: /^Pay / }));
   expect(await answer).toBe(true);
 });
 
-test("Try again later resolves false and closes", async () => {
+test("Close without paying resolves false and closes", async () => {
   const { view, ask } = setup();
   const answer = ask(fee(10n ** 15n, 10n ** 18n));
-  fireEvent.click(await view.findByRole("button", { name: "Try again later" }));
+  fireEvent.click(await view.findByRole("button", { name: "Close without paying" }));
   expect(await answer).toBe(false);
   expect(view.queryByRole("dialog")).toBeNull();
 });
@@ -48,4 +48,5 @@ test("paying is off when the balance cannot cover the fee", async () => {
   ask(fee(10n ** 18n, 10n ** 15n));
   const pay = (await view.findByRole("button", { name: /^Pay / })) as HTMLButtonElement;
   expect(pay.disabled).toBe(true);
+  expect(view.getByText(/lower than the fee, so this action waits/)).toBeTruthy();
 });

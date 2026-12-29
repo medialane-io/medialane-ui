@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.478.0] — 2026-12-28
+
+### Changed
+
+- The network fee dialog says why Medialane is not covering the fee, and what happens with and without paying it.
+- A transaction the contract refuses shows the contract's reason. It no longer reads "Check the balance and try again."
+- Error messages from `describeError` say what happened and what to do next, without relying on a title.
+
+### Removed
+
+- `NOT_EXECUTABLE`.
+
 ## [0.477.0] — 2026-12-28
 
 ### Added

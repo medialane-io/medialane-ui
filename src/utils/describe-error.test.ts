@@ -1,7 +1,7 @@
 import { describe, test, expect } from "bun:test";
 import { MedialaneApiError } from "@medialane/sdk";
 import { describeError, UserFacingError, NOT_SUBMITTED, NETWORK_BUSY, CONNECTION_FAILED } from "./describe-error.js";
-const REFERENCE = /^Share reference [0-9a-f-]{8} with support\.$/;
+const REFERENCE = /^This stopped for a reason Medialane could not identify\. Share reference [0-9a-f-]{8} with support to find out what happened\.$/;
 import { WrongNetworkError } from "./wallet-error.js";
 
 test("the reason the API gave is shown as written", () => {
@@ -30,7 +30,7 @@ test("only a rate limit reads as busy", () => {
 test("a request the browser could not send reads as a connection problem", () => {
   expect(describeError(new TypeError("Load failed")).message).toBe(CONNECTION_FAILED);
   expect(describeError(new TypeError("Failed to fetch")).message).toBe(CONNECTION_FAILED);
-  expect(describeError(new TypeError("Failed to fetch")).message).not.toContain("Nothing was submitted");
+  expect(describeError(new TypeError("Failed to fetch")).message).not.toContain("nothing was sent");
 });
 
 test("a 4xx with no reason reads as unexplained", () => {
@@ -98,20 +98,19 @@ test("a refused sponsored transaction shows the server's reason and cannot be re
 });
 
 describe("a transaction the network would not execute", () => {
-  test("says nothing was sent and can be retried, without the server's wording", async () => {
+  test("shows the contract's reason and never mentions a balance", async () => {
     const { SponsoredCallRejectedError } = await import("@medialane/sdk/starknet");
-    const notice = describeError(
-      new SponsoredCallRejectedError("The transaction could not be executed as submitted", { code: "not_executable", detail: "RPC: paymaster_buildTransaction ..." }),
-    );
-    expect(notice.message).toBe("Check the balance and try again.");
-    expect(notice.retryable).toBe(true);
+    const reason = 'The contract refused this action with the reason "Order already filled". Nothing was sent and nothing was charged.';
+    const notice = describeError(new SponsoredCallRejectedError(reason, { code: "not_executable", detail: "RPC: paymaster_buildTransaction ..." }));
+    expect(notice.message).toBe(reason);
+    expect(notice.message).not.toMatch(/balance|funds/i);
   });
 
   test("names a balance shortfall", async () => {
     const { SponsoredCallRejectedError } = await import("@medialane/sdk/starknet");
     const notice = describeError(new SponsoredCallRejectedError("The account balance does not cover this transaction", { code: "insufficient_balance" }));
     expect(notice.title).toBe("Insufficient balance");
-    expect(notice.message).toBe("Add funds to continue.");
+    expect(notice.message).toBe("The wallet balance is lower than the amount this needs. Add funds to continue.");
     expect(notice.retryable).toBe(true);
   });
 });
@@ -134,5 +133,5 @@ test("a request the API refused with a reason is not offered again", () => {
 
 test("an unexplained API failure shows the backend request id as its reference", () => {
   const err = new MedialaneApiError(500, "boom", undefined, {}, "/v1/x", undefined, "a1b2c3d4-0000-0000-0000-000000000000");
-  expect(describeError(err).message).toBe("Share reference a1b2c3d4 with support.");
+  expect(describeError(err).message).toBe("This stopped for a reason Medialane could not identify. Share reference a1b2c3d4 with support to find out what happened.");
 });
