@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.484.0] — 2026-12-30
+
+### Added
+
+- Private subscriptions: `SubscriptionsPage`, `SubscriptionCreate` and `SubscriptionPage`. They have no Launchpad card yet. Requires `@medialane/sdk` 0.266.0.
+
 ## [0.483.0] — 2026-12-30
 
 ### Changed
