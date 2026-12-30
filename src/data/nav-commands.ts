@@ -28,8 +28,8 @@ export const NAV_ITEMS = {
   "pop-create": { id: "pop-create", label: msg("POP Protocol"), icon: Ticket, href: "/launchpad/pop", keywords: ["pop", "proof of participation", "event", "community", "soulbound"] },
   "tickets-create": { id: "tickets-create", label: msg("IP Tickets"), icon: Ticket, href: "/launchpad/tickets", keywords: ["tickets", "event", "verifiable", "attendee", "pass"] },
   "club-create": { id: "club-create", label: msg("IP Club"), icon: Users, href: "/launchpad/club", keywords: ["club", "membership", "tiers", "community", "fans"] },
+  "subscriptions-create": { id: "subscriptions-create", label: msg("Private Subscriptions"), icon: EyeOff, href: "/launchpad/subscriptions", keywords: ["subscription", "recurring", "income", "subscribers", "monthly"] },
   "sponsorship-create": { id: "sponsorship-create", label: msg("IP Sponsorship"), icon: Handshake, href: "/launchpad/sponsorship", keywords: ["sponsorship", "sponsor", "license", "offer", "deal"] },
-  "subscriptions-create": { id: "subscriptions-create", label: msg("Private Subscriptions"), icon: EyeOff, href: "/launchpad/subscriptions", keywords: ["subscription", "recurring", "private", "income", "subscribers"] },
   "portfolio-collections": { id: "portfolio-collections",label: msg("My collections"), icon: LayoutGrid, href: "/portfolio/collections", keywords: ["deployed", "created", "my contracts", "claim", "import"] },
   "portfolio-assets": { id: "portfolio-assets", label: msg("My assets"), icon: Gem, href: "/portfolio/assets", keywords: ["owned", "nfts", "tokens", "collected"] },
   "portfolio-listings": { id: "portfolio-listings", label: msg("My listings"), icon: Tag, href: "/portfolio/listings", keywords: ["sell", "listed", "active listings"] },
@@ -78,7 +78,7 @@ export const NAV_COMMANDS: NavCommandGroup[] = navGroups([
     tone: "orange",
     items: [
       "mint-ip-asset", "mint-editions", "remix", "create-collection", "create-1155", "nft-drop",
-      "launch-coin", "pop-create", "tickets-create", "club-create", "sponsorship-create",
+      "launch-coin", "pop-create", "tickets-create", "club-create", "subscriptions-create", "sponsorship-create",
     ],
   },
   {

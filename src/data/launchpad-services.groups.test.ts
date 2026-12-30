@@ -20,7 +20,7 @@ describe("the launchpad sections", () => {
     expect(["nfts", "limited-editions", "remix-asset"].map(groupOf)).toEqual(Array(3).fill("nfts"));
     expect(["create-collection", "create-1155", "collection-drop"].map(groupOf)).toEqual(Array(3).fill("collections"));
     expect(["creator-coins", "claim-memecoin"].map(groupOf)).toEqual(Array(2).fill("coins"));
-    expect(["pop-protocol", "ip-tickets", "ip-club"].map(groupOf)).toEqual(Array(3).fill("membership"));
+    expect(["pop-protocol", "ip-tickets", "ip-club", "private-subscriptions"].map(groupOf)).toEqual(Array(4).fill("membership"));
     expect(groupOf("ip-sponsorship")).toBe("licensing");
     expect(["claim-username", "add-collection"].map(groupOf)).toEqual(Array(2).fill("claims"));
   });
@@ -44,13 +44,13 @@ describe("the service names", () => {
       "nfts", "limited-editions", "remix-asset",
       "create-collection", "create-1155", "collection-drop",
       "creator-coins", "claim-memecoin",
-      "pop-protocol", "ip-tickets", "ip-club", "ip-sponsorship",
+      "pop-protocol", "ip-tickets", "ip-club", "private-subscriptions", "ip-sponsorship",
       "claim-username", "add-collection", "claim-collection-name",
     ].map(nameOf)).toEqual([
       "Single NFT", "Limited Edition NFT", "NFT Remix",
       "NFT Collection", "Limited Edition NFT Collection", "NFT Drop",
       "Coin", "Existing Memecoin",
-      "POP Protocol", "IP Tickets", "IP Club", "IP Sponsorship",
+      "POP Protocol", "IP Tickets", "IP Club", "Private Subscriptions", "IP Sponsorship",
       "Username", "Add to Medialane", "Collection Address",
     ]);
   });

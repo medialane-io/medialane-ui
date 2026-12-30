@@ -5,7 +5,7 @@ import { getService } from "@medialane/sdk";
 import { PageContainer } from "./page-container.js";
 import { PageHeader } from "./page-header.js";
 import { LaunchpadGroupedSections, LAUNCHPAD_ROUTE_OVERRIDES, selectLaunchpadServices, useLaunchpadFilter, type ServiceOverrides } from "./launchpad-services.js";
-import { LAUNCHPAD_SERVICE_GROUPS, type ServiceDefinition } from "../data/launchpad-services.js";
+import { LAUNCHPAD_SERVICE_GROUPS } from "../data/launchpad-services.js";
 import { LaunchpadFilterBar } from "./launchpad-filter-bar.js";
 import { useMedialaneApp } from "./medialane-app.js";
 import { useCollectionsByOwner } from "../utils/use-collections.js";
@@ -14,11 +14,9 @@ import { useT } from "../i18n/provider.js";
 export interface LaunchpadPageProps {
   hideGroups?: string[];
   excludeKeys?: string[];
-  /** Services only this app offers, such as `PRIVATE_SUBSCRIPTIONS`. */
-  extraServices?: ServiceDefinition[];
 }
 
-export function LaunchpadPage({ hideGroups = [], excludeKeys, extraServices }: LaunchpadPageProps) {
+export function LaunchpadPage({ hideGroups = [], excludeKeys }: LaunchpadPageProps) {
   const t = useT();
   const { walletAddress } = useMedialaneApp();
   const filter = useLaunchpadFilter();
@@ -33,8 +31,8 @@ export function LaunchpadPage({ hideGroups = [], excludeKeys, extraServices }: L
   }, [collections, t]);
 
   const defs = useMemo(
-    () => selectLaunchpadServices({ query: filter.query, hideGroups, excludeKeys, extraServices, translate: t }),
-    [filter.query, hideGroups, excludeKeys, extraServices, t],
+    () => selectLaunchpadServices({ query: filter.query, hideGroups, excludeKeys, translate: t }),
+    [filter.query, hideGroups, excludeKeys, t],
   );
 
   const sections = LAUNCHPAD_SERVICE_GROUPS

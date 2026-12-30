@@ -239,13 +239,11 @@ export interface LaunchpadServiceSelection {
   query: string;
   hideGroups?: string[];
   excludeKeys?: string[];
-  /** Services only this app offers, after the shared ones. */
-  extraServices?: ServiceDefinition[];
   translate?: (text: string) => string;
 }
 
-export function selectLaunchpadServices({ query, hideGroups = [], excludeKeys = [], extraServices = [], translate }: LaunchpadServiceSelection): ServiceDefinition[] {
-  return [...LAUNCHPAD_SERVICE_DEFINITIONS, ...extraServices].filter(
+export function selectLaunchpadServices({ query, hideGroups = [], excludeKeys = [], translate }: LaunchpadServiceSelection): ServiceDefinition[] {
+  return LAUNCHPAD_SERVICE_DEFINITIONS.filter(
     (d) =>
       !excludeKeys.includes(d.key) &&
       !hideGroups.includes(d.group) &&

@@ -4,7 +4,7 @@
 
 ### Added
 
-- `PRIVATE_SUBSCRIPTIONS` and `LaunchpadPage`'s `extraServices`: an app with the subscription pages adds their Launchpad card. The menu entry is `subscriptions-create`.
+- Private Subscriptions on the Launchpad, in the command menu and in the footer. It opens `/launchpad/subscriptions`, so an app needs that page before updating.
 
 ## [0.484.0] — 2026-12-30
 

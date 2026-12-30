@@ -3,7 +3,6 @@ import { cleanup, render } from "@testing-library/react";
 import { SWRConfig } from "swr";
 import type { MedialaneClient } from "@medialane/sdk/starknet";
 import type { MedialaneApp } from "./medialane-app.js";
-import { PRIVATE_SUBSCRIPTIONS } from "../data/launchpad-services.js";
 
 mock.module("next/image", () => ({ default: ({ alt }: { alt?: string }) => <span data-alt={alt} /> }));
 
@@ -52,14 +51,6 @@ test("an app can hide a whole section", () => {
 test("an app can leave out single services, and an empty section disappears", () => {
   const view = renderPage({ excludeKeys: ["ip-sponsorship"] });
   expect(view.container.querySelector("#launchpad-licensing")).toBeNull();
-});
-
-test("private subscriptions show only in an app that offers them", () => {
-  expect(renderPage().queryByText("Private Subscriptions")).toBeNull();
-  cleanup();
-  const view = renderPage({ extraServices: [PRIVATE_SUBSCRIPTIONS] });
-  expect(view.container.querySelector("#launchpad-membership")?.textContent).toContain("Private Subscriptions");
-  expect(view.getByText("Private Subscriptions").closest("a")?.getAttribute("href")).toBe("/launchpad/subscriptions");
 });
 
 test("searching narrows the sections to what matches", async () => {
