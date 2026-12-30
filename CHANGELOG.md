@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.481.0] — 2026-12-30
+
+### Changed
+
+- Redesigned Pix deposits: quick amounts, a price breakdown and a copy button. Requires `@medialane/sdk` 0.265.0.
+
+### Removed
+
+- Boleto deposits.
+
 ## [0.480.0] — 2026-12-30
 
 ### Changed

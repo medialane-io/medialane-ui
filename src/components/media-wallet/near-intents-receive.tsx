@@ -8,7 +8,6 @@ import { CurrencyIcon } from "../currency-icon.js";
 import { ActionModal } from "./action-modal.js";
 import { AddressQr } from "./address-qr.js";
 import { CopyAddress } from "./copy-address.js";
-import { FUNDING_INPUT } from "./funding-field.js";
 import { FundingNote } from "./funding-note.js";
 import { FundingRow, FundingRows } from "./funding-row.js";
 import { useT } from "../../i18n/provider.js";
@@ -26,6 +25,8 @@ import {
 } from "../../utils/near-intents-starknet.js";
 
 const STATUS_REFRESH_MS = 10_000;
+const FUNDING_INPUT =
+  "w-full rounded-2xl border border-border bg-foreground/[0.05] px-4 py-3 text-sm outline-none transition-colors focus:border-brand-purple";
 
 interface Deposit {
   coin: NearIntentsStarknetCoin;
