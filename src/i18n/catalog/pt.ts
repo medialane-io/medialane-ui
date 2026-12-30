@@ -1932,17 +1932,13 @@ const pt: Catalog = {
   "position #{id}": "posição nº {id}",
   "Block {number}": "Bloco {number}",
   "Add funds in Brazil": "Adicionar Fundos no Brasil",
-  "Total, fees included": "Total, taxas incluídas",
   "Amount in reais (R$)": "Valor em reais (R$)",
-  "Address": "Endereço",
-  "CEP": "CEP",
-  "CPF or CNPJ": "CPF ou CNPJ",
-  "Full name or company": "Nome completo ou empresa",
-  "Total: {price}": "Total: {price}",
-  "The boleto arrives by email.": "O boleto chega por email.",
+  "Fees": "Taxas",
+  "Deposit": "Depósito",
+  "Scan with your bank app or copy the code.": "Escaneie com o app do banco ou copie o código.",
+  "Copy Pix code": "Copiar código Pix",
+  "Pay with Pix": "Pagar com Pix",
   "Funds are added after the payment is confirmed. Reference: {reference}": "Os fundos são adicionados após a confirmação do pagamento. Referência: {reference}",
-  "Check the CPF or CNPJ and the CEP.": "Confira o CPF ou CNPJ e o CEP.",
-  "Add an email to the account to receive the boleto.": "Adicione um email à conta para receber o boleto.",
 };
 
 export default pt;
