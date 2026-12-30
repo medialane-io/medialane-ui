@@ -5,7 +5,7 @@ import {
   Ticket, Users, Handshake,
   Coins, TrendingUp,
   AtSign, FolderInput, Link2,
-  LayoutGrid, Boxes,
+  LayoutGrid, Boxes, EyeOff,
 } from "lucide-react";
 import { msg } from "../i18n/translate.js";
 
@@ -235,6 +235,18 @@ export function getLaunchpadService(key: string): ServiceDefinition {
   if (!found) throw new Error(`Unknown launchpad service: ${key}`);
   return found;
 }
+
+/** Not in the shared list: only an app with the subscription pages offers it. */
+export const PRIVATE_SUBSCRIPTIONS: ServiceDefinition = {
+  key: "private-subscriptions",
+  cta: msg("Create"),
+  blurb: msg("Sell a subscription without the public seeing what you earn from it."),
+  title: msg("Private Subscriptions"),
+  example: msg("Weekly lessons for 10 USDC a month"),
+  icon: EyeOff,
+  status: "live",
+  group: "membership",
+};
 
 type Translate = (text: string) => string;
 

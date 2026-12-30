@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.485.0] — 2026-12-30
+
+### Added
+
+- `PRIVATE_SUBSCRIPTIONS` and `LaunchpadPage`'s `extraServices`: an app with the subscription pages adds their Launchpad card. The menu entry is `subscriptions-create`.
+
 ## [0.484.0] — 2026-12-30
 
 ### Added

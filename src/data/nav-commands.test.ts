@@ -1,7 +1,7 @@
 import { expect, test } from "bun:test";
 import { Star } from "lucide-react";
 import { NAV_COMMANDS, NAV_ITEMS, navGroups } from "./nav-commands.js";
-import { getLaunchpadService } from "./launchpad-services.js";
+import { PRIVATE_SUBSCRIPTIONS, getLaunchpadService } from "./launchpad-services.js";
 import { LAUNCHPAD_ROUTE_OVERRIDES } from "../components/launchpad-services.js";
 import type { NavCommand } from "../components/nav-command-menu.js";
 
@@ -56,9 +56,16 @@ test("each launchpad entry carries its card's name and opens the same page", () 
   }
 });
 
+test("private subscriptions have an entry that apps add themselves, so apps without the pages never link to them", () => {
+  const entry = NAV_ITEMS["subscriptions-create"];
+  expect(entry.label).toBe(PRIVATE_SUBSCRIPTIONS.title);
+  expect(entry.href).toBe(LAUNCHPAD_ROUTE_OVERRIDES[PRIVATE_SUBSCRIPTIONS.key]!.href!);
+  expect(NAV_COMMANDS.flatMap((g) => g.items.map((i) => i.id))).not.toContain(entry.id);
+});
+
 test("each launchpad page has one entry and none is a browse link", () => {
   const launchpad = (Object.values(NAV_ITEMS) as NavCommand[]).filter((item) => item.href?.startsWith("/launchpad/"));
-  expect(launchpad.map((item) => item.id).sort()).toEqual(Object.keys(CARD_LINKS).sort());
+  expect(launchpad.map((item) => item.id).sort()).toEqual([...Object.keys(CARD_LINKS), "subscriptions-create"].sort());
   expect(launchpad.filter((item) => /browse/i.test(item.label))).toEqual([]);
 });
 

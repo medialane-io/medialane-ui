@@ -1,5 +1,5 @@
 import {
-  Activity, BookOpen, Briefcase, Coins, FileText, Gem, Gift, Handshake, Home, Layers, LayoutGrid, List, Package, Plus, Repeat2, ScrollText, Settings, ShieldCheck, Store, Tag, Telescope, Ticket, Trophy, Users, Zap,
+  Activity, BookOpen, Briefcase, Coins, EyeOff, FileText, Gem, Gift, Handshake, Home, Layers, LayoutGrid, List, Package, Plus, Repeat2, ScrollText, Settings, ShieldCheck, Store, Tag, Telescope, Ticket, Trophy, Users, Zap,
 } from "lucide-react";
 import { IP_TYPE_ICONS } from "./ip-type-icons.js";
 import type { NavCommand, NavCommandGroup, NavGroupTone } from "../components/nav-command-menu.js";
@@ -29,6 +29,7 @@ export const NAV_ITEMS = {
   "tickets-create": { id: "tickets-create", label: msg("IP Tickets"), icon: Ticket, href: "/launchpad/tickets", keywords: ["tickets", "event", "verifiable", "attendee", "pass"] },
   "club-create": { id: "club-create", label: msg("IP Club"), icon: Users, href: "/launchpad/club", keywords: ["club", "membership", "tiers", "community", "fans"] },
   "sponsorship-create": { id: "sponsorship-create", label: msg("IP Sponsorship"), icon: Handshake, href: "/launchpad/sponsorship", keywords: ["sponsorship", "sponsor", "license", "offer", "deal"] },
+  "subscriptions-create": { id: "subscriptions-create", label: msg("Private Subscriptions"), icon: EyeOff, href: "/launchpad/subscriptions", keywords: ["subscription", "recurring", "private", "income", "subscribers"] },
   "portfolio-collections": { id: "portfolio-collections",label: msg("My collections"), icon: LayoutGrid, href: "/portfolio/collections", keywords: ["deployed", "created", "my contracts", "claim", "import"] },
   "portfolio-assets": { id: "portfolio-assets", label: msg("My assets"), icon: Gem, href: "/portfolio/assets", keywords: ["owned", "nfts", "tokens", "collected"] },
   "portfolio-listings": { id: "portfolio-listings", label: msg("My listings"), icon: Tag, href: "/portfolio/listings", keywords: ["sell", "listed", "active listings"] },
