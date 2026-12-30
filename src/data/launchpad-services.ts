@@ -5,7 +5,7 @@ import {
   Ticket, Users, Handshake,
   Coins, TrendingUp,
   AtSign, FolderInput, Link2,
-  LayoutGrid, Boxes,
+  LayoutGrid, Boxes, EyeOff,
 } from "lucide-react";
 import { msg } from "../i18n/translate.js";
 
@@ -183,6 +183,16 @@ export const LAUNCHPAD_SERVICE_DEFINITIONS: ServiceDefinition[] = [
     title: msg("IP Club"),
     icon: Users,
 
+    status: "live",
+    group: "membership",
+  },
+  {
+    key: "private-subscriptions",
+    cta: msg("Create"),
+    blurb: msg("Sell a subscription without the public seeing what you earn from it."),
+    title: msg("Private Subscriptions"),
+    example: msg("Weekly lessons for 10 USDC a month"),
+    icon: EyeOff,
     status: "live",
     group: "membership",
   },

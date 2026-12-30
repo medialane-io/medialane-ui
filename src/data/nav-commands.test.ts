@@ -45,6 +45,7 @@ const CARD_LINKS = {
   "pop-create": "pop-protocol",
   "tickets-create": "ip-tickets",
   "club-create": "ip-club",
+  "subscriptions-create": "private-subscriptions",
   "sponsorship-create": "ip-sponsorship",
 } as const;
 

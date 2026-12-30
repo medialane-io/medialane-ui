@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.485.0] — 2026-12-30
+
+### Added
+
+- Private Subscriptions on the Launchpad, in the command menu and in the footer. It opens `/launchpad/subscriptions`, so an app needs that page before updating.
+
 ## [0.484.0] — 2026-12-30
 
 ### Added

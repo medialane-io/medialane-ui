@@ -42,6 +42,7 @@ export const LAUNCHPAD_ROUTE_OVERRIDES: ServiceOverrides = {
   "ip-tickets": { href: "/launchpad/tickets" },
   "ip-club": { href: "/launchpad/club" },
   "ip-sponsorship": { href: "/launchpad/sponsorship" },
+  "private-subscriptions": { href: "/launchpad/subscriptions" },
 };
 
 interface GroupSlice {

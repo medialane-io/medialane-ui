@@ -155,7 +155,7 @@ export const LAUNCHPAD_MARKETPLACE_FOOTER_LINK_GROUPS: SiteFooterLinkGroup[] = [
     title: msg("Launchpad"),
     links: navLinks([
       "mint-ip-asset", "mint-editions", "remix", "create-collection", "create-1155", "nft-drop",
-      "launch-coin", "pop-create", "tickets-create", "club-create", "sponsorship-create",
+      "launch-coin", "pop-create", "tickets-create", "club-create", "subscriptions-create", "sponsorship-create",
     ]),
   },
   {
