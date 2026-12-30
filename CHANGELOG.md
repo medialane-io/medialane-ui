@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.483.0] — 2026-12-30
+
+### Changed
+
+- Site footer: the feature descriptions and the "Open infrastructure" link from 0.481.0 are back.
+
 ## [0.482.0] — 2026-12-30
 
 ### Changed
