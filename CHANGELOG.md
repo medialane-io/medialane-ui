@@ -1,5 +1,15 @@
 # Changelog
 
+## [Unreleased]
+
+### Changed
+
+- Site footer: plain descriptions of royalties, fees, open source and privacy.
+
+### Removed
+
+- Site footer: the "Open infrastructure" link and the open format, independent records and community governance lines.
+
 ## [0.481.0] — 2026-12-30
 
 ### Changed

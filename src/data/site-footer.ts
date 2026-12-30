@@ -1,5 +1,4 @@
 import {
-  Blocks,
   Code,
   Coins,
   Database,
@@ -8,8 +7,6 @@ import {
   FileCog,
   Fingerprint,
   Gem,
-  Globe,
-  HeartHandshake,
   KeyRound,
   Landmark,
   Lock,
@@ -64,11 +61,10 @@ export const SITE_FOOTER_FEATURE_GROUPS: SiteFooterFeatureGroup[] = [
     title: msg("Digital assets"),
     hue: "var(--brand-orange)",
     features: [
-      { icon: FileCog, title: msg("Programmable terms"), description: msg("License, AI policy and royalty are recorded onchain.") },
-      { icon: Coins, title: msg("Onchain royalties"), description: msg("Royalty is recorded and enforced onchain.") },
-      { icon: Zap, title: msg("Atomic settlement"), description: msg("Payment and ownership transfer settle in a single transaction.") },
-      { icon: HeartHandshake, title: msg("Creator-first economy"), description: msg("Creators and owners receive 99% of each sale.") },
-      { icon: Blocks, title: msg("Interoperability"), description: msg("Assets use industry-standard formats.") },
+      { icon: FileCog, title: msg("Programmable terms"), description: msg("Each work carries its license, AI policy and royalty.") },
+      { icon: Coins, title: msg("Creator royalties"), description: msg("Creators can set a royalty for resales on the Medialane marketplace.") },
+      { icon: Zap, title: msg("Direct payment"), description: msg("The asset and the payment change hands together.") },
+      { icon: Percent, title: msg("Clear fees"), description: msg("A 1% fee on monetization services in the Medialane apps.") },
     ],
   },
   {
@@ -76,9 +72,8 @@ export const SITE_FOOTER_FEATURE_GROUPS: SiteFooterFeatureGroup[] = [
     hue: "var(--brand-rose)",
     features: [
       { icon: Scale, title: msg("Berne Convention"), description: msg("Copyright protection applies in 181 countries.") },
-      { icon: Landmark, title: msg("Protection compliance"), description: msg("Authorship and license are protected under international laws.") },
-      { icon: Gem, title: msg("Permanent records"), description: msg("Assets are recorded onchain, with decentralized metadata.") },
-      { icon: Globe, title: msg("Censorship resistance"), description: msg("Assets and ownership live on a public, decentralized network.") },
+      { icon: Landmark, title: msg("International treaties"), description: msg("Medialane follows the Berne Convention and the WIPO Copyright Treaty.") },
+      { icon: Gem, title: msg("Permanent records"), description: msg("The record of each work is fixed when it is registered.") },
       { icon: Fingerprint, title: msg("Timestamped authorship"), description: msg("Each asset records its creator and when it was created.") },
     ],
   },
@@ -87,21 +82,20 @@ export const SITE_FOOTER_FEATURE_GROUPS: SiteFooterFeatureGroup[] = [
     hue: "var(--brand-purple)",
     features: [
       { icon: EyeOff, title: msg("Privacy by design"), description: msg("Profile details are optional and set by the owner.") },
-      { icon: Wallet, title: msg("Self-custody wallet"), description: msg("Assets and payments stay in the owner's wallet.") },
+      { icon: Wallet, title: msg("Owner control"), description: msg("Assets and payments stay with the owner.") },
       { icon: ScanEye, title: msg("Data minimization"), description: msg("Each service collects only the data it needs to work.") },
-      { icon: KeyRound, title: msg("Stark cryptography"), description: msg("All transactions are secured onchain by mathematical proofs.") },
-      { icon: ShieldCheck, title: msg("Zero-knowledge proofs"), description: msg("Information can be proven valid without revealing the data behind it.") },
+      { icon: KeyRound, title: msg("Owner approval"), description: msg("The owner approves every action on their assets.") },
+      { icon: ShieldCheck, title: msg("Public verification"), description: msg("Anyone can check the record of a work.") },
     ],
   },
   {
-    title: msg("Open protocol"),
+    title: msg("Open platform"),
     hue: "var(--brand-blue)",
     features: [
-      { icon: DoorOpen, title: msg("Permissionless"), description: msg("Interact with the smart contracts directly.") },
-      { icon: Percent, title: msg("Zero-fee protocols"), description: msg("The smart contracts are free to interact with.") },
-      { icon: Database, title: msg("Onchain security"), description: msg("Blockchain data is the source of truth.") },
-      { icon: Lock, title: msg("Immutable contracts"), description: msg("Contract code cannot be changed after deployment.") },
-      { icon: Code, title: msg("Open source and auditable"), description: msg("The code is public under the MIT license and open to audit.") },
+      { icon: DoorOpen, title: msg("Open access"), description: msg("People, companies and AI agents use the same services.") },
+      { icon: Database, title: msg("One API"), description: msg("Medialane services are available through one API.") },
+      { icon: Lock, title: msg("Published prices"), description: msg("Prices for the Launchpad and the API are public.") },
+      { icon: Code, title: msg("Open source"), description: msg("The code of the main apps, the API and the SDK is public.") },
     ],
   },
 ];
@@ -134,7 +128,6 @@ export const PORTAL_FOOTER_LINK_GROUPS: SiteFooterLinkGroup[] = [
   {
     title: "Medialane",
     links: [
-      { label: msg("Open infrastructure"), href: "/infrastructure" },
       { label: "Medialane DAO", href: `${MEDIALANE_DOCS_URL}/dao` },
       { label: msg("Look up an asset"), href: "/lookup" },
       { label: msg("Contact"), href: "/contact" },

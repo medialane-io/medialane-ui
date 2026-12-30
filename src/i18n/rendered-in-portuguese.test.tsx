@@ -39,8 +39,8 @@ test("an empty state translates the title and description it is given in English
 
 test("tables of marked sentences render translated", () => {
   const footer = portuguese(<SiteFooter linkGroups={[]} />);
-  expect(footer.getByText("Resistência à censura")).toBeTruthy();
-  expect(footer.getByText("Criadores e proprietários recebem 99% de cada venda.")).toBeTruthy();
+  expect(footer.getByText("Registros permanentes")).toBeTruthy();
+  expect(footer.getByText("Taxa de 1% sobre serviços de monetização nos aplicativos da Medialane.")).toBeTruthy();
   cleanup();
   const drop = portuguese(<DropFeatures />);
   expect(drop.getByText("Cópias por ativo")).toBeTruthy();
