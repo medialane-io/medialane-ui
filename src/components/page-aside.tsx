@@ -1,7 +1,7 @@
 "use client";
 
 import {
-  ArrowLeftRight, Award, CalendarDays, Coins, FileCheck, Handshake, KeyRound, Layers, LayoutGrid, Link2, Lock, Plus, Scale, Share2,
+  ArrowLeftRight, Award, CalendarDays, Coins, EyeOff, FileCheck, Handshake, KeyRound, Layers, LayoutGrid, Link2, Lock, Plus, Scale, Share2,
   ShieldCheck, Sparkles, Ticket, TrendingUp, UserCircle, Users, Wallet, AtSign,
 } from "lucide-react";
 import { ClaimRail, type ClaimRailProps } from "./claim-rail.js";
@@ -87,6 +87,14 @@ const ASIDES = {
       { icon: Plus, title: msg("Start from either side"), desc: msg("Offer your own NFT or propose to sponsor another.") },
     ],
     steps: [msg("Choose the NFT and set the terms"), msg("The other side responds"), msg("License and payment settle together")],
+  },
+  subscription: {
+    included: [
+      { icon: EyeOff, title: msg("Private income"), desc: msg("Payments go through a private balance.") },
+      { icon: Wallet, title: msg("Paid directly"), desc: msg("Medialane never holds the money.") },
+      { icon: Users, title: msg("One thing stays public"), desc: msg("How many people paid the address, not who or how much.") },
+    ],
+    steps: [msg("Set a price and add your content link"), msg("Share the page"), msg("Send each subscriber their link")],
   },
   claimCollectionName: {
     included: [
