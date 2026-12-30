@@ -1,10 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import { ArrowLeftRight, BookOpen, CircleHelp, Coins, CreditCard, Landmark, Shuffle } from "lucide-react";
+import { ArrowLeftRight, Banknote, BookOpen, CircleHelp, CreditCard, Landmark, Shuffle } from "lucide-react";
 import Image from "../image.js";
 import { ActionModal } from "./action-modal.js";
-import { BrlCredits } from "./brl-credits.js";
+import { BrlDeposit } from "./brl-deposit.js";
 import { ExchangeGuide, TransferGuide } from "./funding-guides.js";
 import { FundingRow, FundingRows } from "./funding-row.js";
 import { NearIntentsReceive } from "./near-intents-receive.js";
@@ -24,7 +24,7 @@ const FUNDING_DOCS_URL = "https://docs.medialane.io/learn/funding-your-account";
 export function FundAccountPanel({ address, onClose, onSend }: { address: string; onClose: () => void; onSend?: () => void }) {
   const t = useT();
   const { starknetFunding } = useMediaWalletApp();
-  const [view, setView] = useState<"options" | "starknet-receive" | "near-intents-receive" | "brl-credits" | "exchange-guide" | "transfer-guide">("options");
+  const [view, setView] = useState<"options" | "starknet-receive" | "near-intents-receive" | "brl-deposit" | "exchange-guide" | "transfer-guide">("options");
 
   const back = () => setView("options");
 
@@ -41,7 +41,7 @@ export function FundAccountPanel({ address, onClose, onSend }: { address: string
     return <NearIntentsReceive api={nearIntentsApi} address={address} onBack={back} onClose={onClose} />;
   }
 
-  if (view === "brl-credits") return <BrlCredits onBack={back} onClose={onClose} />;
+  if (view === "brl-deposit") return <BrlDeposit onBack={back} onClose={onClose} />;
   if (view === "exchange-guide") return <ExchangeGuide address={address} onBack={back} onClose={onClose} onSend={onSend} />;
   if (view === "transfer-guide") return <TransferGuide address={address} onBack={back} onClose={onClose} onSend={onSend} />;
 
@@ -63,7 +63,7 @@ export function FundAccountPanel({ address, onClose, onSend }: { address: string
         {ramp && <FundingRow label={t("Add money with Ramp")} icon={<CreditCard />} href={ramp} />}
         {moonPay && <FundingRow label={t("Add money with MoonPay")} icon={<CreditCard />} href={moonPay} />}
         {layerswap && <FundingRow label={t("Ramp with Layerswap")} icon={<ArrowLeftRight />} href={layerswap} />}
-        <FundingRow label={t("Add funds in Brazil")} icon={<Coins />} onClick={() => setView("brl-credits")} />
+        <FundingRow label={t("Add funds in Brazil")} icon={<Banknote />} onClick={() => setView("brl-deposit")} />
         <FundingRow
           label={t("Send or receive from your exchange (Binance, Kraken)")}
           icon={<Landmark />}

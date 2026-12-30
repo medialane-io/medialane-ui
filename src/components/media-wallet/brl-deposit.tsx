@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import useSWR from "swr";
-import { MedialaneApiError, type ApiCreditOrder, type BoletoPayer } from "@medialane/sdk";
+import { MedialaneApiError, type ApiBrlDeposit, type BoletoPayer } from "@medialane/sdk";
 import { ActionButton } from "../action-button.js";
 import { ToggleGroup } from "../create-form-primitives.js";
 import { ActionModal } from "./action-modal.js";
@@ -25,48 +25,48 @@ const REFUSALS: Record<number, string> = {
 const reasonFor = (err: unknown): string =>
   (err instanceof MedialaneApiError && REFUSALS[err.status]) || describeError(err).message;
 
-export function BrlCredits({ onBack, onClose }: { onBack: () => void; onClose: () => void }) {
+export function BrlDeposit({ onBack, onClose }: { onBack: () => void; onClose: () => void }) {
   const t = useT();
   const format = useFormat();
   const { api } = useMedialaneClient();
-  const { data: price, error: priceError } = useSWR("credits-brl-price", () => api.credits.brlPrice());
+  const { data: fee, error: feeError } = useSWR("brl-deposit-fee", () => api.deposits.brlFee());
   const [method, setMethod] = useState<string>(METHODS[0]);
-  const [amount, setAmount] = useState("1000");
+  const [amount, setAmount] = useState("100");
   const [payer, setPayer] = useState(NO_PAYER);
-  const [order, setOrder] = useState<ApiCreditOrder | null>(null);
+  const [deposit, setDeposit] = useState<ApiBrlDeposit | null>(null);
   const [sending, setSending] = useState(false);
-  const [orderError, setOrderError] = useState<string | null>(null);
+  const [requestError, setRequestError] = useState<string | null>(null);
 
   const brl = (centavos: number) => format.number(centavos / 100, { style: "currency", currency: "BRL" });
   const title = t("Add funds in Brazil");
 
-  if (order) {
+  if (deposit) {
     return (
-      <ActionModal title={title} onBack={() => setOrder(null)} onClose={onClose}>
+      <ActionModal title={title} onBack={() => setDeposit(null)} onClose={onClose}>
         <div className="flex flex-col gap-4 text-center">
           <p className="text-sm font-semibold">
-            {t("{credits} credits for {price}", { credits: format.number(order.credits), price: brl(order.centavos) })}
+            {t("Total: {price}", { price: brl(deposit.totalCentavos) })}
           </p>
-          {order.pixCode ? (
+          {deposit.pixCode ? (
             <>
-              <AddressQr value={order.pixCode} />
-              <CopyAddress address={order.pixCode} />
+              <AddressQr value={deposit.pixCode} />
+              <CopyAddress address={deposit.pixCode} />
             </>
           ) : (
             <p className="text-sm">{t("The boleto arrives by email.")}</p>
           )}
           <p className="text-xs text-muted-foreground">
-            {t("Credits are added after the payment is confirmed. Reference: {reference}", { reference: order.reference })}
+            {t("Funds are added after the payment is confirmed. Reference: {reference}", { reference: deposit.reference })}
           </p>
         </div>
       </ActionModal>
     );
   }
 
-  const credits = Number(amount);
+  const centavos = Number(amount) * 100;
   const isBoleto = method === "Boleto";
-  const ready = !!price && credits > 0 && (!isBoleto || Object.values(payer).every((value) => value.trim() !== ""));
-  const problem = orderError ?? (priceError ? reasonFor(priceError) : null);
+  const ready = !!fee && centavos > 0 && (!isBoleto || Object.values(payer).every((value) => value.trim() !== ""));
+  const problem = requestError ?? (feeError ? reasonFor(feeError) : null);
 
   const payerField = (key: keyof BoletoPayer) => ({
     value: payer[key],
@@ -75,11 +75,11 @@ export function BrlCredits({ onBack, onClose }: { onBack: () => void; onClose: (
 
   const submit = async () => {
     setSending(true);
-    setOrderError(null);
+    setRequestError(null);
     try {
-      setOrder(await api.credits.order(isBoleto ? { method: "boleto", credits, payer } : { method: "pix", credits }));
+      setDeposit(await api.deposits.requestBrl(isBoleto ? { method: "boleto", centavos, payer } : { method: "pix", centavos }));
     } catch (err) {
-      setOrderError(reasonFor(err));
+      setRequestError(reasonFor(err));
     } finally {
       setSending(false);
     }
@@ -90,7 +90,7 @@ export function BrlCredits({ onBack, onClose }: { onBack: () => void; onClose: (
       <div className="flex flex-col gap-4">
         <ToggleGroup value={method} options={METHODS} onChange={setMethod} />
         <FundingField
-          label={t("Credits")}
+          label={t("Amount in reais (R$)")}
           value={amount}
           onChange={(e) => setAmount(e.target.value.replace(/\D/g, ""))}
           inputMode="numeric"
@@ -106,7 +106,7 @@ export function BrlCredits({ onBack, onClose }: { onBack: () => void; onClose: (
         )}
         <div className="flex items-center justify-between gap-3 rounded-2xl bg-brand-blue/[0.06] px-4 py-3 text-sm dark:bg-brand-blue/20">
           <span className="text-muted-foreground">{t("Total, fees included")}</span>
-          <span className="font-semibold tabular-nums">{price ? brl(Math.round(credits * price.centavosPerCredit) + price.feeCentavos) : "—"}</span>
+          <span className="font-semibold tabular-nums">{fee ? brl(centavos + fee.feeCentavos) : "—"}</span>
         </div>
         {problem && <p role="alert" className="px-1 text-xs text-destructive">{t(problem)}</p>}
         <ActionButton solid big onClick={submit} disabled={!ready || sending} className="w-full">

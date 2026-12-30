@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.480.0] — 2026-12-30
+
+### Changed
+
+- Adding funds with Pix or boleto takes an amount in reais. Requires `@medialane/sdk` 0.264.0.
+
 ## [0.479.0] — 2026-12-28
 
 ### Added

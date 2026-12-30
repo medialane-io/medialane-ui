@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, expect, mock, test } from "bun:test";
-import { MedialaneApiError, type ApiCreditOrder, type CreditOrderParams } from "@medialane/sdk";
+import { MedialaneApiError, type ApiBrlDeposit, type BrlDepositParams } from "@medialane/sdk";
 import type { MedialaneApp } from "../medialane-app.js";
 
 mock.module("next/image", () => ({ default: () => <span /> }));
@@ -7,26 +7,26 @@ mock.module("next/image", () => ({ default: () => <span /> }));
 const { cleanup, fireEvent, render } = await import("@testing-library/react");
 const { SWRConfig } = await import("swr");
 const { MedialaneAppProvider } = await import("../medialane-app.js");
-const { BrlCredits } = await import("./brl-credits.js");
+const { BrlDeposit } = await import("./brl-deposit.js");
 const { I18nProvider } = await import("../../i18n/provider.js");
 const { loadCatalog } = await import("../../i18n/catalogs.js");
 const messages = { en: {}, pt: await loadCatalog("pt") };
 
-let orders: CreditOrderParams[] = [];
-let answer: (params: CreditOrderParams) => Promise<ApiCreditOrder>;
+let requests: BrlDepositParams[] = [];
+let answer: (params: BrlDepositParams) => Promise<ApiBrlDeposit>;
 
 beforeEach(() => {
-  orders = [];
-  answer = async ({ method, credits }) => ({ reference: "MLAB12CD34", credits, centavos: 31181, pixCode: method === "pix" ? "000201PIXCODE" : null });
+  requests = [];
+  answer = async ({ method, centavos }) => ({ reference: "MLAB12CD34", totalCentavos: centavos + 2835, pixCode: method === "pix" ? "000201PIXCODE" : null });
 });
 afterEach(cleanup);
 
 const app = {
   getClient: () => ({
     api: {
-      credits: {
-        brlPrice: async () => ({ centavosPerCredit: 5.6691, feeCentavos: 2835 }),
-        order: (params: CreditOrderParams) => (orders.push(params), answer(params)),
+      deposits: {
+        brlFee: async () => ({ feeCentavos: 2835 }),
+        requestBrl: (params: BrlDepositParams) => (requests.push(params), answer(params)),
       },
     },
   }),
@@ -40,38 +40,39 @@ test.each([
     <I18nProvider locale={locale} messages={messages[locale]}>
       <MedialaneAppProvider value={app}>
         <div id="media-wallet-canvas" />
-        <BrlCredits onBack={() => {}} onClose={() => {}} />
+        <BrlDeposit onBack={() => {}} onClose={() => {}} />
       </MedialaneAppProvider>
     </I18nProvider>,
   );
   expect(view.getByText(title)).toBeTruthy();
   expect(view.getByText(total)).toBeTruthy();
+  expect(document.body.textContent).not.toMatch(/credit|crédito/i);
 });
 
-const open = async (credits = "5000") => {
+const open = async (amount = "100") => {
   const view = render(
     <MedialaneAppProvider value={app}>
       <SWRConfig value={{ provider: () => new Map() }}>
         <div id="media-wallet-canvas" />
-        <BrlCredits onBack={() => {}} onClose={() => {}} />
+        <BrlDeposit onBack={() => {}} onClose={() => {}} />
       </SWRConfig>
     </MedialaneAppProvider>,
   );
-  fireEvent.change(view.getByLabelText("Credits"), { target: { value: credits } });
-  await view.findByText(/311[.,]81|28[.,]35/);
+  fireEvent.change(view.getByLabelText("Amount in reais (R$)"), { target: { value: amount } });
+  await view.findByText(/128[.,]35|28[.,]35/);
   return view;
 };
 const button = (view: Awaited<ReturnType<typeof open>>) => view.getByRole("button", { name: "Continue" }) as HTMLButtonElement;
 
-test("a Pix order shows its code, amount and reference", async () => {
+test("a Pix deposit shows its code, amount and reference", async () => {
   const view = await open();
   fireEvent.click(button(view));
   expect(await view.findByText("000201PIXCODE")).toBeTruthy();
   expect(view.getByText(/MLAB12CD34/)).toBeTruthy();
-  expect(orders).toEqual([{ method: "pix", credits: 5000 }]);
+  expect(requests).toEqual([{ method: "pix", centavos: 10_000 }]);
 });
 
-test("an order without credits can't be placed", async () => {
+test("a deposit without an amount can't be requested", async () => {
   expect(button(await open("0")).disabled).toBe(true);
 });
 
@@ -84,12 +85,12 @@ test("a boleto needs every payer field and is sent by email", async () => {
   }
   fireEvent.click(button(view));
   expect(await view.findByText(/The boleto arrives by email/)).toBeTruthy();
-  expect(orders).toEqual([
-    { method: "boleto", credits: 5000, payer: { name: "Ana", taxId: "52998224725", address: "Rua A, 1", postalCode: "01310100" } },
+  expect(requests).toEqual([
+    { method: "boleto", centavos: 10_000, payer: { name: "Ana", taxId: "52998224725", address: "Rua A, 1", postalCode: "01310100" } },
   ]);
 });
 
-test("a refused order shows the reason and can be corrected", async () => {
+test("a refused deposit shows the reason and can be corrected", async () => {
   answer = async () => {
     throw new MedialaneApiError(400, "Bad request", undefined, { error: "Check the CPF or CNPJ." });
   };
