@@ -160,8 +160,6 @@ export type { AppWallet, AppWalletConfig } from "./utils/app-wallet.js";
 export { useWalletSession } from "./utils/use-wallet-session.js";
 export type { WalletSession } from "./utils/use-wallet-session.js";
 export type { WalletStatus } from "./utils/wallet-status.js";
-export { useWalletWrite } from "./utils/use-wallet-write.js";
-export type { WalletWrite, WalletWriteStatus } from "./utils/use-wallet-write.js";
 export { useWalletAdapter } from "./utils/use-wallet-adapter.js";
 export type { WalletAdapter } from "./utils/use-wallet-adapter.js";
 export { checkWalletStep, refreshWalletStep } from "./utils/wallet-step.js";
@@ -552,6 +550,7 @@ export type { CreatorScoreInlineProps } from "./components/creator-score-inline.
 
 export { useMedialaneClient } from "./utils/use-medialane-client.js";
 
+export { CanvasDialog, type CanvasDialogProps } from "./components/canvas-dialog.js";
 export { MediaWalletOverlay, useMediaWallet } from "./components/media-wallet/media-wallet-overlay.js";
 export type {
   MediaWalletAppProps,

@@ -2,17 +2,17 @@
 
 import { useWalletNavigation } from "./navigation.js";
 import { MediaWalletHome } from "./media-wallet-home.js";
-import { MediaWalletSend } from "./media-wallet-send.js";
+import { SendScreen } from "./screens/send.js";
 import { MediaWalletTokenDetail } from "./media-wallet-token-detail.js";
 import { MediaWalletActivity } from "./media-wallet-activity.js";
 
 export function MediaWallet() {
-  const { view, viewKey, push, reset } = useWalletNavigation();
+  const { view, viewKey } = useWalletNavigation();
   switch (view.name) {
     case "home":
       return <MediaWalletHome key={viewKey} autoOpenFundAccount={view.autoOpenFundAccount} />;
     case "send":
-      return <MediaWalletSend key={viewKey} initialToken={view.token} onNavigate={push} onDone={() => reset()} />;
+      return <SendScreen key={viewKey} token={view.token} />;
     case "token":
       return <MediaWalletTokenDetail key={viewKey} token={view.token} />;
     case "activity":
