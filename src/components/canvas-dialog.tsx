@@ -34,7 +34,7 @@ export function CanvasDialog({ open, onClose, label, busy = false, id, children 
           }}
           className={cn(
             "fixed inset-x-0 bottom-[calc(1rem+env(safe-area-inset-bottom))] z-50 mx-auto flex h-fit w-[calc(100%-1.5rem)] max-w-[390px] flex-col sm:inset-y-0 sm:my-auto",
-            "aspect-[9/19.5] max-h-[85dvh] overflow-hidden rounded-2xl bg-background focus:outline-none",
+            "aspect-[9/19.5] max-h-[85dvh] overflow-hidden rounded-2xl bg-background outline-none",
             "duration-200 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:slide-out-to-bottom-6 data-[state=open]:slide-in-from-bottom-6",
           )}
         >

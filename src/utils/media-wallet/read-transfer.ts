@@ -18,15 +18,14 @@ function readAddress(text: string): bigint | null {
   }
 }
 
-/** A comma or a point is the decimal mark. Anything unclear is null, never a guess. */
+/** A comma or a point is the decimal mark. Anything unclear is null, never a guess. Zero may be unfinished typing. */
 function readAmount(text: string, decimals: number): { amount: string; raw: bigint } | null {
   const match = /^(\d*)(?:[.,](\d*))?$/.exec(text);
   if (!match) return null;
   const [, whole = "", fraction = ""] = match;
   if (fraction.length > decimals) return null;
   const amount = fraction ? `${whole || "0"}.${fraction}` : whole || "0";
-  const raw = BigInt(parseAmount(amount, decimals));
-  return raw > 0n ? { amount, raw } : null;
+  return { amount, raw: BigInt(parseAmount(amount, decimals)) };
 }
 
 /** Reads what was typed in Send as a transfer, or says what is wrong with it. */
@@ -51,7 +50,7 @@ export function readTransfer({ to, amount, token, owner, balance }: {
   if (typed && !read) amountProblem = "amount";
   else if (read && balance !== null && read.raw > balance) amountProblem = "balance";
 
-  const ready = owner && address !== null && read && !recipientProblem && !amountProblem;
+  const ready = owner && address !== null && read && read.raw > 0n && !recipientProblem && !amountProblem;
   return {
     transfer: ready ? { token, recipient, amount: read.amount, amountRaw: read.raw } : null,
     recipientProblem,

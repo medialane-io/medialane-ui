@@ -7,7 +7,10 @@ globalThis.fetch = (async () => new Response(JSON.stringify({ data: { usd: { STR
 const { act, cleanup, fireEvent, render, waitFor } = await import("@testing-library/react");
 const { MediaWalletOverlay, useMediaWallet } = await import("../media-wallet-overlay.js");
 const { MedialaneAppProvider } = await import("../../medialane-app.js");
+const { I18nProvider } = await import("../../../i18n/provider.js");
+const { loadCatalog } = await import("../../../i18n/catalogs.js");
 import { PasskeyCancelledError } from "@medialane/sdk";
+import { makeT } from "../../../i18n/make-t.js";
 import type { MediaWalletAppProps } from "../types.js";
 import type { MedialaneApp } from "../../medialane-app.js";
 import { SignedIn, TEST_WALLET, testWallet } from "../../../test-wallet.js";
@@ -25,10 +28,13 @@ const props: MediaWalletAppProps = {
 interface Chain {
   execute?: () => Promise<{ txHash: string }>;
   receipt?: () => Promise<object>;
+  locale?: string;
 }
 
 /** Opens Send with 1000 STRK in the wallet. `sent` lists the transfers asked for. */
-async function openSend({ execute = async () => ({ txHash: "0xtx" }), receipt = async () => ({ execution_status: "SUCCEEDED" }) }: Chain = {}) {
+async function openSend({ execute = async () => ({ txHash: "0xtx" }), receipt = async () => ({ execution_status: "SUCCEEDED" }), locale = "en" }: Chain = {}) {
+  const messages = await loadCatalog(locale);
+  const t = makeT(locale, messages);
   const sent: { recipient: string; amount: string }[] = [];
   const app = {
     getClient: () => ({
@@ -48,21 +54,23 @@ async function openSend({ execute = async () => ({ txHash: "0xtx" }), receipt = 
     onRequireWallet: () => {},
   } as unknown as MedialaneApp;
   const view = render(
-    <SignedIn deployed>
-      <MedialaneAppProvider value={app}>
-        <MediaWalletOverlay {...props} />
-      </MedialaneAppProvider>
-    </SignedIn>,
+    <I18nProvider locale={locale} messages={messages}>
+      <SignedIn deployed>
+        <MedialaneAppProvider value={app}>
+          <MediaWalletOverlay {...props} />
+        </MedialaneAppProvider>
+      </SignedIn>
+    </I18nProvider>,
   );
   act(() => useMediaWallet().open({ name: "send" }));
-  const recipient = (await view.findByLabelText("Recipient")) as HTMLInputElement;
-  const amount = view.getByLabelText("Amount") as HTMLInputElement;
-  await view.findByText("Balance: 1000");
+  const recipient = (await view.findByLabelText(t("Recipient"))) as HTMLInputElement;
+  const amount = view.getByLabelText(t("Amount")) as HTMLInputElement;
+  await view.findByText(`${t("Balance:")} 1000`);
   const review = async (typed = "12,5") => {
     fireEvent.change(recipient, { target: { value: RECIPIENT } });
     fireEvent.change(amount, { target: { value: typed } });
-    fireEvent.click(view.getByRole("button", { name: "Review" }));
-    return view.findByRole("heading", { name: "Review" });
+    fireEvent.click(view.getByRole("button", { name: t("Review") }));
+    return view.findByRole("heading", { name: t("Review") });
   };
   const send = () => fireEvent.click(view.getByRole("button", { name: "Send" }));
   return { view, sent, review, send };
@@ -170,4 +178,13 @@ test("a cancelled passkey can be tried again with the same values", async () => 
   fireEvent.click(view.getByRole("button", { name: "Try again" }));
   expect((view.getByLabelText("Recipient") as HTMLInputElement).value).toBe(RECIPIENT);
   expect((view.getByLabelText("Amount") as HTMLInputElement).value).toBe("12,5");
+});
+
+test("in Portuguese the review writes the amount with a comma", async () => {
+  const { view, sent, review } = await openSend({ locale: "pt", receipt: () => new Promise(() => {}) });
+  await review("1,234");
+  expect(shown(view, "1,234 STRK")).toBe(true);
+  fireEvent.click(view.getByRole("button", { name: "Enviar" }));
+  await view.findByText("Aguardando confirmação");
+  expect(sent).toMatchObject([{ amount: "1234000000000000000" }]);
 });

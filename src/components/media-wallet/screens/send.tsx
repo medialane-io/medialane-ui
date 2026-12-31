@@ -7,6 +7,7 @@ import { ActionButton } from "../../action-button.js";
 import { CurrencyIcon } from "../../currency-icon.js";
 import { useMedialaneApp } from "../../medialane-app.js";
 import { shortenAddress } from "../../../utils/address.js";
+import { useLocalAmount } from "../../../utils/media-wallet/use-local-amount.js";
 import { readTransfer, type ReadTransfer } from "../../../utils/media-wallet/read-transfer.js";
 import { useErc20Balance } from "../../../utils/media-wallet/use-erc20-balance.js";
 import { explorerTxUrl, fmt } from "../../../utils/media-wallet/wallet-format.js";
@@ -33,6 +34,7 @@ export function SendScreen({ token: initialToken = WALLET_TOKENS[0]! }: { token?
   const t = useT();
   const { getClient, walletAddress } = useMedialaneApp();
   const { setBusy, reset, close } = useWalletNavigation();
+  const local = useLocalAmount();
   const tx = useTransaction();
   const [step, setStep] = useState<Step>({ name: "form" });
   const [token, setToken] = useState(initialToken);
@@ -77,7 +79,7 @@ export function SendScreen({ token: initialToken = WALLET_TOKENS[0]! }: { token?
     if (busy) return <Sending confirming={tx.phase === "confirming"} />;
     if (tx.phase === "success") {
       const done = successMessages.sent(
-        { amount: transfer.amount, symbol: transfer.token.symbol, to: shortenAddress(transfer.recipient) },
+        { amount: local(transfer.amount), symbol: transfer.token.symbol, to: shortenAddress(transfer.recipient) },
         t,
       );
       return (
@@ -175,14 +177,14 @@ export function SendScreen({ token: initialToken = WALLET_TOKENS[0]! }: { token?
               aria-label={t("Amount")}
               value={amount}
               onChange={(e) => setAmount(e.target.value)}
-              placeholder="0.00"
+              placeholder={local("0.00")}
               inputMode="decimal"
               autoComplete="off"
               className={cn(FIELD, "pr-36")}
             />
             <div className="absolute right-2.5 top-1/2 flex -translate-y-1/2 items-center gap-1.5">
               <button
-                onClick={() => setAmount(formatAmount(balance!.toString(), token.decimals))}
+                onClick={() => setAmount(local(formatAmount(balance!.toString(), token.decimals)))}
                 disabled={balance === null}
                 className="rounded-full bg-foreground/[0.06] px-2 py-1 text-2xs font-bold text-muted-foreground transition-colors hover:text-foreground disabled:opacity-40"
               >
@@ -202,7 +204,7 @@ export function SendScreen({ token: initialToken = WALLET_TOKENS[0]! }: { token?
             <Problem>{amountProblem === "balance" ? t("Amount exceeds balance.") : t("Enter an amount like 12.5.")}</Problem>
           )}
           <p className="mt-1.5 px-1 text-xs text-muted-foreground">
-            {t("Balance:")} {balance === null ? "…" : fmt(balance, token.decimals)}
+            {t("Balance:")} {balance === null ? "…" : local(fmt(balance, token.decimals))}
           </p>
         </div>
 
@@ -225,13 +227,14 @@ function Problem({ children }: { children: ReactNode }) {
 }
 
 function TokenOption({ token, owner, onSelect }: { token: WalletToken; owner: string | null; onSelect: () => void }) {
+  const local = useLocalAmount();
   const { rawBalance } = useErc20Balance(token.address, owner);
   return (
     <button onClick={onSelect} className="flex items-center gap-3 py-3 text-left transition-opacity active:opacity-70">
       <CurrencyIcon symbol={token.symbol} size={28} />
       <span className="min-w-0 flex-1 text-sm font-semibold">{token.symbol}</span>
       <span className="text-sm font-semibold tabular-nums text-muted-foreground">
-        {rawBalance === null ? "…" : fmt(rawBalance, token.decimals)}
+        {rawBalance === null ? "…" : local(fmt(rawBalance, token.decimals))}
       </span>
     </button>
   );
@@ -239,13 +242,14 @@ function TokenOption({ token, owner, onSelect }: { token: WalletToken; owner: st
 
 function Review({ transfer, onBack, onSend }: { transfer: Transfer; onBack: () => void; onSend: () => void }) {
   const t = useT();
+  const local = useLocalAmount();
   const usd = usdValueFor(transfer.amount, transfer.token.symbol, useUsdPrices());
   return (
     <WalletScreen title={t("Review")} onBack={onBack}>
       <div className="flex flex-col items-center gap-2 py-2 text-center">
         <CurrencyIcon symbol={transfer.token.symbol} size={40} />
         <p className="break-all font-[family-name:var(--font-display)] text-3xl font-extrabold tracking-tight tabular-nums">
-          {`${transfer.amount} ${transfer.token.symbol}`}
+          {`${local(transfer.amount)} ${transfer.token.symbol}`}
         </p>
         {usd && <p className="text-sm text-muted-foreground">{`≈ ${usd}`}</p>}
       </div>
@@ -287,8 +291,9 @@ function Result({ title, onBack, txHash, action, children }: {
   const t = useT();
   const { explorerUrl } = useMediaWalletApp();
   return (
-    <WalletScreen title={title} onBack={onBack}>
+    <WalletScreen onBack={onBack}>
       <div role="status" className="flex flex-col items-center gap-3 py-4 text-center">
+        <h1 className="font-[family-name:var(--font-display)] text-2xl font-extrabold tracking-tight">{title}</h1>
         <p className="break-words text-sm leading-relaxed text-muted-foreground">{children}</p>
         {txHash && (
           <a

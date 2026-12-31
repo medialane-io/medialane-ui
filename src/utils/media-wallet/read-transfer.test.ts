@@ -17,8 +17,12 @@ test.each(["12,5", "12.5"])("%s is twelve and a half", (amount) => {
   expect(transfer).toEqual({ token: STRK, recipient: RECIPIENT, amount: "12.5", amountRaw: 12_500_000_000_000_000_000n });
 });
 
-test.each(["1.234,56", "1,234.56", "1.2.3", ".", "1e3", "-1", "1 000", "0", "0,0"])("%s is refused, not guessed", (amount) => {
+test.each(["1.234,56", "1,234.56", "1.2.3", "1e3", "-1", "1 000"])("%s is refused, not guessed", (amount) => {
   expect(read({ amount })).toMatchObject({ transfer: null, amountProblem: "amount" });
+});
+
+test.each(["0", "0,", "0,00", ",", "."])("%s is not finished, so it is neither sent nor a mistake", (amount) => {
+  expect(read({ amount })).toEqual({ transfer: null, recipientProblem: null, amountProblem: null });
 });
 
 test("more decimals than the token has are refused, not cut", () => {
