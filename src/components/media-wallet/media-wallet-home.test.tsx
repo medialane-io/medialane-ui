@@ -7,9 +7,11 @@ globalThis.fetch = (async () => new Response(JSON.stringify({ data: { usd: {} } 
 const { cleanup, fireEvent, render, waitFor } = await import("@testing-library/react");
 const { MediaWalletHome } = await import("./media-wallet-home.js");
 const { MediaWalletAppContext } = await import("./types.js");
+const { WalletNavigationContext } = await import("./navigation.js");
 const { MedialaneAppProvider } = await import("../medialane-app.js");
 import { getTokenBySymbol } from "@medialane/sdk";
 import type { MediaWalletAppProps } from "./types.js";
+import type { WalletNavigation } from "./navigation.js";
 import { SignedIn, TEST_WALLET, testOwner, testSession, testWallet } from "../../test-wallet.js";
 import type { MedialaneApp } from "../medialane-app.js";
 
@@ -42,12 +44,18 @@ const medialaneApp = {
   onRequireWallet: () => {},
 } as unknown as MedialaneApp;
 
+const navigation: WalletNavigation = {
+  view: { name: "home" }, viewKey: 1, busy: false, push() {}, back() {}, reset() {}, close() {}, setBusy() {},
+};
+
 const renderHome = (props: MediaWalletAppProps, session = testSession()) =>
   render(
     <SignedIn session={session} deployed>
       <MedialaneAppProvider value={medialaneApp}>
         <MediaWalletAppContext.Provider value={props}>
-          <MediaWalletHome onNavigate={() => {}} onClose={() => {}} />
+          <WalletNavigationContext.Provider value={navigation}>
+            <MediaWalletHome />
+          </WalletNavigationContext.Provider>
         </MediaWalletAppContext.Provider>
       </MedialaneAppProvider>
     </SignedIn>,
@@ -105,7 +113,9 @@ const renderFundAccount = (props: MediaWalletAppProps) =>
       <MedialaneAppProvider value={medialaneApp}>
         <MediaWalletAppContext.Provider value={props}>
           <div id="media-wallet-canvas" />
-          <MediaWalletHome onNavigate={() => {}} onClose={() => {}} autoOpenFundAccount />
+          <WalletNavigationContext.Provider value={navigation}>
+            <MediaWalletHome autoOpenFundAccount />
+          </WalletNavigationContext.Provider>
         </MediaWalletAppContext.Provider>
       </MedialaneAppProvider>
     </SignedIn>,

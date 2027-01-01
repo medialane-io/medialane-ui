@@ -7,7 +7,7 @@ import { useTransaction } from "./use-transaction.js";
 
 const HASH = "0xabc";
 
-function setup(executionStatus = "SUCCEEDED") {
+function setup(executionStatus = "SUCCEEDED", over: Partial<MedialaneSigner> = {}) {
   let released = 0;
   const client = {
     provider: { getTransactionReceipt: async () => ({ execution_status: executionStatus, events: [{ from_address: "0x1", keys: ["0x2"] }] }) },
@@ -17,6 +17,7 @@ function setup(executionStatus = "SUCCEEDED") {
     address: "0xa",
     execute: async () => ({ txHash: HASH }),
     signTypedData: async () => [],
+    ...over,
   };
   const app = {
     getClient: () => client,
@@ -114,4 +115,36 @@ test("run resolves true on success and false on failure", async () => {
   let badResult = true;
   await act(async () => { badResult = await bad.view.result.current.run(async (signer) => { await signer.execute([]); }); });
   expect(badResult).toBe(false);
+});
+
+const dropped = () => Promise.reject(new TypeError("Failed to fetch"));
+
+test("a failure before sending was not sent", async () => {
+  const { view } = setup();
+  await act(async () => { await view.result.current.run(dropped); });
+  expect(view.result.current.phase).toBe("error");
+  expect(view.result.current.maybeSent).toBe(false);
+});
+
+test("a connection dropped while sending may have been sent", async () => {
+  const { view } = setup("SUCCEEDED", { execute: dropped });
+  await act(async () => { await view.result.current.run(async (signer) => { await signer.execute([]); }); });
+  expect(view.result.current.phase).toBe("error");
+  expect(view.result.current.maybeSent).toBe(true);
+  act(() => view.result.current.reset());
+  expect(view.result.current.maybeSent).toBe(false);
+});
+
+test("a transaction with a hash was sent, even when it reverts", async () => {
+  const { view } = setup("REVERTED");
+  await act(async () => { await view.result.current.run(async (signer) => { await signer.execute([]); }); });
+  expect(view.result.current.txHash).toBe(HASH);
+  expect(view.result.current.maybeSent).toBe(true);
+  let release: () => void = () => {};
+  let running!: Promise<boolean>;
+  act(() => { running = view.result.current.run(() => new Promise<void>((resolve) => { release = resolve; })); });
+  await waitFor(() => expect(view.result.current.phase).toBe("preparing"));
+  expect(view.result.current.maybeSent).toBe(false);
+  release();
+  await act(async () => { await running; });
 });

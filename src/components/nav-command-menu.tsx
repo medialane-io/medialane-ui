@@ -45,6 +45,9 @@ export interface NavCommandMenuProps {
 const ML_NAV_OPEN  = "ml:nav-open";
 const ML_NAV_CLOSE = "ml:nav-close";
 
+/** An open dialog keeps the keyboard to itself, so the menu could not be used over it. */
+const dialogOpen = () => document.querySelector('[role="dialog"][data-state="open"]') !== null;
+
 export function useNavCommandMenu() {
   return {
     open:  () => document.dispatchEvent(new CustomEvent(ML_NAV_OPEN)),
@@ -60,7 +63,7 @@ export function NavCommandMenu({ trigger, ...props }: NavCommandMenuProps) {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "k" && (e.metaKey || e.ctrlKey)) {
         e.preventDefault();
-        setOpen((prev) => !prev);
+        setOpen((prev) => !prev && !dialogOpen());
       }
       if (e.key === "Escape") setOpen(false);
     };

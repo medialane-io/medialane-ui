@@ -158,3 +158,19 @@ test("the menu module loads its dialog, search and animations only when opened",
   expect(src).not.toMatch(/from "cmdk"/);
   expect(src).not.toMatch(/from "framer-motion"/);
 });
+
+test("the shortcut does nothing while a dialog is open, and works again once it closes", async () => {
+  const { Dialog, DialogContent, DialogTitle } = await import("./dialog.js");
+  const both = (dialog: boolean) => (
+    <>
+      <NavCommandMenu commands={[]} />
+      <Dialog open={dialog}><DialogContent aria-describedby={undefined}><DialogTitle>Buy</DialogTitle></DialogContent></Dialog>
+    </>
+  );
+  const view = render(both(true));
+  await act(async () => { fireEvent.keyDown(document, { key: "k", metaKey: true }); });
+  expect(!!view.queryByPlaceholderText("Navigate and search Medialane")).toBe(false);
+  view.rerender(both(false));
+  await act(async () => { fireEvent.keyDown(document, { key: "k", metaKey: true }); });
+  expect(!!(await view.findByPlaceholderText("Navigate and search Medialane"))).toBe(true);
+});

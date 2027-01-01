@@ -9,11 +9,11 @@ import { getTokenBySymbol } from "@medialane/sdk";
 import { mergeActivityFeeds, type MergedActivityItem } from "../../utils/media-wallet/activity-feed.js";
 import { walletActivityTitle, walletActivitySubtitle, walletActivityAmount } from "../../utils/media-wallet/wallet-activity.js";
 import { short, when, explorerTxUrl, fmt } from "../../utils/media-wallet/wallet-format.js";
-import { BackButton } from "./back-button.js";
+import { WalletScreen } from "./screen.js";
 import { WalletActivityIcon } from "./wallet-activity-icon.js";
 import { ActionModal } from "./action-modal.js";
 import { useWalletSession } from "../../utils/use-wallet-session.js";
-import { useMediaWalletApp, type MediaWalletView } from "./types.js";
+import { useMediaWalletApp } from "./types.js";
 import { useMedialaneApp } from "../medialane-app.js";
 import { BRAND_COLOR } from "../../data/brand.js";
 import { emptyMessages } from "../../utils/empty-messages.js";
@@ -27,7 +27,7 @@ const gradFor = (seed: string) => {
   return GRADS[Math.abs(h) % GRADS.length];
 };
 
-export function MediaWalletActivity({ onNavigate }: { onNavigate: (view: MediaWalletView) => void }) {
+export function MediaWalletActivity() {
   const t = useT();
   const { wallet } = useMediaWalletApp();
   const { getClient } = useMedialaneApp();
@@ -62,11 +62,7 @@ export function MediaWalletActivity({ onNavigate }: { onNavigate: (view: MediaWa
   useEffect(() => load(), [load]);
 
   return (
-    <main className="flex flex-col gap-4 px-5 pb-8 pt-2">
-      <div className="flex items-center gap-3">
-        <BackButton onBack={() => onNavigate({ name: "home" })} />
-        <h1 className="font-[family-name:var(--font-display)] text-2xl font-extrabold tracking-tight">{t("Activity")}</h1>
-      </div>
+    <WalletScreen title={t("Activity")}>
 
       {!address && <div className="text-sm text-muted-foreground">{t("No wallet found on this device.")}</div>}
       {error && <ActivityLoadError onRetry={load} />}
@@ -91,7 +87,7 @@ export function MediaWalletActivity({ onNavigate }: { onNavigate: (view: MediaWa
       )}
 
       {selected && <ActivityDetailModal a={selected} onClose={() => setSelected(null)} />}
-    </main>
+    </WalletScreen>
   );
 }
 

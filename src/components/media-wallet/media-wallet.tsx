@@ -1,29 +1,21 @@
 "use client";
 
-import { useState } from "react";
-import type { MediaWalletView } from "./types.js";
+import { useWalletNavigation } from "./navigation.js";
 import { MediaWalletHome } from "./media-wallet-home.js";
-import { MediaWalletSend } from "./media-wallet-send.js";
+import { SendScreen } from "./screens/send.js";
 import { MediaWalletTokenDetail } from "./media-wallet-token-detail.js";
 import { MediaWalletActivity } from "./media-wallet-activity.js";
 
-export function MediaWallet({
-  onClose,
-  initialView,
-}: {
-  onClose: () => void;
-  initialView?: MediaWalletView;
-}) {
-  const [view, setView] = useState<MediaWalletView>(initialView ?? { name: "home" });
-
+export function MediaWallet() {
+  const { view, viewKey } = useWalletNavigation();
   switch (view.name) {
     case "home":
-      return <MediaWalletHome onNavigate={setView} onClose={onClose} autoOpenFundAccount={view.autoOpenFundAccount} />;
+      return <MediaWalletHome key={viewKey} autoOpenFundAccount={view.autoOpenFundAccount} />;
     case "send":
-      return <MediaWalletSend initialToken={view.token} onNavigate={setView} onDone={() => setView({ name: "home" })} />;
+      return <SendScreen key={viewKey} token={view.token} />;
     case "token":
-      return <MediaWalletTokenDetail token={view.token} onNavigate={setView} />;
+      return <MediaWalletTokenDetail key={viewKey} token={view.token} />;
     case "activity":
-      return <MediaWalletActivity onNavigate={setView} />;
+      return <MediaWalletActivity key={viewKey} />;
   }
 }

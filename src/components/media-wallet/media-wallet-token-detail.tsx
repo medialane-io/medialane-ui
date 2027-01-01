@@ -7,25 +7,21 @@ import { normalizeAddress } from "@medialane/sdk";
 import { useErc20Balance } from "../../utils/media-wallet/use-erc20-balance.js";
 import { fmt, fmtUsd, rawToNumber, short, when, explorerTokenUrl } from "../../utils/media-wallet/wallet-format.js";
 import { walletActivityTitle, walletActivitySubtitle, walletActivityAmount } from "../../utils/media-wallet/wallet-activity.js";
-import { BackButton } from "./back-button.js";
+import { useWalletNavigation } from "./navigation.js";
 import { QuickAction } from "./quick-action.js";
+import { WalletScreen } from "./screen.js";
 import { SectionHeader } from "./section-header.js";
 import { WalletActivityIcon } from "./wallet-activity-icon.js";
 import { useUsdPrices, usdPriceFor } from "../../utils/use-usd-prices.js";
 import type { WalletToken } from "../../utils/media-wallet/wallet-tokens.js";
 import { useWalletSession } from "../../utils/use-wallet-session.js";
-import { useMediaWalletApp, type MediaWalletView } from "./types.js";
+import { useMediaWalletApp } from "./types.js";
 import { useMedialaneApp } from "../medialane-app.js";
 import { useT } from "../../i18n/provider.js";
 
-export function MediaWalletTokenDetail({
-  token,
-  onNavigate,
-}: {
-  token: WalletToken;
-  onNavigate: (view: MediaWalletView) => void;
-}) {
+export function MediaWalletTokenDetail({ token }: { token: WalletToken }) {
   const t = useT();
+  const { push } = useWalletNavigation();
   const { wallet, explorerUrl } = useMediaWalletApp();
   const { address: walletAddress } = useWalletSession(wallet);
   const { rawBalance: bal } = useErc20Balance(token.address, walletAddress);
@@ -36,19 +32,19 @@ export function MediaWalletTokenDetail({
   const heldValue = bal != null && price != null ? rawToNumber(bal, token.decimals) * price : null;
 
   return (
-    <main className="flex flex-col gap-6 px-5 pb-8 pt-2">
-      <div className="flex items-center gap-3">
-        <BackButton onBack={() => onNavigate({ name: "home" })} />
+    <WalletScreen
+      title={
         <div className="flex items-center gap-3">
           <div className="grid h-11 w-11 shrink-0 place-items-center overflow-hidden rounded-full bg-foreground/[0.06]">
             <CurrencyIcon symbol={token.symbol} size={26} />
           </div>
           <div>
-            <div className="font-[family-name:var(--font-display)] text-lg font-bold leading-none">{token.name}</div>
+            <h1 className="font-[family-name:var(--font-display)] text-lg font-bold leading-none">{token.name}</h1>
             <div className="mt-0.5 text-xs text-muted-foreground">{token.symbol}</div>
           </div>
         </div>
-      </div>
+      }
+    >
 
       <section className="py-2 text-center">
         <div className="font-[family-name:var(--font-display)] text-5xl font-extrabold tracking-tight tabular-nums">
@@ -65,12 +61,12 @@ export function MediaWalletTokenDetail({
       <div className="grid grid-cols-2 gap-2">
         <QuickAction
           label={t("Send")}
-          onClick={() => onNavigate({ name: "send", token })}
+          onClick={() => push({ name: "send", token })}
           icon={<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round"><path d="M12 19V5M5 12l7-7 7 7" /></svg>}
         />
         <QuickAction
           label={t("Receive")}
-          onClick={() => onNavigate({ name: "home", autoOpenFundAccount: true })}
+          onClick={() => push({ name: "home", autoOpenFundAccount: true })}
           icon={<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round"><path d="M12 5v14M19 12l-7 7-7-7" /></svg>}
         />
       </div>
@@ -102,7 +98,7 @@ export function MediaWalletTokenDetail({
           />
         </div>
       </section>
-    </main>
+    </WalletScreen>
   );
 }
 

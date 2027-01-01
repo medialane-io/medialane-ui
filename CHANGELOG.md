@@ -1,5 +1,29 @@
 # Changelog
 
+## [0.486.0] — 2026-12-31
+
+### Added
+
+- `CanvasDialog`: a phone-shaped window built on `Dialog`. While `busy` it stays open.
+- `useTransaction` returns `maybeSent`: after a failure, whether the transaction was sent or may have been.
+
+### Changed
+
+- `MediaWalletOverlay` opens in `CanvasDialog`, at the same layer as other dialogs, so a dialog opened later is on top of it. Back returns to the previous screen.
+- Sending a token has its own review and result screens. The review shows the whole recipient address. While a transfer runs, the wallet stays open on it.
+- A transfer that was sent, or may have been, is not offered again. The result links to the transaction or to Activity.
+- The command menu's keyboard shortcut does nothing while a dialog is open, where the menu could not be used.
+
+### Fixed
+
+- Sending a token reads a comma as the decimal mark, and shows amounts with the mark of the reader's language. An amount with several marks, or more decimals than the token has, is refused.
+- Sending to the zero address, to the account's own address or to the token's contract is refused.
+
+### Removed
+
+- `useWalletWrite`. Use `useTransaction`.
+- The Media Wallet's pull gesture and its hidden balances setting.
+
 ## [0.485.0] — 2026-12-30
 
 ### Added

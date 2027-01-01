@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { lazyPanel } from "../lazy-panel.js";
+import { useWalletStack, WalletNavigationContext } from "./navigation.js";
 import { MediaWalletAppContext, type MediaWalletAppProps, type MediaWalletView } from "./types.js";
 
 const MediaWalletPanel = lazyPanel(() => import("./media-wallet-panel.js"));
@@ -18,33 +19,25 @@ export function useMediaWallet() {
 }
 
 export function MediaWalletOverlay(app: MediaWalletAppProps) {
-  const [open, setOpen] = React.useState(false);
-  const [initialView, setInitialView] = React.useState<MediaWalletView | undefined>(undefined);
+  const { open, show, navigation } = useWalletStack();
+  const { close } = navigation;
 
   React.useEffect(() => {
-    const onOpen = (e: Event) => {
-      setInitialView((e as CustomEvent<MediaWalletView | undefined>).detail);
-      setOpen(true);
-    };
-    const onClose = () => setOpen(false);
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setOpen(false);
-    };
+    // An event opened without a view carries null, not undefined.
+    const onOpen = (e: Event) => show((e as CustomEvent<MediaWalletView | null>).detail ?? undefined);
     document.addEventListener(WL_OPEN, onOpen);
-    document.addEventListener(WL_CLOSE, onClose);
-    document.addEventListener("keydown", onKey);
+    document.addEventListener(WL_CLOSE, close);
     return () => {
       document.removeEventListener(WL_OPEN, onOpen);
-      document.removeEventListener(WL_CLOSE, onClose);
-      document.removeEventListener("keydown", onKey);
+      document.removeEventListener(WL_CLOSE, close);
     };
-  }, []);
-
-  const close = () => setOpen(false);
+  }, [show, close]);
 
   return (
     <MediaWalletAppContext.Provider value={app}>
-      <MediaWalletPanel open={open} close={close} initialView={initialView} />
+      <WalletNavigationContext.Provider value={navigation}>
+        <MediaWalletPanel open={open} />
+      </WalletNavigationContext.Provider>
     </MediaWalletAppContext.Provider>
   );
 }

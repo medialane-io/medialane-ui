@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import Link from "../link.js";
 import { useRouter } from "../router.js";
 import { CurrencyIcon } from "../currency-icon.js";
@@ -20,20 +20,14 @@ import { fmt, fmtUsd, rawToNumber } from "../../utils/media-wallet/wallet-format
 import { successMessages } from "../../utils/success-messages.js";
 import { useSessionEmail } from "../../utils/use-session.js";
 import { useWalletSession } from "../../utils/use-wallet-session.js";
-import { useMediaWalletApp, type MediaWalletView } from "./types.js";
+import { useWalletNavigation } from "./navigation.js";
+import { useMediaWalletApp } from "./types.js";
 import { useT } from "../../i18n/provider.js";
 import { IconTile } from "../icon-tile.js";
 
-export function MediaWalletHome({
-  onNavigate,
-  onClose,
-  autoOpenFundAccount,
-}: {
-  onNavigate: (view: MediaWalletView) => void;
-  onClose: () => void;
-  autoOpenFundAccount?: boolean;
-}) {
+export function MediaWalletHome({ autoOpenFundAccount }: { autoOpenFundAccount?: boolean }) {
   const t = useT();
+  const { push, close } = useWalletNavigation();
   const { wallet, resolveImage, emailBanner } = useMediaWalletApp();
   const { address, isDeployed } = useWalletSession(wallet);
   const email = useSessionEmail();
@@ -52,30 +46,7 @@ export function MediaWalletHome({
 
   const usdPrices = useUsdPrices();
   const [panel, setPanel] = useState<"fund-account" | null>(autoOpenFundAccount ? "fund-account" : null);
-  const [hideBalances, setHideBalances] = useState(false);
   const [activated, setActivated] = useState(false);
-  const [pull, setPull] = useState(0);
-  const startY = useRef<number | null>(null);
-  const mainRef = useRef<HTMLElement>(null);
-
-  useEffect(() => {
-    setHideBalances(localStorage.getItem("mediawallet.hideBalances") === "1");
-  }, []);
-
-  const scrollParent = () => mainRef.current?.parentElement ?? null;
-  const onTouchStart = (e: React.TouchEvent) => {
-    const sc = scrollParent();
-    startY.current = sc && sc.scrollTop <= 0 ? e.touches[0].clientY : null;
-  };
-  const onTouchMove = (e: React.TouchEvent) => {
-    if (startY.current == null) return;
-    const dy = e.touches[0].clientY - startY.current;
-    if (dy > 0) setPull(Math.min(dy * 0.5, 90));
-  };
-  const onTouchEnd = () => {
-    setPull(0);
-    startY.current = null;
-  };
 
   const usd = (symbol: WalletToken["symbol"]) => {
     const { rawBalance, decimals } = balances[symbol];
@@ -88,25 +59,18 @@ export function MediaWalletHome({
   const canSend = isDeployed === true && funded;
 
   const goLaunch = () => {
-    onClose();
+    close();
     router.push("/launchpad");
   };
 
   return (
-    <main
-      ref={mainRef}
-      onTouchStart={onTouchStart}
-      onTouchMove={onTouchMove}
-      onTouchEnd={onTouchEnd}
-      className="relative flex min-h-full flex-col gap-6 px-5 pb-8 pt-2"
-      style={{ transform: pull ? `translateY(${pull}px)` : undefined, transition: pull ? "none" : "transform 0.2s ease" }}
-    >
+    <main className="flex min-h-full flex-col gap-6 px-5 pb-8 pt-2">
       {address && (
         <div className="flex flex-col items-center gap-4">
-          <MediaWalletHeader address={address} onNavigate={onClose} />
+          <MediaWalletHeader address={address} onNavigate={close} />
           {(funded || isDeployed === false) && (
             <span className="font-[family-name:var(--font-display)] text-5xl font-extrabold tracking-tight tabular-nums">
-              {hideBalances ? "••••" : usdPrices === null ? "…" : fmtUsd(totalUsd)}
+              {usdPrices === null ? "…" : fmtUsd(totalUsd)}
             </span>
           )}
         </div>
@@ -114,10 +78,10 @@ export function MediaWalletHome({
 
       {funded ? (
         <div className="grid grid-cols-4 gap-2">
-          <QuickAction label={t("Send")} disabled={!canSend} onClick={() => onNavigate({ name: "send" })} icon={<ArrowUp />} />
+          <QuickAction label={t("Send")} disabled={!canSend} onClick={() => push({ name: "send" })} icon={<ArrowUp />} />
           <QuickAction label={t("Receive")} onClick={() => setPanel(panel === "fund-account" ? null : "fund-account")} icon={<ArrowDown />} />
           <QuickAction label={t("Launch")} onClick={goLaunch} icon={<RocketIcon />} />
-          <QuickAction label={t("Activity")} onClick={() => onNavigate({ name: "activity" })} icon={<ActivityIcon />} />
+          <QuickAction label={t("Activity")} onClick={() => push({ name: "activity" })} icon={<ActivityIcon />} />
         </div>
       ) : isDeployed === null ? (
         <div className="flex flex-col gap-3">
@@ -134,7 +98,7 @@ export function MediaWalletHome({
             <div className="flex flex-col items-center gap-3 py-2">
               <span className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{t("Balance")}</span>
               <span className="font-[family-name:var(--font-display)] text-5xl font-extrabold tracking-tight tabular-nums">
-                {hideBalances ? "••••" : usdPrices === null ? "…" : fmtUsd(totalUsd)}
+                {usdPrices === null ? "…" : fmtUsd(totalUsd)}
               </span>
               <button
                 onClick={() => setPanel(panel === "fund-account" ? null : "fund-account")}
@@ -152,7 +116,7 @@ export function MediaWalletHome({
       {needsEmailVerification && (
         <Link
           href={emailBanner.href}
-          onClick={onClose}
+          onClick={close}
           className="flex items-center gap-3 rounded-2xl px-4 py-3 transition-opacity hover:opacity-90"
           style={{ background: "hsl(var(--brand-orange) / 0.12)" }}
         >
@@ -170,7 +134,7 @@ export function MediaWalletHome({
         <FundAccountPanel
           address={address}
           onClose={() => setPanel(null)}
-          onSend={canSend ? () => onNavigate({ name: "send" }) : undefined}
+          onSend={canSend ? () => push({ name: "send" }) : undefined}
         />
       )}
 
@@ -183,7 +147,7 @@ export function MediaWalletHome({
               return (
                 <button
                   key={t.symbol}
-                  onClick={() => onNavigate({ name: "token", token: t })}
+                  onClick={() => push({ name: "token", token: t })}
                   className="flex items-center gap-3 rounded-2xl bg-card/40 px-4 py-3 text-left backdrop-blur-sm transition-colors hover:bg-card/60"
                 >
                   <div className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-foreground/[0.06]">
@@ -194,8 +158,8 @@ export function MediaWalletHome({
                     <div className="text-xs text-muted-foreground">{t.name}</div>
                   </div>
                   <div className="text-right">
-                    <div className="text-sm font-semibold tabular-nums">{hideBalances ? "••••" : fmt(rawBalance, decimals)}</div>
-                    {!hideBalances && usdPrices !== null && (
+                    <div className="text-sm font-semibold tabular-nums">{fmt(rawBalance, decimals)}</div>
+                    {usdPrices !== null && (
                       <div className="text-xs text-muted-foreground tabular-nums">{fmtUsd(usd(t.symbol))}</div>
                     )}
                   </div>
@@ -210,7 +174,7 @@ export function MediaWalletHome({
         <section>
           <SectionHeader title={t("NFTs")} />
           <div className="mt-2">
-            <NftStrip items={nftItems} isLoading={loadingNfts} onNavigate={onClose} resolveImage={resolveImage} />
+            <NftStrip items={nftItems} isLoading={loadingNfts} onNavigate={close} resolveImage={resolveImage} />
           </div>
         </section>
       )}
