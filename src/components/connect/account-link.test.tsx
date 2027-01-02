@@ -197,3 +197,13 @@ test("replacing a wallet needs its recovery key saved first", async () => {
   section();
   await button("Continue with my Medialane account");
 });
+
+test("a wallet that already came from another app is not asked for again", async () => {
+  saveRecoveryKeySaved(TEST_WALLET);
+  const walletRecovery = mock(async () => ({ linked: true }));
+  const { wallet } = testWallet({ accountApi: { walletRecovery } });
+  render(<SignedIn deployed><LinkAccountSection wallet={wallet} from={FROM} /></SignedIn>);
+  await waitFor(() => expect(walletRecovery).toHaveBeenCalled());
+  await act(async () => {});
+  expect(screen.queryByText("Use my Medialane account")).toBeNull();
+});
