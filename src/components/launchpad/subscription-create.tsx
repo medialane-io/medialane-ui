@@ -17,7 +17,7 @@ import { useMedialaneApp } from "../medialane-app.js";
 import { Textarea } from "../textarea.js";
 import { WalletRequired } from "../wallet-required.js";
 import { useT } from "../../i18n/provider.js";
-import { cn } from "../../utils/cn.js";
+import { choiceClass } from "../../utils/field-styles.js";
 import { useImageUpload } from "../../utils/use-image-upload.js";
 import { useRequest } from "../../utils/use-request.js";
 import { subscriptionHref } from "../../utils/use-subscriptions.js";
@@ -64,13 +64,13 @@ export function SubscriptionCreate({ aside }: { aside?: ReactNode }) {
       <ClaimRouteShell
         icon={<EyeOff className="h-4 w-4 text-white" />}
         title={t("Create a private subscription")}
-        subtitle={t("The public can't see what you earn from your subscription.")}
+        subtitle={t("The public can't see what the subscription earns.")}
         aside={aside}
       >
         {created ? (
           <div className="panel p-6 space-y-4" role="status">
             <p className="text-lg font-semibold">{t("{title} is ready", { title: created.title })}</p>
-            <p className="text-sm text-muted-foreground">{t("Share its page with the people you want as subscribers.")}</p>
+            <p className="text-sm text-muted-foreground">{t("Share its page with future subscribers.")}</p>
             <div className="flex flex-wrap gap-2">
               <ActionButton solid small asChild>
                 <Link href={subscriptionHref(created.id)}>{t("Open its page")}</Link>
@@ -80,9 +80,7 @@ export function SubscriptionCreate({ aside }: { aside?: ReactNode }) {
           </div>
         ) : (
           <Form {...form}>
-            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-5">
-              <ImageUploadField upload={upload} label={t("Cover image")} alt={t("Subscription")} optional />
-
+            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
               <FormField control={form.control} name="title" render={({ field }) => (
                 <FormItem>
                   <FormLabel>{t("Name")}</FormLabel>
@@ -99,6 +97,8 @@ export function SubscriptionCreate({ aside }: { aside?: ReactNode }) {
                 </FormItem>
               )} />
 
+              <ImageUploadField upload={upload} label={t("Cover image")} alt={t("Subscription")} optional />
+
               <div className="grid gap-5 sm:grid-cols-2">
                 <FormField control={form.control} name="price" render={({ field }) => (
                   <FormItem>
@@ -107,8 +107,8 @@ export function SubscriptionCreate({ aside }: { aside?: ReactNode }) {
                     <FormMessage />
                   </FormItem>
                 )} />
-                <div className="space-y-2">
-                  <p className="text-sm font-medium">{t("Each payment lasts")}</p>
+                <div className="space-y-2.5">
+                  <p className="text-base font-semibold leading-snug">{t("Each payment lasts")}</p>
                   <div className="flex gap-2">
                     {SUBSCRIPTION_PERIODS.map(({ days, label }) => (
                       <button
@@ -116,10 +116,7 @@ export function SubscriptionCreate({ aside }: { aside?: ReactNode }) {
                         type="button"
                         aria-pressed={periodDays === days}
                         onClick={() => setPeriodDays(days)}
-                        className={cn(
-                          "h-10 flex-1 rounded-xl text-sm font-semibold transition-colors",
-                          periodDays === days ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground",
-                        )}
+                        className={choiceClass(periodDays === days, "h-[var(--field-h,3rem)] flex-1")}
                       >
                         {t(label)}
                       </button>
@@ -151,13 +148,13 @@ export function SubscriptionCreate({ aside }: { aside?: ReactNode }) {
               {linksWallet && (
                 <label className="panel flex items-start gap-3 p-4 text-sm">
                   <Checkbox checked={acceptsLink} onCheckedChange={(value) => setAcceptsLink(value === true)} className="mt-0.5" />
-                  <span>{t("This is your connected wallet. Anyone could count how many people paid it privately. Use it anyway.")}</span>
+                  <span>{t("This is the connected wallet. Anyone could count how many people paid it privately. Use it anyway.")}</span>
                 </label>
               )}
 
               <p className="text-xs text-muted-foreground">{t("The price, the length and the address can't be changed later.")}</p>
               {request.error && <p role="alert" className="text-sm text-destructive">{t(request.error)}</p>}
-              <ActionButton solid big type="submit" disabled={request.busy || upload.uploading || (linksWallet && !acceptsLink)} className="w-full">
+              <ActionButton ring big type="submit" disabled={request.busy || upload.uploading || (linksWallet && !acceptsLink)} className="w-full">
                 {request.busy ? t("Creating…") : t("Create subscription")}
               </ActionButton>
             </form>

@@ -8,6 +8,8 @@ import { Badge } from "./badge.js";
 import Link from "./link.js";
 import { useMedialaneApp } from "./medialane-app.js";
 import { SectionCard, SectionHeader } from "./settings-section.js";
+import { cn } from "../utils/cn.js";
+import { FIELD, FIELD_HEIGHT } from "../utils/field-styles.js";
 import { describeError } from "../utils/describe-error.js";
 import { useT } from "../i18n/provider.js";
 
@@ -88,8 +90,8 @@ export function CollectionSlugClaimSection({
           }
         />
         <div className="pt-1 border-t border-border">
-          <p className="text-xs text-muted-foreground">
-            {t("Your collection is accessible at")}{" "}
+          <p className="text-sm text-muted-foreground">
+            {t("The collection is live at")}{" "}
             <span className="tabular-nums text-foreground">medialane.io/collection/{profile.slug}</span>
           </p>
         </div>
@@ -102,7 +104,7 @@ export function CollectionSlugClaimSection({
       <SectionCard className="border-primary/20 bg-primary/[0.02]">
         <SectionHeader
           icon={Gem}
-          title={t("Claim your Collection Address")}
+          title={t("Claim a Collection Address")}
           description={`medialane.io/collection/${pendingSlug}`}
           badge={
             <Badge variant="soft" className="text-2xs h-4 px-1.5 text-brand-orange border-brand-orange/30">
@@ -111,7 +113,7 @@ export function CollectionSlugClaimSection({
           }
         />
         <div className="pt-1 border-t border-border">
-          <p className="text-xs text-muted-foreground">{t.rich("{span} is in review.", { span: <span className="tabular-nums text-foreground">medialane.io/collection/{pendingSlug}</span> })}</p>
+          <p className="text-sm text-muted-foreground">{t.rich("{span} is in review.", { span: <span className="tabular-nums text-foreground">medialane.io/collection/{pendingSlug}</span> })}</p>
         </div>
       </SectionCard>
     );
@@ -121,19 +123,19 @@ export function CollectionSlugClaimSection({
     <SectionCard className="border-primary/20 bg-primary/[0.02]">
       <SectionHeader
         icon={Gem}
-        title={t("Claim your Collection Address")}
-        description={t("Reserve medialane.io/collection/your-name")}
+        title={t("Claim a Collection Address")}
+        description={t("Reserve medialane.io/collection/name")}
       />
       <div className="pt-3 border-t border-border space-y-3">
-        <div className="flex items-center gap-2">
-          <div className="panel flex-1 flex items-center px-3 py-2">
-            <span className="text-xs text-muted-foreground whitespace-nowrap shrink-0">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+          <label className={cn(FIELD, FIELD_HEIGHT, "flex-1 items-center focus-within:border-ring focus-within:ring-1 focus-within:ring-ring")}>
+            <span className="shrink-0 whitespace-nowrap text-sm font-normal text-muted-foreground">
               {t("medialane.io/collection/")}
             </span>
             <input
               type="text"
-              className="flex-1 bg-transparent text-xs text-foreground outline-none placeholder:text-muted-foreground/50 min-w-0"
-              placeholder={t("your-name")}
+              className="min-w-0 flex-1 bg-transparent text-base text-foreground outline-none placeholder:font-normal placeholder:text-muted-foreground/70"
+              placeholder={t("name")}
               value={slugInput}
               onChange={(e) => {
                 setSlugInput(e.target.value.toLowerCase().replace(/[^a-z0-9_-]/g, ""));
@@ -142,13 +144,12 @@ export function CollectionSlugClaimSection({
               onKeyDown={(e) => { if (e.key === "Enter") handleCheck(); }}
               maxLength={20}
             />
-          </div>
+          </label>
           <Button
             variant="soft"
-            size="sm"
             onClick={handleCheck}
             disabled={!slugInput.trim() || checkState === "checking"}
-            className="shrink-0"
+            className="h-[var(--field-h,3rem)] shrink-0 px-6"
           >
             {checkState === "checking" ? t("Checking…") : t("Check")}
           </Button>
@@ -156,7 +157,7 @@ export function CollectionSlugClaimSection({
 
         {checkState === "available" && (
           <div className="flex items-center justify-between gap-3">
-            <p className="text-xs text-brand-blue font-medium truncate">
+            <p className="text-sm text-brand-blue font-medium truncate">
               {t("✓ Available —")} <span className="tabular-nums">medialane.io/collection/{slugInput}</span>
             </p>
             <Button size="sm" onClick={handleSubmit} disabled={submitState === "submitting"} className="shrink-0">
@@ -166,11 +167,11 @@ export function CollectionSlugClaimSection({
         )}
 
         {(checkState === "taken" || checkState === "invalid") && (
-          <p className="text-xs text-destructive">{checkReason ?? t("That slug is not available.")}</p>
+          <p className="text-sm text-destructive">{checkReason ?? t("That slug is not available.")}</p>
         )}
 
         {submitState === "error" && (
-          <p className="text-xs text-destructive">
+          <p className="text-sm text-destructive">
             {submitError}
             {verifyEmailHref && submitError === "Verify your email to claim a collection." && (
               <>
@@ -183,7 +184,7 @@ export function CollectionSlugClaimSection({
           </p>
         )}
 
-        <p className="text-xs text-muted-foreground">
+        <p className="text-sm text-muted-foreground">
           {t("3–20 lowercase characters.")}
         </p>
       </div>

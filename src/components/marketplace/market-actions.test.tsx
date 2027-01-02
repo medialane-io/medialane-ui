@@ -73,3 +73,13 @@ test("transferring from the portfolio warns about a sale, not about an offer", a
     cleanup();
   }
 });
+
+test("selling from the portfolio shows how many copies the wallet holds", async () => {
+  const { useAssetActions } = await import("./portfolio-actions.js");
+  const { Wrapper } = createFakeMarketplaceApp();
+  const token = { chain: "STARKNET", contractAddress: "0xc", tokenId: "1", standard: "ERC1155", metadata: { name: "Drum Loop", image: null }, balances: [{ owner: "0xdef", amount: "3" }, { owner: "0xabc", amount: "88" }] } as never;
+  const { result } = renderHook(() => useAssetActions({ refresh: () => {} }), { wrapper: Wrapper });
+  act(() => result.current.list(token));
+  render(<>{result.current.dialogs}</>, { wrapper: Wrapper });
+  expect(await screen.findByText("88 owned")).toBeTruthy();
+});

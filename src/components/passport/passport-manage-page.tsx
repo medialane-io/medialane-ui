@@ -169,7 +169,7 @@ export function PassportManagePage({ contract }: { contract: string }) {
       ) : !isSameAddress(passport.creator, app.walletAddress) ? (
         <PageState icon={BookMarked} description={t("Only its creator can manage this passport.")}>{back}</PageState>
       ) : (
-        <PageContainer variant="form" className="space-y-6">
+        <PageContainer variant="form" className="space-y-10">
           <TransactionDialog tx={tx} title={t("Add collection")} workingLabel={t("Adding the collection…")}>
             <TransactionSuccess name={passport.name || t("Passport")} {...successMessages.collectionAdded(t)} txHash={tx.txHash} actions={[{ label: t("Close"), onClick: tx.reset }]} />
           </TransactionDialog>

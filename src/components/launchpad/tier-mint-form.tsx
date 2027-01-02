@@ -140,12 +140,12 @@ export function TierMintForm({ contract: rawContract, preset }: TierMintFormProp
       card={{ name: form.watch("name"), collection: collection?.symbol || t(preset.cardFallbackSymbol) }}
     >
       <Form {...form}>
-        <form onSubmit={form.handleSubmit(onSubmit, () => { upload.confirm(preset.copy.imageRequired); })} className="space-y-5">
-          <ImageUploadField upload={upload} label={t(preset.copy.imageHeading)} alt={t(preset.copy.imageAlt)} />
+        <form onSubmit={form.handleSubmit(onSubmit, () => { upload.confirm(preset.copy.imageRequired); })} className="space-y-8">
+          <DetailsFields namePlaceholder={t(preset.copy.namePlaceholder)} descriptionPlaceholder={t(preset.copy.descriptionPlaceholder)}>
+            <ImageUploadField upload={upload} label={t(preset.copy.imageHeading)} alt={t(preset.copy.imageAlt)} />
+          </DetailsFields>
 
-          <DetailsFields namePlaceholder={t(preset.copy.namePlaceholder)} descriptionPlaceholder={t(preset.copy.descriptionPlaceholder)} />
-
-          <CollapsibleSection open={licensingOpen} onOpenChange={setLicensingOpen} icon={<ShieldCheck className="h-4 w-4 text-primary" />} label={t("License terms")}>
+          <CollapsibleSection open={licensingOpen} onOpenChange={setLicensingOpen} tone="orange" icon={<ShieldCheck />} label={t("License terms")}>
             <FormField control={form.control} name="license" render={({ field }) => (
               <LicenseFields value={field.value} onChange={field.onChange} />
             )} />
@@ -156,7 +156,7 @@ export function TierMintForm({ contract: rawContract, preset }: TierMintFormProp
               <FormItem>
                 <FormLabel>{t(preset.copy.supplyLabel)}</FormLabel>
                 <FormControl><Input type="number" min="1" placeholder="100" {...field} /></FormControl>
-                <FormDescription>{t("They're added to your account.")}</FormDescription>
+                <FormDescription>{t("They are added to the creator's account.")}</FormDescription>
                 <FormMessage />
               </FormItem>
             )} />
@@ -175,7 +175,7 @@ export function TierMintForm({ contract: rawContract, preset }: TierMintFormProp
               <FormItem>
                 <FormLabel>{t("Valid from")} <span className="text-muted-foreground font-normal">{t("(optional)")}</span></FormLabel>
                 <FormControl><Input type="datetime-local" {...field} /></FormControl>
-                <FormDescription>{t("You can create and sell before this date.")}</FormDescription>
+                <FormDescription>{t("Creating and selling can start before this date.")}</FormDescription>
                 <FormMessage />
               </FormItem>
             )} />
@@ -189,7 +189,7 @@ export function TierMintForm({ contract: rawContract, preset }: TierMintFormProp
             )} />
           </div>
 
-          <ActionButton solid big type="submit" disabled={flow.busy} icon={<Icon className="h-4 w-4" />} className="w-full">              {t(preset.copy.submit)}            </ActionButton>
+          <ActionButton ring big type="submit" disabled={flow.busy} icon={<Icon className="h-4 w-4" />} className="w-full">              {t(preset.copy.submit)}            </ActionButton>
         </form>
       </Form>
     </CreatePage>

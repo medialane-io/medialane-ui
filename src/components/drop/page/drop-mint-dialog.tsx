@@ -45,7 +45,7 @@ export function DropMintDialog({
           <>
             <DialogTitle className="text-lg font-semibold">{t("Mint {quantity} from {name}", { quantity: quantity.toString(), name })}</DialogTitle>
             {totalText && <p className="text-sm text-muted-foreground">{t(totalText.text, totalText.vars)}</p>}
-            <ActionButton solid big onClick={() => void mint()} className="w-full">{t("Confirm mint")}</ActionButton>
+            <ActionButton ring big onClick={() => void mint()} className="w-full">{t("Confirm mint")}</ActionButton>
           </>
         )}
         {step.kind === "minting" && <DialogTitle className="flex items-center gap-2 text-lg font-semibold"><Loader2 className="h-4 w-4 animate-spin" />{t("Minting…")}</DialogTitle>}

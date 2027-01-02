@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { acceptFor, uploadError } from "../utils/upload-limits.js";
 import type { IPType } from "../data/ip.js";
 import {
@@ -42,6 +42,20 @@ const createId = () =>
 
 const looksLikeUrl = (v: string) => /^https?:\/\/\S+/i.test(v.trim());
 
+/** One entry per name. An earlier one wins. */
+export function uniqueFields(fields: MetadataField[]): MetadataField[] {
+  const seen = new Set<string>();
+  return fields.flatMap(({ traitType, value }) => {
+    const name = traitType.trim();
+    const text = value.trim();
+    if (!name || !text || seen.has(name.toLowerCase())) return [];
+    seen.add(name.toLowerCase());
+    return [{ traitType: name, value: text }];
+  });
+}
+
+const entries = (values: Record<string, string>) => Object.entries(values).map(([traitType, value]) => ({ traitType, value }));
+
 export interface IPTypeFieldsProps {
   ipType: IPType | null;
   onChange: (fields: MetadataField[]) => void;
@@ -49,15 +63,14 @@ export interface IPTypeFieldsProps {
   uploadDocument?: (file: File) => Promise<string>;
 }
 
-export function IPTypeFields({ ipType, onChange, uploadDocument }: IPTypeFieldsProps) {
+/** The links and the document a content type carries. Renders nothing for a type with neither. */
+export function IPTypeLinks({ ipType, onChange, uploadDocument }: IPTypeFieldsProps) {
   const t = useT();
+  const id = useId();
   const template = ipType ? IP_TEMPLATES[ipType] : null;
 
   const [embedValues, setEmbedValues] = useState<Record<string, string>>({});
   const [socialValues, setSocialValues] = useState<Record<string, string>>({});
-
-  const [traits, setTraits] = useState<TraitRow[]>([]);
-
   const [docUri, setDocUri] = useState<string | null>(null);
   const [docName, setDocName] = useState<string | null>(null);
   const [docUploading, setDocUploading] = useState(false);
@@ -74,50 +87,21 @@ export function IPTypeFields({ ipType, onChange, uploadDocument }: IPTypeFieldsP
 
   const docTraitType = template?.docUpload?.traitType ?? null;
 
-  const metadataFields = useMemo(() => {
-    const fields: MetadataField[] = [];
-    const seen = new Set<string>();
-    const add = (traitType: string, value: string) => {
-      const t = traitType.trim();
-      const v = value.trim();
-      const k = t.toLowerCase();
-      if (!t || !v || seen.has(k)) return;
-      seen.add(k);
-      fields.push({ traitType: t, value: v });
-    };
-    if (docTraitType && docUri) add(docTraitType, docUri);
-    Object.entries(embedValues).forEach(([key, value]) => add(key, value));
-    Object.entries(socialValues).forEach(([key, value]) => add(key, value));
-    traits.forEach((row) => add(row.key, row.value));
-    return fields;
-  }, [embedValues, socialValues, traits, docTraitType, docUri]);
-
-  useEffect(() => {
-    onChange(metadataFields);
-  }, [metadataFields, onChange]);
-
-  const addedKeys = useMemo(
-    () => new Set(traits.map((t) => t.key.trim().toLowerCase())),
-    [traits]
+  const fields = useMemo(
+    () => uniqueFields([
+      ...(docTraitType && docUri ? [{ traitType: docTraitType, value: docUri }] : []),
+      ...entries(embedValues),
+      ...entries(socialValues),
+    ]),
+    [embedValues, socialValues, docTraitType, docUri],
   );
 
-  const addSuggestion = (s: TraitSuggestion) => {
-    setTraits((cur) => [
-      ...cur,
-      { id: createId(), key: s.key, value: "", options: s.options },
-    ]);
-  };
-  const addCustomTrait = () =>
-    setTraits((cur) => [...cur, { id: createId(), key: "", value: "" }]);
-  const updateTrait = (id: string, patch: Partial<TraitRow>) =>
-    setTraits((cur) => cur.map((t) => (t.id === id ? { ...t, ...patch } : t)));
-  const removeTrait = (id: string) =>
-    setTraits((cur) => cur.filter((t) => t.id !== id));
+  useEffect(() => {
+    onChange(fields);
+  }, [fields, onChange]);
 
-  if (!template) return null;
-
-  const Icon = template.icon;
-  const docUpload = template.docUpload;
+  const docUpload = template?.docUpload;
+  if (!template || !((docUpload && uploadDocument) || template.embeds?.length || template.socials?.length)) return null;
 
   const handleDocPick = async (file: File) => {
     if (!uploadDocument || !docUpload) return;
@@ -147,16 +131,9 @@ export function IPTypeFields({ ipType, onChange, uploadDocument }: IPTypeFieldsP
 
   return (
     <div className="space-y-5">
-      <div className="flex items-center gap-2">
-        <Icon className={`h-4 w-4 ${template.color.text}`} />
-        <p className="text-sm font-semibold">{t("{label} details", { label: t(template.label) })}</p>
-      </div>
-
       {docUpload && uploadDocument && (
         <section className="space-y-2">
-          <p className="text-2xs font-semibold text-muted-foreground">
-            {t("Document")}
-          </p>
+          <p className="text-base font-semibold">{t("Document")}</p>
           {docUri ? (
             <div className="panel flex items-center gap-3 px-4 py-3" style={panelTint("blue")}>
               <FileText className="h-5 w-5 text-brand-blue shrink-0" />
@@ -212,16 +189,15 @@ export function IPTypeFields({ ipType, onChange, uploadDocument }: IPTypeFieldsP
       )}
 
       {template.embeds && template.embeds.length > 0 && (
-        <section className="space-y-3">
-          <p className="text-2xs font-semibold text-muted-foreground">{t("Embeds")}</p>
+        <section className="space-y-5">
           {template.embeds.map((platform) => {
             const meta = EMBED_PLATFORM_META[platform];
             const PIcon = meta.icon;
             const value = embedValues[meta.traitKey] ?? "";
             return (
-              <div key={platform} className="space-y-1.5">
-                <Label className="flex items-center gap-1.5 text-xs text-muted-foreground">
-                  <PIcon className="h-3.5 w-3.5" />
+              <div key={platform} className="space-y-2.5">
+                <Label htmlFor={`${id}-${platform}`} className="flex items-center gap-2">
+                  <PIcon className="h-4 w-4" />
                   {t(meta.label)}
                   {looksLikeUrl(value) && (
                     <span className="ml-1 inline-flex items-center gap-0.5 text-2xs font-medium text-brand-blue">
@@ -230,6 +206,7 @@ export function IPTypeFields({ ipType, onChange, uploadDocument }: IPTypeFieldsP
                   )}
                 </Label>
                 <Input
+                  id={`${id}-${platform}`}
                   type="url"
                   inputMode="url"
                   placeholder={meta.placeholder}
@@ -237,7 +214,6 @@ export function IPTypeFields({ ipType, onChange, uploadDocument }: IPTypeFieldsP
                   onChange={(e) =>
                     setEmbedValues((cur) => ({ ...cur, [meta.traitKey]: e.target.value }))
                   }
-                  className="h-10 text-sm"
                 />
               </div>
             );
@@ -246,19 +222,19 @@ export function IPTypeFields({ ipType, onChange, uploadDocument }: IPTypeFieldsP
       )}
 
       {template.socials && template.socials.length > 0 && (
-        <section className="space-y-3">
-          <p className="text-2xs font-semibold text-muted-foreground">{t("Social links")}</p>
+        <section className="space-y-5">
           {template.socials.map((platform) => {
             const meta = SOCIAL_PLATFORM_META[platform];
             const PIcon = meta.icon;
             const value = socialValues[meta.traitKey] ?? "";
             return (
-              <div key={platform} className="space-y-1.5">
-                <Label className="flex items-center gap-1.5 text-xs text-muted-foreground">
-                  <PIcon className="h-3.5 w-3.5" />
+              <div key={platform} className="space-y-2.5">
+                <Label htmlFor={`${id}-${platform}`} className="flex items-center gap-2">
+                  <PIcon className="h-4 w-4" />
                   {t(meta.label)}
                 </Label>
                 <Input
+                  id={`${id}-${platform}`}
                   type="url"
                   inputMode="url"
                   placeholder={meta.placeholder}
@@ -266,92 +242,142 @@ export function IPTypeFields({ ipType, onChange, uploadDocument }: IPTypeFieldsP
                   onChange={(e) =>
                     setSocialValues((cur) => ({ ...cur, [meta.traitKey]: e.target.value }))
                   }
-                  className="h-10 text-sm"
                 />
               </div>
             );
           })}
         </section>
       )}
+    </div>
+  );
+}
 
-      <section className="space-y-3 border-t border-border/60 pt-4">
-        <p className="text-sm font-semibold">{t("Details")}</p>
+/** Extra details for a content type, each a name and a value. */
+export function IPTypeDetails({ ipType, onChange }: Pick<IPTypeFieldsProps, "ipType" | "onChange">) {
+  const t = useT();
+  const template = ipType ? IP_TEMPLATES[ipType] : null;
+  const [traits, setTraits] = useState<TraitRow[]>([]);
+  const fields = useMemo(() => uniqueFields(traits.map((row) => ({ traitType: row.key, value: row.value }))), [traits]);
 
-        {template.traitSuggestions && template.traitSuggestions.length > 0 && (
-          <div className="flex flex-wrap gap-2">
-            {template.traitSuggestions
-              .filter((s) => !addedKeys.has(s.key.toLowerCase()))
-              .map((s) => (
-                <button
-                  key={s.key}
-                  type="button"
-                  onClick={() => addSuggestion(s)}
-                  className="inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground bg-background/40"
-                >
-                  <Plus className="h-3 w-3" />
-                  {s.key}
-                </button>
-              ))}
-          </div>
-        )}
+  useEffect(() => {
+    onChange(fields);
+  }, [fields, onChange]);
 
-        {traits.length > 0 && (
-          <div className="space-y-2">
-            {traits.map((row) => (
-              <div
-                key={row.id}
-                className="grid grid-cols-[1fr_1fr_auto] items-center gap-2"
+  const addedKeys = useMemo(
+    () => new Set(traits.map((t) => t.key.trim().toLowerCase())),
+    [traits]
+  );
+
+  const addSuggestion = (s: TraitSuggestion) => {
+    setTraits((cur) => [
+      ...cur,
+      { id: createId(), key: s.key, value: "", options: s.options },
+    ]);
+  };
+  const addCustomTrait = () =>
+    setTraits((cur) => [...cur, { id: createId(), key: "", value: "" }]);
+  const updateTrait = (id: string, patch: Partial<TraitRow>) =>
+    setTraits((cur) => cur.map((t) => (t.id === id ? { ...t, ...patch } : t)));
+  const removeTrait = (id: string) =>
+    setTraits((cur) => cur.filter((t) => t.id !== id));
+
+  if (!template) return null;
+
+  return (
+    <section className="space-y-4">
+      <p className="text-base font-semibold">{t("Details")}</p>
+
+      {template.traitSuggestions && template.traitSuggestions.length > 0 && (
+        <div className="flex flex-wrap gap-2">
+          {template.traitSuggestions
+            .filter((s) => !addedKeys.has(s.key.toLowerCase()))
+            .map((s) => (
+              <button
+                key={s.key}
+                type="button"
+                onClick={() => addSuggestion(s)}
+                className="inline-flex items-center gap-1 rounded-full px-4 py-2 text-sm font-medium text-foreground transition-colors bg-background hover:bg-muted"
               >
-                <Input
-                  value={row.key}
-                  onChange={(e) => updateTrait(row.id, { key: e.target.value })}
-                  placeholder={t("Detail name")}
-                  className="h-9 text-sm"
-                  maxLength={64}
-                />
-                {row.options ? (
-                  <Select
-                    value={row.value}
-                    onValueChange={(v) => updateTrait(row.id, { value: v })}
-                  >
-                    <SelectTrigger className="h-9 text-sm">
-                      <SelectValue placeholder={t("Value")} />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {row.options.map((opt) => (
-                        <SelectItem key={opt} value={opt}>{opt}</SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                ) : (
-                  <Input
-                    value={row.value}
-                    onChange={(e) => updateTrait(row.id, { value: e.target.value })}
-                    placeholder={t("Value")}
-                    className="h-9 text-sm"
-                    maxLength={512}
-                  />
-                )}
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="icon"
-                  className="h-9 w-9 shrink-0 text-muted-foreground hover:text-destructive"
-                  onClick={() => removeTrait(row.id)}
-                  aria-label={t("Remove detail")}
-                >
-                  <Trash2 className="h-4 w-4" />
-                </Button>
-              </div>
+                <Plus className="h-4 w-4" />
+                {s.key}
+              </button>
             ))}
-          </div>
-        )}
+        </div>
+      )}
 
-        <Button type="button" variant="soft" size="sm" onClick={addCustomTrait}>
-          <Plus className="mr-1.5 h-3.5 w-3.5" />
-          {t("Add detail")}
-        </Button>
-      </section>
+      {traits.length > 0 && (
+        <div className="space-y-2">
+          {traits.map((row) => (
+            <div
+              key={row.id}
+              className="grid grid-cols-[1fr_1fr_auto] items-center gap-2"
+            >
+              <Input
+                value={row.key}
+                onChange={(e) => updateTrait(row.id, { key: e.target.value })}
+                placeholder={t("Detail name")}
+                className="h-11 px-3"
+                maxLength={64}
+              />
+              {row.options ? (
+                <Select
+                  value={row.value}
+                  onValueChange={(v) => updateTrait(row.id, { value: v })}
+                >
+                  <SelectTrigger className="h-11 px-3">
+                    <SelectValue placeholder={t("Value")} />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {row.options.map((opt) => (
+                      <SelectItem key={opt} value={opt}>{opt}</SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              ) : (
+                <Input
+                  value={row.value}
+                  onChange={(e) => updateTrait(row.id, { value: e.target.value })}
+                  placeholder={t("Value")}
+                  className="h-11 px-3"
+                  maxLength={512}
+                />
+              )}
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon"
+                className="h-11 w-9 shrink-0 text-muted-foreground hover:text-destructive"
+                onClick={() => removeTrait(row.id)}
+                aria-label={t("Remove detail")}
+              >
+                <Trash2 className="h-4 w-4" />
+              </Button>
+            </div>
+          ))}
+        </div>
+      )}
+
+      <Button type="button" variant="soft" size="sm" onClick={addCustomTrait}>
+        <Plus className="h-4 w-4" />
+        {t("Add detail")}
+      </Button>
+    </section>
+  );
+}
+
+/** Both parts together, as one list of fields. */
+export function IPTypeFields({ ipType, onChange, uploadDocument }: IPTypeFieldsProps) {
+  const [links, setLinks] = useState<MetadataField[]>([]);
+  const [details, setDetails] = useState<MetadataField[]>([]);
+
+  useEffect(() => {
+    onChange(uniqueFields([...links, ...details]));
+  }, [links, details, onChange]);
+
+  return (
+    <div className="space-y-5">
+      <IPTypeLinks ipType={ipType} onChange={setLinks} uploadDocument={uploadDocument} />
+      <IPTypeDetails ipType={ipType} onChange={setDetails} />
     </div>
   );
 }

@@ -90,17 +90,17 @@ function UsernameForm({ onClaimed }: { onClaimed: () => Promise<unknown> }) {
 
   return (
     <form
-      className="space-y-2"
+      className="space-y-2.5"
       onSubmit={(e) => {
         e.preventDefault();
         if (ready) void (available ? claim() : checkAvailability());
       }}
     >
-      <div className="flex gap-2">
+      <div className="flex flex-col gap-3 sm:flex-row">
         <div className="relative flex-1">
-          <AtSign className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground pointer-events-none" />
+          <AtSign className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground pointer-events-none" />
           <Input
-            className="pl-7 tabular-nums"
+            className="pl-11 tabular-nums"
             aria-label={t("Username")}
             placeholder={t("name")}
             value={username}
@@ -109,13 +109,13 @@ function UsernameForm({ onClaimed }: { onClaimed: () => Promise<unknown> }) {
             disabled={busy}
           />
         </div>
-        <Button type="submit" variant={available ? "default" : "soft"} disabled={!ready} className="shrink-0">
+        <Button type="submit" variant={available ? "default" : "soft"} disabled={!ready} className="h-[var(--field-h,3rem)] shrink-0 px-6">
           {busy && <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" />}
           {submitting ? t("Submitting…") : check.state === "checking" ? t("Checking…") : available ? t("Claim @{username}", { username }) : t("Check")}
         </Button>
       </div>
-      {available && <p role="status" className="text-xs font-medium text-green-600 dark:text-green-500">{t("@{username} is available", { username })}</p>}
-      {check.state === "taken" && <p role="alert" className="text-xs text-destructive">{check.reason ?? t("That username is not available.")}</p>}
+      {available && <p role="status" className="text-sm font-medium text-green-600 dark:text-green-500">{t("@{username} is available", { username })}</p>}
+      {check.state === "taken" && <p role="alert" className="text-sm text-destructive">{check.reason ?? t("That username is not available.")}</p>}
       {error && <p role="alert" className="text-sm text-destructive">{t(error)}</p>}
     </form>
   );

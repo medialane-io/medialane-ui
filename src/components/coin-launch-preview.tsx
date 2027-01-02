@@ -55,7 +55,7 @@ export function CoinLaunchPreview({ data, className }: { data: CoinPreviewData; 
           </div>
           <div className="min-w-0 flex-1">
             <p className={cn("font-bold text-lg leading-snug truncate", !name && "text-muted-foreground/50")}>
-              {name || t("Your coin")}
+              {name || t("New coin")}
             </p>
             <p className="text-sm text-muted-foreground tabular-nums">{symbol ? `$${symbol}` : t("$SYMBOL")}</p>
           </div>
@@ -90,7 +90,7 @@ export function CoinLaunchPreview({ data, className }: { data: CoinPreviewData; 
         <div className="space-y-1.5">
           <div className="flex items-center justify-between text-sm">
             <span className="font-medium text-brand-orange">
-              {t("You keep")} {teamPct}%{yourCoins != null ? ` · ${intl.number(yourCoins)} ${symbol || t("coins")}` : ""}
+              {t("Creator")} {teamPct}%{yourCoins != null ? ` · ${intl.number(yourCoins)} ${symbol || t("coins")}` : ""}
             </span>
             <span className="text-muted-foreground">{t("Community")} {100 - teamPct}%</span>
           </div>

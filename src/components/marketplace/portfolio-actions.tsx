@@ -20,6 +20,7 @@ import { useMarketplaceTransaction } from "../../utils/marketplace/use-marketpla
 import { fulfillOrder } from "../../utils/marketplace/intents.js";
 import { useImageUrl } from "../../utils/use-image-url.js";
 import { tokenSale } from "../../utils/orders.js";
+import { quantityHeld } from "../../utils/ownership.js";
 import { useMedialaneApp } from "../medialane-app.js";
 import { useT } from "../../i18n/index.js";
 
@@ -239,6 +240,7 @@ export function useAssetActions({ refresh }: Context): PortfolioAssetActions {
             tokenName={selectedToken.metadata?.name ?? undefined}
             tokenImage={selectedToken.metadata?.image ?? null}
             tokenStandard={standardOf(selectedToken)}
+            quantityOwned={quantityHeld(selectedToken, walletAddress)}
             onSuccess={handleSuccess}
           />
         )}

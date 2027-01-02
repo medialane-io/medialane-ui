@@ -75,6 +75,13 @@ test("an edition is minted with its quantity and links to the new asset", async 
   expect(view.getByText("View NFT").closest("a")?.getAttribute("href")).toBe(`/asset/starknet/${CONTRACT}/4`);
 });
 
+test("the form mints to the signed-in account without asking where to send", async () => {
+  const { view } = setup(OWNER);
+  await waitFor(() => expect(view.getByRole("button", { name: "Mint Limited Edition" })).toBeTruthy());
+  expect(view.queryByText("Send to")).toBeNull();
+  expect(view.queryByPlaceholderText("Wallet address")).toBeNull();
+});
+
 test("the typed royalty is sent with the mint", async () => {
   const { view, intents } = setup(OWNER);
   await waitFor(() => expect(view.getByPlaceholderText("The title of this digital asset")).toBeTruthy());

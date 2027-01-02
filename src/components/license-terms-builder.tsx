@@ -1,6 +1,8 @@
 "use client";
 
 import { cn } from "../utils/cn.js";
+import { FIELD, FIELD_HEIGHT, choiceClass } from "../utils/field-styles.js";
+import { ToggleGroup } from "./create-form-primitives.js";
 import { CurrencyIcon } from "./currency-icon.js";
 import { LICENSE_TYPES, AI_POLICIES } from "../data/ip.js";
 import { useT } from "../i18n/provider.js";
@@ -100,38 +102,13 @@ export interface LicenseTermsBuilderProps {
   className?: string;
 }
 
-const FIELD_LABEL = "text-xs font-semibold text-foreground";
-const FIELD_HELP = "text-xs text-muted-foreground";
-const INPUT_BASE =
-  "w-full h-10 rounded-xl border border-border bg-card px-3 text-sm placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-brand-purple/40 focus:border-brand-purple/40 disabled:opacity-50";
-
-function ToggleGroup({ value, options, onChange, disabled }: { value: string; options: readonly string[]; onChange: (v: string) => void; disabled?: boolean }) {
-  return (
-    <div className="flex rounded-2xl overflow-hidden w-full bg-muted/40">
-      {options.map((opt, i) => (
-        <button
-          key={opt}
-          type="button"
-          disabled={disabled}
-          onClick={() => onChange(opt)}
-          className={cn(
-            "flex-1 px-3 py-2 text-xs sm:text-sm transition-colors disabled:opacity-50",
-            i > 0 && "border-l border-border",
-            value === opt
-              ? "bg-primary text-primary-foreground font-medium"
-              : "bg-background hover:bg-muted text-muted-foreground",
-          )}
-        >
-          {opt}
-        </button>
-      ))}
-    </div>
-  );
-}
+const FIELD_LABEL = "block text-base font-semibold";
+const FIELD_HELP = "text-sm text-muted-foreground";
+const INPUT_BASE = cn(FIELD, FIELD_HEIGHT);
 
 function YesNoToggle({ label, help, checked, onChange, disabled }: { label: string; help: string; checked: boolean; onChange: (v: boolean) => void; disabled?: boolean }) {
   return (
-    <div className="space-y-1.5">
+    <div className="space-y-2.5">
       <label className={FIELD_LABEL}>{label}</label>
       <ToggleGroup value={checked ? "Yes" : "No"} options={["Yes", "No"]} onChange={(v) => onChange(v === "Yes")} disabled={disabled} />
       <p className={FIELD_HELP}>{help}</p>
@@ -162,8 +139,8 @@ export function LicenseTermsBuilder({
   };
 
   return (
-    <div className={cn("space-y-4", className)}>
-      <div className="space-y-1.5">
+    <div className={cn("space-y-8", className)}>
+      <div className="space-y-2.5">
         <label className={FIELD_LABEL}>{amountLabel ?? t("Amount")}</label>
         <input
           type="number"
@@ -178,9 +155,9 @@ export function LicenseTermsBuilder({
         />
       </div>
 
-      <div className="space-y-1.5">
+      <div className="space-y-2.5">
         <label className={FIELD_LABEL}>{t("Currency")}</label>
-        <div className="grid grid-cols-3 sm:grid-cols-5 gap-1.5">
+        <div className="grid grid-cols-3 sm:grid-cols-5 gap-2">
           {tokenOptions.map((symbol) => (
             <button
               key={symbol}
@@ -188,12 +165,7 @@ export function LicenseTermsBuilder({
               disabled={disabled}
               onClick={() => set("paymentTokenSymbol", symbol)}
               aria-pressed={value.paymentTokenSymbol === symbol}
-              className={cn(
-                "h-10 px-2 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors disabled:opacity-50",
-                value.paymentTokenSymbol === symbol
-                  ? "bg-brand-purple/15 text-foreground"
-                  : "bg-background/40 text-muted-foreground hover:text-foreground",
-              )}
+              className={choiceClass(value.paymentTokenSymbol === symbol)}
             >
               <CurrencyIcon symbol={symbol} size={14} />
               {symbol}
@@ -216,7 +188,7 @@ export function LicenseTermsBuilder({
         </span>
       </label>
 
-      <div className="space-y-1.5">
+      <div className="space-y-2.5">
         <label className={FIELD_LABEL}>{t("License length")}</label>
         <div className="grid grid-cols-[1fr_auto] gap-2">
           <input
@@ -242,7 +214,7 @@ export function LicenseTermsBuilder({
         <p className={FIELD_HELP}>{t("Counted from acceptance.")}</p>
       </div>
 
-      <div className="space-y-1.5">
+      <div className="space-y-2.5">
         <label className={FIELD_LABEL}>{t("License type")}</label>
         <select
           disabled={disabled}
@@ -257,22 +229,22 @@ export function LicenseTermsBuilder({
         {selectedLicense ? <p className={FIELD_HELP}>{t(selectedLicense.description)}</p> : null}
       </div>
 
-      <div className="space-y-1.5">
+      <div className="space-y-2.5">
         <label className={FIELD_LABEL}>{t("Commercial use")}</label>
         <ToggleGroup value={value.commercialUse} options={["Yes", "No"]} onChange={(v) => set("commercialUse", v as SponsorshipTerms["commercialUse"])} disabled={disabled} />
       </div>
 
-      <div className="space-y-1.5">
+      <div className="space-y-2.5">
         <label className={FIELD_LABEL}>{t("Derivatives")}</label>
         <ToggleGroup value={value.derivatives} options={["Allowed", "Not Allowed", "Share-Alike"]} onChange={(v) => set("derivatives", v as SponsorshipTerms["derivatives"])} disabled={disabled} />
       </div>
 
-      <div className="space-y-1.5">
+      <div className="space-y-2.5">
         <label className={FIELD_LABEL}>{t("Attribution")}</label>
         <ToggleGroup value={value.attribution} options={["Required", "Not Required"]} onChange={(v) => set("attribution", v as SponsorshipTerms["attribution"])} disabled={disabled} />
       </div>
 
-      <div className="space-y-1.5">
+      <div className="space-y-2.5">
         <label className={FIELD_LABEL}>{t("Territory")} <span className="font-normal text-muted-foreground">{t("(optional)")}</span></label>
         <input
           type="text"
@@ -284,7 +256,7 @@ export function LicenseTermsBuilder({
         />
       </div>
 
-      <div className="space-y-1.5">
+      <div className="space-y-2.5">
         <label className={FIELD_LABEL}>{t("AI policy")}</label>
         <select
           disabled={disabled}
@@ -299,7 +271,7 @@ export function LicenseTermsBuilder({
         <p className={FIELD_HELP}>{t("Whether this content can be used to train AI models.")}</p>
       </div>
 
-      <div className="space-y-1.5">
+      <div className="space-y-2.5">
         <label className={FIELD_LABEL}>{t("Scope")} <span className="font-normal text-muted-foreground">{t("(optional)")}</span></label>
         <input
           type="text"
@@ -311,7 +283,7 @@ export function LicenseTermsBuilder({
         />
       </div>
 
-      <div className="space-y-1.5">
+      <div className="space-y-2.5">
         <label className={FIELD_LABEL}>{t("Deliverables")} <span className="font-normal text-muted-foreground">{t("(optional)")}</span></label>
         <textarea
           disabled={disabled}
@@ -339,21 +311,17 @@ export function LicenseTermsBuilder({
         disabled={disabled}
       />
 
-      <div className="space-y-1.5">
+      <div className="space-y-2.5">
         <label className={FIELD_LABEL}>{t("Media")} <span className="font-normal text-muted-foreground">{t("(optional)")}</span></label>
-        <div className="flex flex-wrap gap-1.5">
+        <div className="flex flex-wrap gap-2">
           {MEDIA_TYPES.map((m) => (
             <button
               key={m}
               type="button"
               disabled={disabled}
               onClick={() => toggleMedia(m)}
-              className={cn(
-                "h-8 px-2.5 rounded-full text-xs font-medium transition-colors disabled:opacity-50",
-                value.media.includes(m)
-                  ? "bg-brand-purple/15 text-foreground"
-                  : "bg-background/40 text-muted-foreground hover:text-foreground",
-              )}
+              aria-pressed={value.media.includes(m)}
+              className={choiceClass(value.media.includes(m), "min-h-10 px-3.5")}
             >
               {m}
             </button>
@@ -365,11 +333,11 @@ export function LicenseTermsBuilder({
           value={value.mediaOther}
           onChange={(e) => set("mediaOther", e.target.value)}
           placeholder={t("Other media type")}
-          className={cn(INPUT_BASE, "mt-1.5")}
+          className={INPUT_BASE}
         />
       </div>
 
-      <div className="space-y-1.5">
+      <div className="space-y-2.5">
         <label className={FIELD_LABEL}>{t("Additional terms")} <span className="font-normal text-muted-foreground">{t("(optional)")}</span></label>
         <textarea
           disabled={disabled}

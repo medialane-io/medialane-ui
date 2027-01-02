@@ -1,9 +1,9 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Sparkles } from "lucide-react";
+import { Sparkles, Stamp } from "lucide-react";
 import { PageState } from "../page-state.js";
 import { assetHref, collectionHref, normalizeAddress } from "@medialane/sdk";
 import { mintedTokenIdFromReceipt } from "@medialane/sdk/starknet";
@@ -15,8 +15,8 @@ import { DetailsFields } from "../details-fields.js";
 import { ImageUploadField } from "../image-upload-field.js";
 import { Input } from "../input.js";
 import { useMedialaneApp } from "../medialane-app.js";
-import type { MetadataField } from "../ip-type-fields.js";
-import { AssetOptionsFields } from "./asset-options-fields.js";
+import { useMetadataFields } from "../../utils/use-metadata-fields.js";
+import { AssetOptionsFields, ContentTypeField } from "./asset-options-fields.js";
 import { editionMintSchema, type EditionMintValues } from "./edition-mint-schema.js";
 import { runIntentCalls } from "../../utils/run-intent-calls.js";
 import { pinAssetMetadata } from "../../utils/ipfs-upload.js";
@@ -29,7 +29,6 @@ import { CreatePage } from "./create-page.js";
 
 const DEFAULTS: EditionMintValues = {
   value: "1",
-  recipient: "",
   name: "",
   description: "",
   link: "",
@@ -47,14 +46,9 @@ export function EditionMint({ contract: rawContract, aside }: { contract: string
   const { tx, upload, create, reset } = flow;
   const [ownerCheck, setOwnerCheck] = useState<"loading" | "ok" | "denied">("loading");
   const [collectionName, setCollectionName] = useState<string | null>(null);
-  const [metadataResetKey, setMetadataResetKey] = useState(0);
-  const metadataFieldsRef = useRef<MetadataField[]>([]);
+  const metadata = useMetadataFields();
 
   const form = useForm<EditionMintValues>({ resolver: zodResolver(editionMintSchema), defaultValues: DEFAULTS });
-
-  useEffect(() => {
-    if (walletAddress && !form.getValues("recipient")) form.setValue("recipient", walletAddress);
-  }, [walletAddress, form]);
 
   const collectionLink = `https://medialane.io${collectionHref("STARKNET", collectionAddress)}`;
   useSuggestion(form.watch("link"), collectionLink, (link) => form.setValue("link", link));
@@ -74,9 +68,8 @@ export function EditionMint({ contract: rawContract, aside }: { contract: string
 
   const handleAgain = () => {
     reset();
-    metadataFieldsRef.current = [];
-    setMetadataResetKey((key) => key + 1);
-    form.reset({ ...DEFAULTS, recipient: walletAddress ?? "", link: collectionLink });
+    metadata.reset();
+    form.reset({ ...DEFAULTS, link: collectionLink });
   };
 
   const onSubmit = (values: EditionMintValues) => {
@@ -90,13 +83,13 @@ export function EditionMint({ contract: rawContract, aside }: { contract: string
         ipType: values.ipType,
         royalty: String(values.royalty),
         creator: owner,
-        templateTraits: metadataFieldsRef.current,
+        templateTraits: metadata.read(),
       });
       await runIntentCalls(signer, () =>
         client.createIntent("mint", {
           service: "mip-erc1155",
           owner,
-          recipient: values.recipient,
+          recipient: owner,
           collectionContract: collectionAddress,
           tokenUri: pinned.uri,
           value: values.value,
@@ -113,7 +106,7 @@ export function EditionMint({ contract: rawContract, aside }: { contract: string
       flow={flow}
       icon={Sparkles}
       iconClass="text-brand-purple"
-      signedOut={{ title: t("Secure your account to create"), description: t("Secure your account to create Limited Edition NFTs.") }}
+      signedOut={{ title: t("Secure an account to create"), description: t("Secure an account to create Limited Edition NFTs.") }}
       instead={
         ownerCheck === "denied" ? (
           <PageState icon={Sparkles} title={t("Owner only")} description={t("Only the collection owner can create here.")}>
@@ -131,11 +124,11 @@ export function EditionMint({ contract: rawContract, aside }: { contract: string
           </div>
         ) : undefined
       }
-      dialog={{ title: t("Create Limited Edition NFT"), workingLabel: t("Creating your Limited Edition NFT…"), firstStepLabel: t("Saving details") }}
+      dialog={{ title: t("Create Limited Edition NFT"), workingLabel: t("Creating the Limited Edition NFT…"), firstStepLabel: t("Saving details") }}
       success={{
-        name: form.getValues("name") || t("Your NFT"),
+        name: form.getValues("name") || t("New NFT"),
         title: t("Limited Edition NFT created"),
-        description: t("Your copies are saved permanently with their license terms."),
+        description: t("The copies are saved permanently with their license terms."),
         reward: "mint_asset",
         actions: [
           mintedTokenId ? { href: assetHref("STARKNET", collectionAddress, mintedTokenId), label: t("View NFT") } : undefined,
@@ -151,10 +144,11 @@ export function EditionMint({ contract: rawContract, aside }: { contract: string
       aside={aside}
     >
       <Form {...form}>
-        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-5">
-          <ImageUploadField upload={upload} label={t("Cover image")} alt={t("Cover image")} />
-
-          <DetailsFields namePlaceholder={t("The title of this digital asset")} descriptionPlaceholder={t("Tell the story behind this NFT")} />
+        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
+          <DetailsFields namePlaceholder={t("The title of this digital asset")} descriptionPlaceholder={t("Tell the story behind this NFT")}>
+            <ContentTypeField key={metadata.resetKey} onMetadataFieldsChange={metadata.setLinks} />
+            <ImageUploadField upload={upload} label={t("Cover image")} alt={t("Cover image")} />
+          </DetailsFields>
 
           <FormField control={form.control} name="value" render={({ field }) => (
             <FormItem>
@@ -166,20 +160,10 @@ export function EditionMint({ contract: rawContract, aside }: { contract: string
             </FormItem>
           )} />
 
-          <FormField control={form.control} name="recipient" render={({ field }) => (
-            <FormItem>
-              <FormLabel>{t("Send to")}</FormLabel>
-              <FormControl>
-                <Input placeholder={t("Wallet address")} {...field} />
-              </FormControl>
-              <FormMessage />
-            </FormItem>
-          )} />
+          <AssetOptionsFields key={metadata.resetKey} onMetadataFieldsChange={metadata.setDetails} />
 
-          <AssetOptionsFields key={metadataResetKey} onMetadataFieldsChange={(fields) => { metadataFieldsRef.current = fields; }} />
-
-          <ActionButton solid big type="submit" disabled={flow.busy} icon={<Sparkles className="h-4 w-4" />} className="w-full">
-            {t("Create Limited Edition NFT")}
+          <ActionButton ring big type="submit" disabled={flow.busy} icon={<Stamp className="h-4 w-4" />} className="w-full">
+            {t("Mint Limited Edition")}
           </ActionButton>
         </form>
       </Form>

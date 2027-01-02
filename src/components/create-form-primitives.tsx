@@ -1,4 +1,4 @@
-import { cn } from "../utils/cn.js";
+import { choiceClass } from "../utils/field-styles.js";
 import { useT } from "../i18n/provider.js";
 import { msg } from "../i18n/translate.js";
 
@@ -25,24 +25,19 @@ const OPTION_LABELS: Record<string, string> = {
 };
 
 export function ToggleGroup({
-  value, options, onChange, tone = "brand",
-}: { value: string; options: readonly string[]; onChange: (v: string) => void; tone?: "brand" | "neutral" }) {
+  value, options, onChange, disabled,
+}: { value: string; options: readonly string[]; onChange: (v: string) => void; disabled?: boolean }) {
   const t = useT();
   return (
-    <div className="flex rounded-2xl overflow-hidden w-full bg-muted/40">
-      {options.map((opt, i) => (
+    <div className="flex w-full gap-2">
+      {options.map((opt) => (
         <button
           key={opt}
           type="button"
+          disabled={disabled}
           aria-pressed={value === opt}
           onClick={() => onChange(opt)}
-          className={cn(
-            "flex-1 px-3 py-2 text-sm transition-colors",
-            i > 0 && "border-l border-border",
-            value === opt
-              ? tone === "neutral" ? "bg-muted text-foreground font-medium" : "bg-primary text-primary-foreground font-medium"
-              : "bg-background hover:bg-muted text-muted-foreground",
-          )}
+          className={choiceClass(value === opt, "flex-1")}
         >
           {t(OPTION_LABELS[opt] ?? opt)}
         </button>
@@ -55,9 +50,9 @@ export function Section({ title, icon, action, children }: {
   title: string; icon: React.ReactNode; action?: React.ReactNode; children: React.ReactNode;
 }) {
   return (
-    <div className="panel p-5 space-y-4">
-      <div className="flex items-center gap-2 text-sm font-semibold">
-        <span className="text-primary">{icon}</span>
+    <div className="space-y-4">
+      <div className="flex items-center gap-2 text-base font-semibold">
+        {icon}
         {title}
         {action && <span className="ml-auto text-xs font-normal text-muted-foreground">{action}</span>}
       </div>

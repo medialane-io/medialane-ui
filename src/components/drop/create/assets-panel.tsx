@@ -115,10 +115,10 @@ export function AssetsPanel({ draft, setDraft, errors, open, onToggle }: PanelPr
         )}
 
         {assets.length === 0 ? (
-          <label className="grid cursor-pointer place-items-center gap-2 rounded-xl border-2 border-dashed border-border p-10 text-center text-sm text-muted-foreground">
-            <ImagePlus className="h-7 w-7" />
-            <span className="text-foreground">{t("Drop media here or tap to add")}</span>
-            <span className="text-xs">{t("Images, video, audio or PDF")}</span>
+          <label className="grid cursor-pointer place-items-center gap-3 rounded-2xl border-[1.5px] border-dashed border-input bg-muted p-12 text-center text-sm text-muted-foreground transition-colors hover:border-ring">
+            <ImagePlus className="h-8 w-8 text-foreground" />
+            <span className="text-base font-semibold text-foreground">{t("Drop media here or tap to add")}</span>
+            <span>{t("Images, video, audio or PDF")}</span>
             <FileInput multiple accept={acceptFor("media")}
               onChange={(e) => add(Array.from(e.target.files ?? []))} />
           </label>
@@ -138,21 +138,21 @@ export function AssetsPanel({ draft, setDraft, errors, open, onToggle }: PanelPr
                     if (isSelected) next.delete(a.id); else next.add(a.id);
                     setSelected(next);
                   }}
-                  className={cn("group relative overflow-hidden rounded-xl bg-muted text-left", invalid && "ring-2 ring-destructive", isSelected && "ring-2 ring-primary")}>
+                  className={cn("group relative overflow-hidden rounded-xl bg-muted text-left", invalid && "ring-2 ring-destructive", isSelected && "ring-2 ring-ring")}>
                   {image
                     ? <img src={previewUrl(image)} alt={a.name || a.file.name} className="aspect-square w-full object-cover" />
                     : <span className="grid aspect-square w-full place-items-center"><KindIcon className="h-7 w-7 text-muted-foreground" /></span>}
                   {kind !== "image" && !selecting && (
                     <span className="absolute left-1.5 top-1.5 rounded-full bg-background/90 px-2 py-0.5 text-xs font-medium">{t(KIND_LABEL[kind])}</span>
                   )}
-                  <span className="absolute inset-x-0 bottom-0 truncate bg-gradient-to-t from-black/70 to-transparent px-2 pb-1.5 pt-5 text-xs font-medium text-white">
+                  <span className="absolute inset-x-0 bottom-0 truncate bg-black/60 px-2 py-1.5 text-xs font-medium text-white">
                     {a.name.trim() || `#${i + 1}`}
                   </span>
                   {Number(a.copies) > 1 && (
                     <span className="absolute right-1.5 top-1.5 rounded-full bg-background/90 px-2 py-0.5 text-xs font-semibold">×{a.copies}</span>
                   )}
                   {selecting && (
-                    <span className={cn("absolute left-1.5 top-1.5 grid h-6 w-6 place-items-center rounded-full border-2 border-white", isSelected ? "bg-primary" : "bg-black/30")}>
+                    <span className={cn("absolute left-1.5 top-1.5 grid h-6 w-6 place-items-center rounded-full border-2 border-white", isSelected ? "bg-ring" : "bg-black/30")}>
                       {isSelected && <Check className="h-3.5 w-3.5 text-white" />}
                     </span>
                   )}
@@ -193,7 +193,7 @@ export function AssetsPanel({ draft, setDraft, errors, open, onToggle }: PanelPr
         {assets.length > 1 && (
           <label className="flex items-center justify-between gap-3 text-sm">
             <span>
-              <span className="block font-medium">{t("Shuffle the order")}</span>
+              <span className="block text-base font-semibold">{t("Shuffle the order")}</span>
               <span className="block text-muted-foreground">{t("Off: NFTs go out in the order shown.")}</span>
             </span>
             <Switch checked={draft.mixOrder} onCheckedChange={(mixOrder) => setDraft({ mixOrder })} />

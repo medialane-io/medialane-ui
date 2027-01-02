@@ -80,7 +80,7 @@ export const LAUNCHPAD_SERVICE_DEFINITIONS: ServiceDefinition[] = [
   {
     key: "nfts",
     cta: msg("Create"),
-    blurb: msg("Create an immutable NFT with licensing for your content."),
+    blurb: msg("Create an immutable NFT with its own license."),
     title: msg("Single NFT"),
     example: msg("A song or a short film"),
     icon: ImagePlus,
@@ -90,7 +90,7 @@ export const LAUNCHPAD_SERVICE_DEFINITIONS: ServiceDefinition[] = [
   {
     key: "limited-editions",
     cta: msg("Create"),
-    blurb: msg("Create an immutable, licensed NFT in multiple copies for your audience to collect and trade."),
+    blurb: msg("Create an immutable, licensed NFT in multiple copies to collect and trade."),
     title: msg("Limited Edition NFT"),
     example: msg("50 copies of a digital print"),
     icon: Layers,
@@ -110,7 +110,7 @@ export const LAUNCHPAD_SERVICE_DEFINITIONS: ServiceDefinition[] = [
   {
     key: "create-collection",
     cta: msg("Create"),
-    blurb: msg("Create an onchain collection you own for a series, project or catalog."),
+    blurb: msg("Create an onchain collection for a series, project or catalog."),
     title: msg("NFT Collection"),
     example: msg("A photography collection"),
     icon: LayoutGrid,
@@ -120,7 +120,7 @@ export const LAUNCHPAD_SERVICE_DEFINITIONS: ServiceDefinition[] = [
   {
     key: "create-1155",
     cta: msg("Create"),
-    blurb: msg("Set up your own contract for releasing multiple limited editions as one series."),
+    blurb: msg("Create a collection for releasing multiple limited editions as one series."),
     title: msg("Limited Edition NFT Collection"),
     example: msg("A print series"),
     icon: Boxes,
@@ -130,7 +130,7 @@ export const LAUNCHPAD_SERVICE_DEFINITIONS: ServiceDefinition[] = [
   {
     key: "collection-drop",
     cta: msg("Launch"),
-    blurb: msg("Launch a new collection your audience can get directly from you, for free or at your price."),
+    blurb: msg("Launch a new collection for the audience to collect, free or at a set price."),
     title: msg("NFT Drop"),
     example: msg("A 48-hour NFT drop of 200 pieces at 5 USDC each"),
     icon: Package,
@@ -140,7 +140,7 @@ export const LAUNCHPAD_SERVICE_DEFINITIONS: ServiceDefinition[] = [
   {
     key: "creator-coins",
     cta: msg("Launch"),
-    blurb: msg("Create a coin to build your community, launched with its own liquidity pair."),
+    blurb: msg("Create a coin for a community, launched with its own liquidity pair."),
     title: msg("Coin"),
     example: msg("A coin for a game, a community or a project"),
     icon: TrendingUp,
@@ -150,7 +150,7 @@ export const LAUNCHPAD_SERVICE_DEFINITIONS: ServiceDefinition[] = [
   {
     key: "claim-memecoin",
     cta: msg("Claim"),
-    blurb: msg("Connect a memecoin you've already launched to your creator profile."),
+    blurb: msg("Connect an existing memecoin to a creator profile."),
     title: msg("Existing Memecoin"),
     example: msg("A memecoin on a creator profile"),
     icon: Coins,
@@ -190,7 +190,7 @@ export const LAUNCHPAD_SERVICE_DEFINITIONS: ServiceDefinition[] = [
   {
     key: "ip-club",
     cta: msg("Create"),
-    blurb: msg("Create memberships that give your community access to the benefits you offer."),
+    blurb: msg("Create memberships that give a community access to benefits."),
     title: msg("IP Club"),
     icon: Users,
 
@@ -200,7 +200,7 @@ export const LAUNCHPAD_SERVICE_DEFINITIONS: ServiceDefinition[] = [
   {
     key: "private-subscriptions",
     cta: msg("Create"),
-    blurb: msg("Sell a subscription without the public seeing what you earn from it."),
+    blurb: msg("Sell a subscription without the public seeing what it earns."),
     title: msg("Private Subscriptions"),
     example: msg("Weekly lessons for 10 USDC a month"),
     icon: EyeOff,
@@ -221,9 +221,9 @@ export const LAUNCHPAD_SERVICE_DEFINITIONS: ServiceDefinition[] = [
   {
     key: "claim-username",
     cta: msg("Claim"),
-    blurb: msg("Claim your name and get a public creator page to share."),
+    blurb: msg("Claim a name and get a public creator page to share."),
     title: msg("Username"),
-    example: msg("medialane.io/creator/your-name"),
+    example: msg("medialane.io/creator/name"),
     icon: AtSign,
     status: "live",
     group: "claims",
@@ -243,9 +243,9 @@ export const LAUNCHPAD_SERVICE_DEFINITIONS: ServiceDefinition[] = [
 export const COLLECTION_NAME_CLAIM: ServiceDefinition = {
   key: "claim-collection-name",
   cta: msg("Claim"),
-  blurb: msg("Give your collection a short, memorable link that's easy to share."),
+  blurb: msg("Give a collection a short link that's easy to share."),
   title: msg("Collection Address"),
-  example: msg("medialane.io/collection/your-collection"),
+  example: msg("medialane.io/collection/name"),
   icon: Link2,
   status: "live",
   group: "claims",

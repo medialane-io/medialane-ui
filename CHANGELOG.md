@@ -1,6 +1,6 @@
 # Changelog
 
-## [0.487.0] — 2027-01-02
+## [0.488.0] — 2027-01-02
 
 Needs `@medialane/sdk` 0.267.0 and the new peer `jsqr`.
 
@@ -17,6 +17,31 @@ Needs `@medialane/sdk` 0.267.0 and the new peer `jsqr`.
 ### Changed
 
 - Passports are soulbound everywhere, so they have no market, transfer or remix.
+
+## [0.487.0] — 2027-01-02
+
+### Added
+
+- `CollapsibleSection` takes `tone`, `orange` or `rose`: it fills the section and marks what is selected inside it.
+- `ClaimRail` takes `title`, the heading above what is included.
+
+### Changed
+
+- Every creation form, and the Sell and Offer windows, share one design: taller fields with a visible border, separate option buttons, more space, a large image area, and the moving brand border on the main button.
+- NFT forms ask for the name, description and content type before the cover image. The links or document of a content type are next to it, no longer under More details.
+- The Limited Edition form mints to the signed-in account. It no longer asks where to send the copies.
+- The panel beside each form describes ownership, license and authorship in plain words.
+- `--input` is darker, so field borders can be seen.
+- NFT Drop, the claim forms and Add to Medialane use the same design. In a drop, the content type has its own field, outside the license terms.
+- Launchpad forms and cards describe each feature without "you" or "your".
+
+### Fixed
+
+- Sell and Offer label the price of a Limited Edition "Price per copy" in every language. Sell shows how many copies the owner holds and refuses more.
+
+### Removed
+
+- The `tone` of `ToggleGroup`.
 
 ## [0.486.0] — 2026-12-31
 

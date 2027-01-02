@@ -5,6 +5,7 @@ import { Loader2 } from "lucide-react";
 import Link from "./link.js";
 import { useMedialaneApp } from "./medialane-app.js";
 import { describeError } from "../utils/describe-error.js";
+import { ActionButton } from "./action-button.js";
 import { Button } from "./button.js";
 import { Input } from "./input.js";
 import { Label } from "./label.js";
@@ -47,7 +48,7 @@ export function ClaimCoinPanel() {
 
   if (step === "claimed") {
     return (
-      <div className="max-w-lg space-y-4 rounded-xl border border-border p-5">
+      <div className="space-y-4 rounded-2xl border-[1.5px] border-border p-5">
         <p className="font-semibold">{t("Coin claimed")}</p>
         <Button asChild size="sm">
           <Link href="/portfolio">{t("View in portfolio")}</Link>
@@ -57,8 +58,8 @@ export function ClaimCoinPanel() {
   }
 
   return (
-    <div className="max-w-lg space-y-4">
-      <div className="space-y-1.5">
+    <div className="space-y-8">
+      <div className="space-y-2.5">
         <Label htmlFor="coin-contract">{t("Contract address")}</Label>
         <Input
           id="coin-contract"
@@ -72,13 +73,13 @@ export function ClaimCoinPanel() {
           className="font-mono"
         />
       </div>
-      {step === "failed" ? <p role="alert" className="text-sm text-muted-foreground">{t(reason)}</p> : null}
+      {step === "failed" ? <p role="alert" className="text-sm text-destructive">{t(reason)}</p> : null}
       {walletAddress ? (
-        <Button onClick={claim} disabled={step === "verifying" || !isValidAddress(address)} className="w-full">
-          {step === "verifying" ? <><Loader2 className="mr-2 h-4 w-4 animate-spin" />{t("Verifying…")}</> : step === "failed" ? t("Try again") : t("Verify & claim")}
-        </Button>
+        <ActionButton ring big onClick={claim} disabled={step === "verifying" || !isValidAddress(address)} className="w-full">
+          {step === "verifying" ? <><Loader2 className="h-4 w-4 animate-spin" />{t("Verifying…")}</> : step === "failed" ? t("Try again") : t("Verify & claim")}
+        </ActionButton>
       ) : (
-        <Button onClick={onRequireWallet} className="w-full">{connectLabel ?? t("Connect")}</Button>
+        <ActionButton ring big onClick={onRequireWallet} className="w-full">{connectLabel ?? t("Connect")}</ActionButton>
       )}
     </div>
   );

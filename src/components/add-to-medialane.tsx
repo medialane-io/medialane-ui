@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { Plus } from "lucide-react";
-import { Button } from "./button.js";
+import { ActionButton } from "./action-button.js";
 import { Input } from "./input.js";
 import { useMedialaneApp } from "./medialane-app.js";
 import { useT } from "../i18n/provider.js";
@@ -38,7 +38,7 @@ export function AddToMedialane({ contract, className }: AddToMedialaneProps) {
   const label = state === "requested" ? t("Requested") : state === "failed" ? t("Try again") : t("Request");
 
   return (
-    <div className={cn("panel mx-auto flex w-full max-w-sm flex-col items-center gap-5 p-10 text-center", className)}>
+    <div className={cn("panel mx-auto flex w-full max-w-sm flex-col items-center gap-6 p-8 [--field-h:3.5rem] text-center", className)}>
       <span className="flex h-12 w-12 items-center justify-center rounded-full bg-primary/10 text-primary">
         <Plus className="h-6 w-6" />
       </span>
@@ -55,13 +55,15 @@ export function AddToMedialane({ contract, className }: AddToMedialaneProps) {
           className="font-mono"
         />
       )}
-      <Button
+      <ActionButton
+        ring
+        big
         className="w-full"
         onClick={request}
         disabled={state === "sending" || state === "requested" || !isAddress(target)}
       >
         {label}
-      </Button>
+      </ActionButton>
     </div>
   );
 }

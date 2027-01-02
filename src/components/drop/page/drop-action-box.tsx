@@ -47,7 +47,7 @@ export function DropActionBox({ view, minted, maxSupply, quantity, onQuantity, o
       </div>
       {view.totalText && <p className="text-sm text-muted-foreground">{t(view.totalText.text, view.totalText.vars)}</p>}
       <p className="text-sm">{t(view.eligibility.text, view.eligibility.vars)}</p>
-      <ActionButton solid big disabled={view.button.action === "none"} onClick={onAction} className="w-full">
+      <ActionButton ring big disabled={view.button.action === "none"} onClick={onAction} className="w-full">
         {t(view.button.label.text, view.button.label.vars)}
       </ActionButton>
     </div>

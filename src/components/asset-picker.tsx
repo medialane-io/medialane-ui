@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Search } from "lucide-react";
 import { cn } from "../utils/cn.js";
+import { FIELD, FIELD_HEIGHT } from "../utils/field-styles.js";
 import { AssetPickerCell, isSameAsset } from "./asset-picker-cell.js";
 import { useT } from "../i18n/provider.js";
 
@@ -61,13 +62,13 @@ return (
   <div className={cn("space-y-3", className)}>
     {assets.length > 8 ? (
       <div className="relative">
-        <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground pointer-events-none" />
+        <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground pointer-events-none" />
         <input
           type="text"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder={t("Search your NFTs")}
-          className="w-full h-10 rounded-full border border-border bg-card pl-9 pr-4 text-sm placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-brand-purple/40 focus:border-brand-purple/40"
+          className={cn(FIELD, FIELD_HEIGHT, "pl-11")}
         />
       </div>
     ) : null}

@@ -126,21 +126,21 @@ export function CollectionCreateForm({ preset, aside }: CollectionCreateFormProp
       aside={aside}
     >
       <Form {...form}>
-        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-5">
-          <ImageUploadField
-            upload={upload}
-            label={t(copy.imageHeading)}
-            alt={t(copy.imageHeading)}
-            optional
-          />
-
+        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
           <DetailsFields
             namePlaceholder={t(copy.namePlaceholder)}
             descriptionPlaceholder={t(copy.descriptionPlaceholder)}
             symbol={{ placeholder: t(copy.symbolPlaceholder), hint: t(copy.symbolHint) }}
-          />
+          >
+            <ImageUploadField
+              upload={upload}
+              label={t(copy.imageHeading)}
+              alt={t(copy.imageHeading)}
+              optional
+            />
+          </DetailsFields>
 
-          <ActionButton solid big type="submit" disabled={flow.busy} icon={<Icon className="h-4 w-4" />} className="w-full">              {t(copy.submit)}            </ActionButton>
+          <ActionButton ring big type="submit" disabled={flow.busy} icon={<Icon className="h-4 w-4" />} className="w-full">              {t(copy.submit)}            </ActionButton>
         </form>
       </Form>
     </CreatePage>

@@ -28,7 +28,7 @@ export function FieldError({ message }: { message?: Phrase | null }) {
 
 export function Field({ label, htmlFor, children }: { label: React.ReactNode; htmlFor?: string; children: React.ReactNode }) {
   return (
-    <div className="space-y-2">
+    <div className="space-y-2.5">
       <Label htmlFor={htmlFor}>{label}</Label>
       {children}
     </div>
@@ -42,7 +42,7 @@ export function PriceFields({ draft, setDraft, errors, feeBps }: FieldsProps & {
   const line = feeBps === null ? null : collectorPriceLine(sale, feeBps);
   return (
     <Field label={t("Price")}>
-      <ToggleGroup tone="neutral" value={sale.paid ? "Paid" : "Free"} options={["Free", "Paid"]} onChange={(v) => set({ paid: v === "Paid" })} />
+      <ToggleGroup value={sale.paid ? "Paid" : "Free"} options={["Free", "Paid"]} onChange={(v) => set({ paid: v === "Paid" })} />
       {sale.paid && (
         <div className="flex gap-2">
           <Input inputMode="decimal" aria-label={t("Price per copy")} placeholder={t("Price per copy")} value={sale.price} onChange={(e) => set({ price: e.target.value.trim() })} />
@@ -52,7 +52,7 @@ export function PriceFields({ draft, setDraft, errors, feeBps }: FieldsProps & {
           </Select>
         </div>
       )}
-      {sale.paid && line && <p className="text-xs text-muted-foreground">{t(line.text, line.vars)}</p>}
+      {sale.paid && line && <p className="text-sm text-muted-foreground">{t(line.text, line.vars)}</p>}
       <FieldError message={errors.price} />
     </Field>
   );
@@ -63,23 +63,23 @@ export function AccessFields({ draft, setDraft, errors }: FieldsProps) {
   const parsed = draft.listOnly ? parseAllowlist(draft.allowlist) : null;
   return (
     <Field label={t("Who can collect")}>
-      <ToggleGroup tone="neutral" value={draft.listOnly ? "Wallet list" : "Everyone"} options={["Everyone", "Wallet list"]}
+      <ToggleGroup value={draft.listOnly ? "Wallet list" : "Everyone"} options={["Everyone", "Wallet list"]}
         onChange={(v) => setDraft({ listOnly: v === "Wallet list" })} />
       {draft.listOnly && (
         <div className="space-y-2">
           <Textarea rows={5} aria-label={t("Wallet list")} placeholder={t("One wallet address per line")} value={draft.allowlist} onChange={(e) => setDraft({ allowlist: e.target.value })} />
-          <label className="inline-block cursor-pointer text-xs font-semibold text-primary">
+          <label className="inline-block cursor-pointer text-sm font-semibold text-foreground underline underline-offset-4">
             {t("Upload a CSV")}
             <FileInput accept=".csv,text/csv,text/plain"
               onChange={async (e) => { const f = e.target.files?.[0]; if (f) setDraft({ allowlist: await f.text() }); }} />
           </label>
           {parsed && (
-            <p className="text-xs text-muted-foreground">
+            <p className="text-sm text-muted-foreground">
               {t.plural("{count} wallet", "{count} wallets", parsed.addresses.length)}
               {parsed.duplicates.length > 0 && ` · ${t.plural("{count} duplicate skipped", "{count} duplicates skipped", parsed.duplicates.length)}`}
             </p>
           )}
-          <p className="text-xs text-muted-foreground">{t("Each wallet gets a claim link after launch.")}</p>
+          <p className="text-sm text-muted-foreground">{t("Each wallet gets a claim link after launch.")}</p>
           <FieldError message={errors.allowlist} />
         </div>
       )}
@@ -94,19 +94,19 @@ export function TimingFields({ draft, setDraft, errors }: FieldsProps) {
   return (
     <>
       <Field label={t("Starts")}>
-        <ToggleGroup tone="neutral" value={sale.startNow ? "At launch" : "Pick a date"} options={["At launch", "Pick a date"]}
+        <ToggleGroup value={sale.startNow ? "At launch" : "Pick a date"} options={["At launch", "Pick a date"]}
           onChange={(v) => set({ startNow: v === "At launch" })} />
         {!sale.startNow && <Input type="datetime-local" aria-label={t("Start")} value={sale.start} onChange={(e) => set({ start: e.target.value })} />}
         <FieldError message={errors.start} />
       </Field>
       <Field label={t("Ends")}>
-        <ToggleGroup tone="neutral" value={sale.hasEnd ? "Pick a date" : "No end"} options={["No end", "Pick a date"]}
+        <ToggleGroup value={sale.hasEnd ? "Pick a date" : "No end"} options={["No end", "Pick a date"]}
           onChange={(v) => set({ hasEnd: v === "Pick a date" })} />
         {sale.hasEnd && <Input type="datetime-local" aria-label={t("End")} value={sale.end} onChange={(e) => set({ end: e.target.value })} />}
         <FieldError message={errors.end} />
       </Field>
       <Field label={t("Limit per wallet")}>
-        <ToggleGroup tone="neutral" value={sale.limitPerWallet ? "Set a limit" : "No limit"} options={["No limit", "Set a limit"]}
+        <ToggleGroup value={sale.limitPerWallet ? "Set a limit" : "No limit"} options={["No limit", "Set a limit"]}
           onChange={(v) => set({ limitPerWallet: v === "Set a limit" })} />
         {sale.limitPerWallet && <Input inputMode="numeric" aria-label={t("Copies per wallet")} className="max-w-[10rem]" value={sale.perWallet} onChange={(e) => set({ perWallet: e.target.value.trim() })} />}
         <FieldError message={errors.perWallet} />
@@ -115,18 +115,20 @@ export function TimingFields({ draft, setDraft, errors }: FieldsProps) {
   );
 }
 
-export function DropLicenseFields({ draft, setDraft }: Omit<FieldsProps, "errors">) {
+export function DropContentTypeField({ draft, setDraft }: Omit<FieldsProps, "errors">) {
   const t = useT();
   const license = draft.license;
   return (
-    <>
-      <LicenseFields tone="neutral" value={license} onChange={(terms) => setDraft({ license: { ...license, ...terms } })} />
-      <Field label={t("Content type")}>
-        <Select value={license.ipType} onValueChange={(ipType) => setDraft({ license: { ...license, ipType } })}>
-          <SelectTrigger><SelectValue /></SelectTrigger>
-          <IpTypeOptions />
-        </Select>
-      </Field>
-    </>
+    <Field label={t("Content type")}>
+      <Select value={license.ipType} onValueChange={(ipType) => setDraft({ license: { ...license, ipType } })}>
+        <SelectTrigger aria-label={t("Content type")}><SelectValue /></SelectTrigger>
+        <IpTypeOptions />
+      </Select>
+    </Field>
   );
+}
+
+export function DropLicenseFields({ draft, setDraft }: Omit<FieldsProps, "errors">) {
+  const license = draft.license;
+  return <LicenseFields value={license} onChange={(terms) => setDraft({ license: { ...license, ...terms } })} />;
 }

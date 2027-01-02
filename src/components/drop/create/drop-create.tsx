@@ -46,10 +46,10 @@ export function DropCreate({ store }: { store?: DraftStore }) {
     <ClaimRouteShell
       icon={<Package className="h-4 w-4 text-white" />}
       title={msg("NFT Drop")}
-      subtitle={msg("Launch a new collection your audience can get directly from you, for free or at your price.")}
+      subtitle={msg("Launch a new collection for the audience to collect, free or at a set price.")}
     >
       {ready && (
-        <div className="space-y-3">
+        <div className="space-y-4">
           {restored && (
             <div className="flex items-center justify-between gap-3 rounded-2xl bg-muted/40 px-4 py-3 text-sm">
               <span>{t("Draft restored")}</span>
@@ -61,9 +61,9 @@ export function DropCreate({ store }: { store?: DraftStore }) {
           <CollectionPanel {...panel} open={open === "collection"} onToggle={toggle("collection")} />
           <AssetsPanel {...panel} open={open === "assets"} onToggle={toggle("assets")} />
           <SettingsPanel {...panel} open={open === "settings"} onToggle={toggle("settings")} />
-          <div className="space-y-3 pt-3">
-            <p className="text-center text-xs text-muted-foreground">{t("Fixed at launch: NFTs, price, dates, quantity and the wallet limit.")}</p>
-            <ActionButton solid big onClick={launch} className="w-full">
+          <div className="space-y-4 pt-4">
+            <p className="text-center text-sm text-muted-foreground">{t("Fixed at launch: NFTs, price, dates, quantity and the wallet limit.")}</p>
+            <ActionButton ring big onClick={launch} className="w-full">
               {!wallet ? app.connectLabel ?? t("Sign in to launch") : missing ? t(missing.message.text, missing.message.vars) : t("Launch NFT Drop")}
             </ActionButton>
           </div>

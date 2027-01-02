@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { AlertTriangle, HandCoins, Layers } from "lucide-react";
+import { AlertTriangle, HandCoins } from "lucide-react";
 import { useConfetti } from "../../utils/use-confetti.js";
 import { RewardEarned } from "../rewards/reward-earned.js";
 import { usdValueFor } from "../../utils/use-usd-prices.js";
@@ -16,7 +16,7 @@ import { useOnOpen } from "../../utils/use-on-open.js";
 import { useDialogClose } from "../../utils/use-dialog-close.js";
 import { TransactionDialogStates } from "../transaction-dialog-states.js";
 import { successMessages } from "../../utils/success-messages.js";
-import { MarketplaceDialogHero } from "../marketplace-dialog-primitives.js";
+import { ListingAssetSummary } from "../marketplace-dialog-primitives.js";
 import { OrderFields } from "../order-fields.js";
 import { ActionButton } from "../action-button.js";
 import { orderFormSchema, type OrderFormValues } from "../../utils/order-form.js";
@@ -131,31 +131,21 @@ export function OfferDialog({
           />
         ) : (
           <>
-            <MarketplaceDialogHero
-              tokenImage={tokenImage}
-              tokenName={tokenName}
-              tokenId={tokenId}
-              fallbackIcon={<HandCoins className="h-12 w-12 text-brand-blue/30" />}
-              badge={is1155 ? (
-                <span className="absolute top-3 left-3 inline-flex items-center gap-1 text-2xs font-semibold px-2.5 py-1 rounded-full border border-brand-purple/40 bg-brand-purple/20 text-brand-purple backdrop-blur-sm">
-                  <Layers className="h-3 w-3" />
-                  {t("Limited Edition NFT")}
-                </span>
-              ) : undefined}
+            <ListingAssetSummary
+              name={name}
+              image={tokenImage}
+              fallbackIcon={<HandCoins className="h-6 w-6 text-brand-blue/40" />}
             />
-            <div className="flex items-center justify-between px-5 pt-3 pb-0">
-              <p className="font-bold text-base leading-tight truncate">{name}</p>
-            </div>
 
-            <div className="px-5 pb-4 pt-2 space-y-3">
+            <div className="px-6 pb-6 pt-5 [--field-h:3.5rem]">
               <Form {...form}>
-                <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-3">
+                <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
 
                   <OrderFields
                     form={form}
                     durationOptions={durationOptions}
                     busy={busy}
-                    priceLabel={is1155 ? "Price per copy" : "Offer price"}
+                    priceLabel={is1155 ? t("Price per copy") : t("Offer price")}
                     quantity={is1155 ? {} : undefined}
                   />
 
@@ -172,8 +162,8 @@ export function OfferDialog({
 
                   <DialogErrorAlert error={error} />
 
-                  <div className="pt-1 space-y-2">
-                    <ActionButton solid className="w-full" type="submit" disabled={busy}>
+                  <div className="space-y-3">
+                    <ActionButton ring big className="w-full" type="submit" disabled={busy}>
                       <HandCoins className="h-4 w-4" />
                       {t("Submit offer")}
                     </ActionButton>

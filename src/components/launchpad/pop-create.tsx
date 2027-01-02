@@ -80,7 +80,7 @@ export function PopCreate({ aside }: { aside?: ReactNode }) {
       flow={flow}
       icon={Award}
       iconClass="text-brand-blue"
-      signedOut={{ title: t("Secure an account to create a POP event"), description: t("Secure your account to create certificates.") }}
+      signedOut={{ title: t("Secure an account to create a POP event"), description: t("Secure an account to create certificates.") }}
       title={t("Create a POP event")}
       dialog={{ title: t("Create POP event"), workingLabel: t("Creating the POP event…"), firstStepLabel: t("Saving details") }}
       success={{

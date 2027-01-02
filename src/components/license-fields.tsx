@@ -15,46 +15,45 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from ".
 export interface LicenseFieldsProps {
   value: LicenseTerms;
   onChange: (terms: LicenseTerms) => void;
-  tone?: "brand" | "neutral";
   /** More fields for the advanced options, such as the royalty. */
   advanced?: ReactNode;
 }
 
-export function LicenseFields({ value, onChange, tone, advanced }: LicenseFieldsProps) {
+export function LicenseFields({ value, onChange, advanced }: LicenseFieldsProps) {
   const t = useT();
   const id = useId();
   const [advancedOpen, setAdvancedOpen] = useState(false);
   const license = LICENSE_TYPES.find((l) => l.value === value.licenseType);
 
   const choice = <K extends "commercialUse" | "derivatives" | "attribution" | "aiPolicy">(key: K, label: string, options: readonly LicenseTerms[K][]) => (
-    <div className="space-y-2">
+    <div className="space-y-2.5">
       <Label>{label}</Label>
-      <ToggleGroup tone={tone} value={value[key]} options={options} onChange={(v) => onChange({ ...value, [key]: v })} />
+      <ToggleGroup value={value[key]} options={options} onChange={(v) => onChange({ ...value, [key]: v })} />
     </div>
   );
 
   return (
-    <div className="space-y-4">
-      <div className="space-y-2">
+    <div className="space-y-6">
+      <div className="space-y-2.5">
         <Label htmlFor={`${id}-license`}>{t("License")}</Label>
         <Select value={value.licenseType} onValueChange={(v) => onChange(withLicenseType(value, v))}>
           <SelectTrigger id={`${id}-license`}><SelectValue /></SelectTrigger>
           <SelectContent>{LICENSE_TYPES.map((l) => <SelectItem key={l.value} value={l.value}>{t(l.label)}</SelectItem>)}</SelectContent>
         </Select>
-        {license && <p className="text-xs text-muted-foreground">{t(license.description)}</p>}
+        {license && <p className="text-sm text-muted-foreground">{t(license.description)}</p>}
       </div>
       {choice("commercialUse", t("Commercial use"), COMMERCIAL_USE_OPTIONS)}
       {choice("derivatives", t("Derivatives"), DERIVATIVES_OPTIONS)}
       {choice("attribution", t("Attribution"), ATTRIBUTION_OPTIONS)}
       <Collapsible open={advancedOpen} onOpenChange={setAdvancedOpen}>
         <CollapsibleTrigger asChild>
-          <button type="button" className="flex items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground transition-colors">
+          <button type="button" className="flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors">
             <ChevronDown className={cn("h-3.5 w-3.5 transition-transform", advancedOpen && "rotate-180")} />
             {t("Advanced options")}
           </button>
         </CollapsibleTrigger>
-        <CollapsibleContent className="space-y-4 pt-3">
-          <div className="space-y-2">
+        <CollapsibleContent className="space-y-6 pt-5">
+          <div className="space-y-2.5">
             <Label htmlFor={`${id}-territory`}>{t("Territory")}</Label>
             <Input id={`${id}-territory`} placeholder={t("Worldwide")} value={value.geographicScope} onChange={(e) => onChange({ ...value, geographicScope: e.target.value })} />
           </div>

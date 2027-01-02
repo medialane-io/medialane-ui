@@ -110,12 +110,13 @@ export function PassportCreate({ aside }: { aside?: ReactNode }) {
       }
     >
       <Form {...form}>
-        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-5">
-          <ImageUploadField upload={upload} label={t("Cover image")} alt={t("Passport")} optional buttonLabel={t("Upload image")} />
-          <DetailsFields namePlaceholder={t("Night Tour 2027")} descriptionPlaceholder={t("What it is for, and what people get when they complete it.")} />
+        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
+          <DetailsFields namePlaceholder={t("Night Tour 2027")} descriptionPlaceholder={t("What it is for, and what people get when they complete it.")}>
+            <ImageUploadField upload={upload} label={t("Cover image")} alt={t("Passport")} optional buttonLabel={t("Upload image")} />
+          </DetailsFields>
 
           <Section title={t("Collections")} icon={<Layers className="h-4 w-4" />}>
-            <p className="text-xs text-muted-foreground">{t("Any NFT collection works, yours or not. You can add more later, but not remove them.")}</p>
+            <p className="text-sm text-muted-foreground">{t("Any NFT collection works. More can be added later, but none can be removed.")}</p>
             {chosen.length > 0 && (
               <ul className="space-y-1">
                 {chosen.map((collection) => (
@@ -132,11 +133,11 @@ export function PassportCreate({ aside }: { aside?: ReactNode }) {
           </Section>
 
           {chosen.length > 0 && (
-            <div className="panel space-y-3 p-5">
+            <div className="space-y-3 rounded-2xl border-[1.5px] border-border p-4">
               <div className="flex flex-wrap items-center justify-between gap-4">
                 <div className="min-w-0 flex-1 basis-60">
-                  <p className="text-sm font-semibold">{t("NFTs to collect")}</p>
-                  <p className="mt-1 text-xs leading-relaxed text-muted-foreground">{t("This number can't change once the passport is created.")}</p>
+                  <p className="text-base font-semibold">{t("NFTs to collect")}</p>
+                  <p className="mt-0.5 text-sm text-muted-foreground">{t("This number can't change once the passport is created.")}</p>
                 </div>
                 <div className="flex items-center gap-2">
                   <Button type="button" variant="soft" size="icon" aria-label={t("Fewer")} disabled={goal <= 1} onClick={() => setGoal(goal - 1)}><Minus className="h-4 w-4" /></Button>
@@ -152,7 +153,7 @@ export function PassportCreate({ aside }: { aside?: ReactNode }) {
             </div>
           )}
 
-          <ActionButton solid big type="submit" disabled={flow.busy} icon={<BookMarked className="h-4 w-4" />} className="w-full">{t("Create passport")}</ActionButton>
+          <ActionButton ring big type="submit" disabled={flow.busy} icon={<BookMarked className="h-4 w-4" />} className="w-full">{t("Create passport")}</ActionButton>
         </form>
       </Form>
     </CreatePage>

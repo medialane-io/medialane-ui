@@ -2,31 +2,32 @@
 
 import type { LucideIcon } from "lucide-react";
 import { useT } from "../i18n/provider.js";
-import { IconTile } from "./icon-tile.js";
 
 export interface ClaimRailProps {
+  /** Defaults to "What is included". */
+  title?: string;
 
   included?: { icon: LucideIcon; title: string; desc: string }[];
 
   steps: string[];
 }
 
-export function ClaimRail({ included, steps }: ClaimRailProps) {
+const HEADING = "text-xl font-bold tracking-tight text-foreground";
+
+export function ClaimRail({ title, included, steps }: ClaimRailProps) {
   const t = useT();
   return (
-    <div className="rounded-2xl bg-muted/50 dark:bg-card divide-y divide-border/60 overflow-hidden">
+    <div className="space-y-10 pt-6">
       {included && included.length > 0 && (
-        <section className="p-5">
-          <p className="section-label">{t("What you get")}</p>
-          <ul className="mt-4 space-y-4">
+        <section>
+          <h2 className={HEADING}>{title ?? t("What is included")}</h2>
+          <ul className="mt-2 divide-y divide-border">
             {included.map(({ icon: Icon, title, desc }) => (
-              <li key={title} className="flex items-start gap-3">
-                <IconTile size="sm">
-                  <Icon />
-                </IconTile>
+              <li key={title} className="flex items-start gap-3.5 py-4">
+                <Icon className="h-6 w-6 shrink-0 text-brand-blue dark:text-foreground" aria-hidden />
                 <div className="min-w-0">
-                  <p className="text-sm font-semibold text-foreground">{title}</p>
-                  <p className="text-sm text-muted-foreground leading-relaxed mt-0.5">{desc}</p>
+                  <p className="text-base font-semibold leading-6 text-foreground">{title}</p>
+                  <p className="text-sm leading-relaxed text-muted-foreground">{desc}</p>
                 </div>
               </li>
             ))}
@@ -34,15 +35,16 @@ export function ClaimRail({ included, steps }: ClaimRailProps) {
         </section>
       )}
 
-      <section className="p-5">
-        <p className="section-label">{t("How it works")}</p>
-        <ol className="mt-4 space-y-3">
+      <section>
+        <h2 className={HEADING}>{t("How it works")}</h2>
+        <ol className="mt-5">
           {steps.map((label, i) => (
-            <li key={label} className="flex items-center gap-3">
-              <IconTile size="sm" className="tabular-nums">
+            <li key={label} className="relative flex items-start gap-3.5 pb-6 last:pb-0">
+              {i < steps.length - 1 && <span className="absolute bottom-0 left-4 top-8 w-px bg-border" aria-hidden />}
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border-[1.5px] border-brand-blue text-sm font-semibold tabular-nums text-brand-blue dark:border-border dark:text-foreground">
                 {i + 1}
-              </IconTile>
-              <span className="text-sm text-foreground/90">{label}</span>
+              </span>
+              <span className="pt-1 text-base leading-6 text-foreground">{label}</span>
             </li>
           ))}
         </ol>

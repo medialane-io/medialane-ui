@@ -7,6 +7,7 @@ import { Alert, AlertDescription } from "./alert.js";
 import { Button } from "./button.js";
 import { CurrencyIcon } from "./currency-icon.js";
 import { cn } from "../utils/cn.js";
+import { choiceClass } from "../utils/field-styles.js";
 import { formatDisplayPrice, isStableCurrency } from "../utils/format.js";
 import { useT } from "../i18n/provider.js";
 import { ActionButton } from "./action-button.js";
@@ -295,20 +296,19 @@ interface CurrencyPickerProps {
 
 export function CurrencyPicker({ currencies, value, onChange, disabled }: CurrencyPickerProps) {
   return (
-    <div className="grid grid-cols-5 gap-1.5">
+    <div className="flex flex-wrap gap-2 sm:flex-nowrap">
       {currencies.map((c) => (
-        <Button
+        <button
           key={c}
           type="button"
-          variant={value === c ? "default" : "soft"}
-          size="sm"
+          aria-pressed={value === c}
           onClick={() => onChange(c)}
           disabled={disabled}
-          className="gap-1 px-2 text-xs w-full"
+          className={choiceClass(value === c, "flex-1 basis-[30%] sm:basis-0 sm:px-1")}
         >
-          <CurrencyIcon symbol={c} size={13} className="shrink-0" />
-          <span className="truncate">{c}</span>
-        </Button>
+          <CurrencyIcon symbol={c} size={18} className="shrink-0" />
+          {c}
+        </button>
       ))}
     </div>
   );
@@ -325,17 +325,16 @@ export function DurationPicker({ options, value, onChange, disabled }: DurationP
   return (
     <div className="grid grid-cols-3 gap-2">
       {options.map((opt) => (
-        <Button
+        <button
           key={opt.label}
           type="button"
-          variant={value === opt.seconds ? "default" : "soft"}
-          size="sm"
+          aria-pressed={value === opt.seconds}
           onClick={() => onChange(opt.seconds)}
           disabled={disabled}
-          className="text-xs"
+          className={choiceClass(value === opt.seconds)}
         >
           {opt.label}
-        </Button>
+        </button>
       ))}
     </div>
   );
@@ -350,10 +349,10 @@ interface ListingAssetSummaryProps {
 
 export function ListingAssetSummary({ name, image, fallbackIcon, badge }: ListingAssetSummaryProps) {
   return (
-    <div className="flex shrink-0 items-center gap-3.5 px-5 pb-1 pt-5 pr-12">
-      <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-xl bg-muted">
+    <div className="flex shrink-0 items-center gap-4 px-6 pb-1 pt-6 pr-14">
+      <div className="relative h-[76px] w-[76px] shrink-0 overflow-hidden rounded-2xl bg-muted">
         {image ? (
-          <Image src={image} alt={name} fill sizes="64px" className="object-cover" unoptimized />
+          <Image src={image} alt={name} fill sizes="76px" className="object-cover" unoptimized />
         ) : (
           <div className="flex h-full w-full items-center justify-center bg-muted">
             {fallbackIcon}
@@ -361,7 +360,7 @@ export function ListingAssetSummary({ name, image, fallbackIcon, badge }: Listin
         )}
       </div>
       <div className="min-w-0 space-y-1.5">
-        <p className="truncate text-base font-semibold leading-tight">{name}</p>
+        <p className="truncate text-xl font-semibold leading-tight">{name}</p>
         {badge}
       </div>
     </div>

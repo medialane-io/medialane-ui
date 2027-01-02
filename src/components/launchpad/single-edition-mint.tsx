@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, type ReactNode } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
@@ -11,7 +11,7 @@ import { mintedTokenIdFromReceipt } from "@medialane/sdk/starknet";
 import { Form, FormField, FormItem, FormLabel, FormMessage } from "../form.js";
 import { useMedialaneApp } from "../medialane-app.js";
 import { DetailsFields } from "../details-fields.js";
-import { AssetOptionsFields } from "./asset-options-fields.js";
+import { AssetOptionsFields, ContentTypeField } from "./asset-options-fields.js";
 import { CollectionPicker } from "./collection-picker.js";
 import { IP_TYPES } from "../../data/ip.js";
 import { DEFAULT_LICENSE, MAX_ROYALTY_PERCENT, licenseTermsSchema, royaltyBps } from "../../utils/license-terms.js";
@@ -20,7 +20,7 @@ import { runIntentCalls } from "../../utils/run-intent-calls.js";
 import { pinAssetMetadata } from "../../utils/ipfs-upload.js";
 import { useCollectionsByOwner } from "../../utils/use-collections.js";
 import { useSuggestion } from "../../utils/use-suggestion.js";
-import type { MetadataField } from "../ip-type-fields.js";
+import { useMetadataFields } from "../../utils/use-metadata-fields.js";
 import { useT } from "../../i18n/provider.js";
 import { ActionButton } from "../action-button.js";
 import { msg } from "../../i18n/translate.js";
@@ -58,8 +58,7 @@ export function SingleEditionMint({ aside }: { aside?: ReactNode }) {
 
   const flow = useCreate();
   const { tx, upload, create, reset } = flow;
-  const [metadataResetKey, setMetadataResetKey] = useState(0);
-  const metadataFieldsRef = useRef<MetadataField[]>([]);
+  const metadata = useMetadataFields();
 
   const form = useForm<FormValues>({ resolver: zodResolver(schema), defaultValues: DEFAULTS });
   const selectedCollectionId = form.watch("collectionId");
@@ -75,8 +74,7 @@ export function SingleEditionMint({ aside }: { aside?: ReactNode }) {
     reset();
     const first = collections[0] ?? null;
     form.reset({ ...DEFAULTS, collectionId: first?.collectionId ?? "", link: suggestedLink(first) });
-    metadataFieldsRef.current = [];
-    setMetadataResetKey((key) => key + 1);
+    metadata.reset();
   };
 
   const onSubmit = (values: FormValues) => {
@@ -90,7 +88,7 @@ export function SingleEditionMint({ aside }: { aside?: ReactNode }) {
         ipType: values.ipType,
         royalty: String(values.royalty),
         imageUri: upload.uri,
-        templateTraits: metadataFieldsRef.current,
+        templateTraits: metadata.read(),
       });
       await runIntentCalls(signer, () =>
         client.createIntent("mint", {
@@ -114,11 +112,11 @@ export function SingleEditionMint({ aside }: { aside?: ReactNode }) {
       flow={flow}
       icon={ImagePlus}
       iconClass="text-brand-blue"
-      signedOut={{ title: t("Secure your account to create"), description: t("Create an immutable NFT with licensing for your content.") }}
+      signedOut={{ title: t("Secure an account to create"), description: t("Create an immutable NFT with its own license.") }}
       title={t("Create Single NFT")}
-      dialog={{ title: t("Create Single NFT"), workingLabel: t("Creating your NFT…"), firstStepLabel: t("Saving your NFT") }}
+      dialog={{ title: t("Create Single NFT"), workingLabel: t("Creating the NFT…"), firstStepLabel: t("Saving the NFT") }}
       success={{
-        name: form.getValues("name") || t("Your NFT"),
+        name: form.getValues("name") || t("New NFT"),
         title: t("NFT created"),
         reward: "mint_asset",
         actions: [
@@ -131,7 +129,7 @@ export function SingleEditionMint({ aside }: { aside?: ReactNode }) {
       aside={aside}
     >
       <Form {...form}>
-        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
           <FormField control={form.control} name="collectionId" render={({ field }) => (
             <FormItem>
               <FormLabel className="flex items-center gap-1.5"><Boxes className="h-4 w-4" />{t("Collection")}</FormLabel>
@@ -146,13 +144,14 @@ export function SingleEditionMint({ aside }: { aside?: ReactNode }) {
             </FormItem>
           )} />
 
-          <ImageUploadField upload={upload} label={t("Cover image")} alt={t("Preview")} optional />
+          <DetailsFields namePlaceholder={t("The title of this digital asset")} descriptionPlaceholder={t("Tell the story behind this NFT")}>
+            <ContentTypeField key={metadata.resetKey} onMetadataFieldsChange={metadata.setLinks} />
+            <ImageUploadField upload={upload} label={t("Cover image")} alt={t("Preview")} optional />
+          </DetailsFields>
 
-          <DetailsFields namePlaceholder={t("The title of this digital asset")} descriptionPlaceholder={t("Tell the story behind this NFT")} />
+          <AssetOptionsFields key={metadata.resetKey} onMetadataFieldsChange={metadata.setDetails} />
 
-          <AssetOptionsFields key={metadataResetKey} onMetadataFieldsChange={(fields) => { metadataFieldsRef.current = fields; }} />
-
-          <ActionButton solid big type="submit" disabled={busy} className="w-full">
+          <ActionButton ring big type="submit" disabled={busy} className="w-full">
             {t("Create NFT")}
           </ActionButton>
         </form>
