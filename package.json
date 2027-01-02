@@ -24,10 +24,15 @@
       "import": "./dist/i18n/index.js",
       "require": "./dist/i18n/index.cjs"
     },
+    "./i18n-routes": {
+      "types": "./dist/i18n/locale-routes.d.ts",
+      "import": "./dist/i18n/locale-routes.js",
+      "require": "./dist/i18n/locale-routes.cjs"
+    },
     "./i18n-tools": {
-      "types": "./dist/i18n/tools/scan.d.ts",
-      "import": "./dist/i18n/tools/scan.js",
-      "require": "./dist/i18n/tools/scan.cjs"
+      "types": "./dist/i18n/tools/index.d.ts",
+      "import": "./dist/i18n/tools/index.js",
+      "require": "./dist/i18n/tools/index.cjs"
     },
     "./utils/*": {
       "types": "./dist/utils/*.d.ts",

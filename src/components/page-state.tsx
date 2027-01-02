@@ -11,7 +11,7 @@ export interface PageStateProps {
   className?: string;
 }
 
-const frame = "mx-auto max-w-lg space-y-4 px-4 pb-8 pt-24";
+const frame = "mx-auto max-w-lg space-y-4 px-4 pb-8 pt-[calc(var(--ml-page-top,5rem)+1rem)]";
 
 export function PageState({ icon: Icon, iconClassName, title, description, children, className }: PageStateProps) {
   return (

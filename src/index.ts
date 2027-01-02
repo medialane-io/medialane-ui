@@ -604,6 +604,7 @@ export { ApproveLink, type ApproveLinkProps } from "./components/connect/approve
 export { LinkAccountSection, type LinkAccountSectionProps } from "./components/settings/link-account-section.js";
 export type { LinkSource } from "./utils/use-account-link.js";
 export { FinishAccount, type FinishAccountProps } from "./components/connect/finish-account.js";
+export { OnboardingGate, type OnboardingGateProps } from "./components/connect/onboarding-gate.js";
 export { SignInFlow, type SignInFlowProps, type SignInStep } from "./components/connect/sign-in-flow.js";
 export type { ValueProp } from "./components/connect/value-prop-carousel.js";
 export { safeRelativePath } from "./utils/safe-redirect.js";

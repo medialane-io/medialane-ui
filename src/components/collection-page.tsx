@@ -249,7 +249,7 @@ export function CollectionPage({ contract, slots }: CollectionPageProps) {
     <div className="relative z-0 min-h-screen">
       {(collection as { isHidden?: boolean } | null | undefined)?.isHidden ? <HiddenContentBanner /> : null}
 
-      <div className="px-4 sm:px-6 pt-20 pb-6 space-y-4">
+      <div className="px-4 sm:px-6 pt-[var(--ml-page-top,5rem)] pb-6 space-y-4">
         {certificate && collection ? (
           <CertificateCollectionHero collection={collection}>
             <ServiceAction service={collection.service} contractAddress={collection.contractAddress} />

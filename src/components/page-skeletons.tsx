@@ -33,7 +33,7 @@ export function AccountLoading() {
 export function CreatorLoading() {
   return (
     <div className="min-h-screen pb-20">
-      <div className="px-6 pt-20 pb-6">
+      <div className="px-6 pt-[var(--ml-page-top,5rem)] pb-6">
         <CreatorHeader creator={null} image={null} stats={[]} loading />
       </div>
       <div className="mt-4 flex items-center gap-0.5 px-6">
@@ -103,7 +103,7 @@ export function MarketplaceLoading() {
 export function CollectionLoading() {
   return (
     <div className="relative z-0 min-h-screen">
-      <div className="px-4 sm:px-6 pt-20 pb-6">
+      <div className="px-4 sm:px-6 pt-[var(--ml-page-top,5rem)] pb-6">
         <div className="flex flex-col sm:flex-row gap-6 lg:gap-8 items-start lg:max-w-5xl lg:mx-auto">
           <Skeleton className="w-full sm:w-44 lg:w-56 shrink-0 rounded-2xl aspect-square" />
           <div className="flex-1 w-full space-y-4">

@@ -13,6 +13,7 @@ const variantClass = {
   form: "mx-auto w-full max-w-2xl",
 };
 
+/** Pages leave `--ml-page-top` (5rem) for a header that floats over them. An app whose header takes its own space sets it lower. */
 export function PageContainer({
   variant = "app",
   className,
@@ -24,7 +25,7 @@ export function PageContainer({
       className={cn(
         variantClass[variant],
 
-        "px-4 pb-16 pt-20 sm:px-6 lg:px-8",
+        "px-4 pb-16 pt-[var(--ml-page-top,5rem)] sm:px-6 lg:px-8",
         className
       )}
       {...props}

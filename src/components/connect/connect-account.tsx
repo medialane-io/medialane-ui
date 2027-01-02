@@ -17,7 +17,7 @@ export interface ConnectAccountProps extends Pick<SignInFlowProps, "wallet" | "n
 /** The `/connect` page. */
 export function ConnectAccount(props: ConnectAccountProps) {
   return (
-    <div className="flex min-h-[80vh] items-center justify-center px-4 py-12">
+    <div className="flex min-h-[80vh] items-center justify-center px-4 pb-12 pt-[var(--ml-page-top,5rem)]">
       <div className="w-full max-w-sm space-y-8">
         <Suspense fallback={null}>
           <Connect {...props} />
