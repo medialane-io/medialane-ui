@@ -6,7 +6,7 @@ Needs `@medialane/sdk` 0.267.0 and the new peer `jsqr`.
 
 ### Added
 
-- NFT Passport screens: `PassportCreate`, `PassportsPage`, `PassportManagePage`, `PassportPage` and `HeldPassports`, with `PassportCover`, `StampMark`, `StampPage`, `StampList`, `PassportProgress` and `PassportCodeDialog` for apps that lay out their own.
+- NFT Passport screens: `PassportCreate`, `PassportsPage`, `PassportManagePage`, `PassportPage`, `HeldPassports` and `FindPassports`, with `PassportCover`, `StampMark`, `StampPage`, `StampList`, `PassportProgress` and `PassportCodeDialog` for apps that lay out their own.
 - The Launchpad lists NFT Passport once its contract is deployed (`passportAvailable`). Apps need `/passports/[contract]` and, for organizers, `/launchpad/passport`, `/launchpad/passport/create` and `/launchpad/passport/[contract]/manage`.
 - `PASSPORTS_TAB`: a portfolio tab for apps with a `/portfolio/passports` page.
 - `LinkAccount`, `ApproveLink` and `LinkAccountSection`: use a wallet from another Medialane app. The app that holds it shows `ApproveLink` at `/link` with the list of apps that may ask; the other passes `linkFrom` to `ConnectAccount` and `FinishAccount`. Needs the backend's `users/me/wallet/link`.

@@ -2131,6 +2131,12 @@ const pt: Catalog = {
   "Save the recovery key of the current wallet first.": "Salve antes a chave de recuperação da carteira atual.",
   "Passports, collectibles and balance come along.": "Passaportes, colecionáveis e saldo vêm junto.",
   "Create a new account": "Criar uma conta nova",
+  "Find a passport": "Encontrar um passaporte",
+  "Name or link": "Nome ou link",
+  "No passport found": "Nenhum passaporte encontrado",
+  "Check the name, or open the organizer's link.": "Confira o nome ou abra o link do organizador.",
+  "This wallet came from another app. Recovery by email is managed there.": "Esta carteira veio de outro app. A recuperação por e-mail é feita lá.",
+  "{count} stamp": { one: "{count} carimbo", many: "{count} carimbos", other: "{count} carimbos" },
 };
 
 export default pt;

@@ -21,6 +21,23 @@ export function useOrganizedPassports(organizer: string | null) {
   return { passports: data?.data ?? NONE, isLoading, error };
 }
 
+/** Passports whose name has `text` in it, the newest first; or the one whose address or link it is. */
+export function useFindPassports(text: string) {
+  const client = useMedialaneClient();
+  const query = text.trim();
+  const contract = query.match(/0x[0-9a-fA-F]{40,64}/)?.[0];
+  const { data, error, isLoading, mutate } = useSWR(
+    ["passports-find", contract ?? query.toLowerCase()],
+    async () => {
+      if (!contract) return (await client.api.passports.list({ ...(query && { query }), limit: 24 })).data;
+      const passport = await client.api.passports.find(contract);
+      return passport ? [passport] : [];
+    },
+    { ...quiet, keepPreviousData: true },
+  );
+  return { passports: data ?? NONE, isLoading, error, mutate };
+}
+
 export function usePassport(contract: string, holder: string | null = null) {
   const client = useMedialaneClient();
   const { data, error, isLoading, mutate } = useSWR(["passport", contract, holder], () => client.api.passports.find(contract, holder ? { holder } : {}), quiet);

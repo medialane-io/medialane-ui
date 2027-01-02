@@ -131,6 +131,8 @@ export function RecoveryByEmailSection({ address, getClient, wallet, loadSealed 
             {t("Try again")}
           </Button>
         </div>
+      ) : service.linked ? (
+        <p className="text-sm text-muted-foreground">{t("This wallet came from another app. Recovery by email is managed there.")}</p>
       ) : ownGuardian ? (
         <p className="text-sm text-muted-foreground">
           {t("This wallet has its own guardian, so recovery by email cannot be turned on.")}

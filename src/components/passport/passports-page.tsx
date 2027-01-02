@@ -1,9 +1,11 @@
 "use client";
 
+import { useState } from "react";
 import { BookMarked, Plus, Settings } from "lucide-react";
 import { passportHref, type ApiPassport } from "@medialane/sdk";
 import { Button } from "../button.js";
 import { EmptyOrError } from "../empty-or-error.js";
+import { Input } from "../input.js";
 import Link from "../link.js";
 import { useMedialaneApp } from "../medialane-app.js";
 import { PageContainer } from "../page-container.js";
@@ -12,8 +14,9 @@ import { SignInPrompt } from "../sign-in-prompt.js";
 import { Skeleton } from "../skeleton.js";
 import { PassportCover } from "./passport-cover.js";
 import { PassportProgress } from "./passport-stamps.js";
+import { useDebouncedValue } from "../../utils/use-debounced-value.js";
 import { passportAvailable } from "../../utils/passport-available.js";
-import { useHeldPassports, useOrganizedPassports } from "../../utils/use-passports.js";
+import { useFindPassports, useHeldPassports, useOrganizedPassports } from "../../utils/use-passports.js";
 import { useT } from "../../i18n/provider.js";
 
 const GRID = "grid grid-cols-2 gap-x-4 gap-y-7 sm:grid-cols-3 lg:grid-cols-4";
@@ -56,6 +59,44 @@ export function HeldPassports({ address }: { address: string }) {
       ))}
     </ul>
     </EmptyOrError>
+  );
+}
+
+/** Finds a passport by its name, its address or its link. */
+export function FindPassports() {
+  const t = useT();
+  const [text, setText] = useState("");
+  const { passports, isLoading, error, mutate } = useFindPassports(useDebouncedValue(text, 300));
+  return (
+    <div className="space-y-7">
+      <Input
+        type="search"
+        aria-label={t("Find a passport")}
+        placeholder={t("Name or link")}
+        value={text}
+        onChange={(event) => setText(event.target.value)}
+        className="h-12"
+      />
+      <EmptyOrError
+        isLoading={isLoading}
+        isEmpty={passports.length === 0}
+        error={error}
+        onRetry={() => void mutate()}
+        skeletonNode={<GridSkeleton />}
+        emptyTitle={t("No passport found")}
+        emptyDescription={t("Check the name, or open the organizer's link.")}
+        emptyIcon={<BookMarked />}
+      >
+        <ul className={GRID}>
+          {passports.map((passport) => (
+            <li key={passport.contractAddress} className="space-y-3">
+              <PassportLink passport={passport} />
+              <p className="text-sm text-muted-foreground">{t.plural("{count} stamp", "{count} stamps", passport.stamps.length)}</p>
+            </li>
+          ))}
+        </ul>
+      </EmptyOrError>
+    </div>
   );
 }
 

@@ -426,7 +426,7 @@ export { PopManagePage } from "./components/pop-manage-page.js";
 export { PassportCreate } from "./components/launchpad/passport-create.js";
 export { PassportPage, type PassportPageProps } from "./components/passport/passport-page.js";
 export { PassportManagePage } from "./components/passport/passport-manage-page.js";
-export { PassportsPage, HeldPassports } from "./components/passport/passports-page.js";
+export { PassportsPage, HeldPassports, FindPassports } from "./components/passport/passports-page.js";
 export { PassportCodeDialog } from "./components/passport/passport-code.js";
 export { PassportCover, type PassportCoverProps } from "./components/passport/passport-cover.js";
 export { PassportProgress, StampList, StampPage, type PassportProgressProps } from "./components/passport/passport-stamps.js";

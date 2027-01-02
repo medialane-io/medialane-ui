@@ -15,7 +15,7 @@ mock.module("./qr-scanner.js", () => ({ QrScanner: ({ paused, onRead }: { paused
 
 const { PassportPage } = await import("./passport-page.js");
 const { PassportManagePage } = await import("./passport-manage-page.js");
-const { HeldPassports, PassportsPage } = await import("./passports-page.js");
+const { FindPassports, HeldPassports, PassportsPage } = await import("./passports-page.js");
 const { StampDoor } = await import("./stamp-door.js");
 const { PassportCreate } = await import("../launchpad/passport-create.js");
 
@@ -56,8 +56,8 @@ function client(): MedialaneClient {
     createIntent: async (kind: string, params: Record<string, unknown>) => { intents.push({ kind, params }); return { id: "i1", requiresSignature: false, calls: [{}] }; },
     api: {
       passports: {
-        find: async (_: string, opts: { holder?: string }) => passport(opts.holder),
-        list: async (q: { holder?: string; organizer?: string }) => ({ data: q.organizer === BAND || (q.holder && chain.passport.includes(q.holder)) ? [passport(q.holder)] : [] }),
+        find: async (contract: string, opts: { holder?: string } = {}) => (contract === PASS ? passport(opts.holder) : null),
+        list: async (q: { holder?: string; organizer?: string; query?: string }) => ({ data: q.organizer === BAND || (!q.holder && !q.organizer && "night tour".includes(q.query ?? "")) || (q.holder && chain.passport.includes(q.holder)) ? [passport(q.holder)] : [] }),
         holders: async () => ({ data: [{ address: ANA, tokenId: "7", held: chain.held.length, complete: chain.held.length >= chain.required }], meta: { page: 1, limit: 50, total: 1, complete: chain.held.length >= chain.required ? 1 : 0 } }),
       },
       collections: { list: async () => ({ data: [RIO, SP, BH, addr(0x14)].map((contractAddress, i) => ({ contractAddress, name: ["Rio", "São Paulo", "BH", "Recife"][i], image: null })) }) },
@@ -169,6 +169,18 @@ test("a person's passports show their progress", async () => {
   const view = show(<HeldPassports address={ANA} />, ANA);
   await waitFor(() => expect(view.getByText("Complete")).toBeTruthy());
   expect(view.getByLabelText("Night Tour").getAttribute("href")).toBe(`/passports/${PASS}`);
+});
+
+test("a passport is found by its name, or by the organizer's link", async () => {
+  const view = show(<FindPassports />, null);
+  const search = (value: string) => fireEvent.change(view.getByLabelText("Find a passport"), { target: { value } });
+  await waitFor(() => expect(view.getByLabelText("Night Tour").getAttribute("href")).toBe(`/passports/${PASS}`));
+  search("jazz");
+  await waitFor(() => expect(view.getByText("No passport found")).toBeTruthy());
+  search(`https://passport.example/passports/${PASS}`);
+  await waitFor(() => expect(view.getByLabelText("Night Tour")).toBeTruthy());
+  search(addr(0x99));
+  await waitFor(() => expect(view.getByText("No passport found")).toBeTruthy());
 });
 
 test("creating: the chosen events are the stamps, and the number follows them", async () => {
