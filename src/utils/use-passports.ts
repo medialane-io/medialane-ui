@@ -1,23 +1,23 @@
 "use client";
 
 import useSWR from "swr";
-import type { ApiPassport, ApiPassportHolder } from "@medialane/sdk";
-import { passportHeldStamps, passportIsComplete, readPassport, type MedialaneClient } from "@medialane/sdk/starknet";
+import type { ApiPassport, ApiPassportCollection, ApiPassportHolder } from "@medialane/sdk";
+import { passportHeld, passportIsComplete, passportProgress, readPassport, readPassportCollection, type MedialaneClient } from "@medialane/sdk/starknet";
 import { useMedialaneClient } from "./use-medialane-client.js";
 
 const quiet = { shouldRetryOnError: false } as const;
 const NONE: ApiPassport[] = [];
 
-/** The passports an address has, each with the stamps it holds. */
+/** The passports an address has. */
 export function useHeldPassports(holder: string | null) {
   const client = useMedialaneClient();
   const { data, error, isLoading, mutate } = useSWR(holder ? ["passports-held", holder] : null, () => client.api.passports.list({ holder: holder!, limit: 100 }), quiet);
   return { passports: data?.data ?? NONE, isLoading, error, mutate };
 }
 
-export function useOrganizedPassports(organizer: string | null) {
+export function useCreatedPassports(creator: string | null) {
   const client = useMedialaneClient();
-  const { data, error, isLoading } = useSWR(organizer ? ["passports-organized", organizer] : null, () => client.api.passports.list({ organizer: organizer!, limit: 100 }), quiet);
+  const { data, error, isLoading } = useSWR(creator ? ["passports-created", creator] : null, () => client.api.passports.list({ creator: creator!, limit: 100 }), quiet);
   return { passports: data?.data ?? NONE, isLoading, error };
 }
 
@@ -44,27 +44,49 @@ export function usePassport(contract: string, holder: string | null = null) {
   return { passport: data ?? null, isLoading, error, mutate };
 }
 
-export function usePassportHolders(contract: string | null, page = 1) {
+/** Collections that are not indexed, with the name their contract gives. */
+export function useNamedCollections(collections: readonly ApiPassportCollection[]): ApiPassportCollection[] {
   const client = useMedialaneClient();
-  const { data, isLoading, mutate } = useSWR(contract ? ["passport-holders", contract, page] : null, () => client.api.passports.holders(contract!, { page, limit: 50 }), quiet);
-  return { holders: data?.data ?? ([] as ApiPassportHolder[]), meta: data?.meta ?? null, isLoading, mutate };
+  const unknown = collections.filter((collection) => !collection.service).map((collection) => collection.contractAddress);
+  const { data } = useSWR(
+    unknown.length > 0 ? ["collection-names", ...unknown] : null,
+    async () => new Map(await Promise.all(unknown.map(async (address) => [address, (await readPassportCollection(client.provider, address))?.name ?? null] as const))),
+    { ...quiet, keepPreviousData: true },
+  );
+  return collections.map((collection) => ({ ...collection, name: collection.name ?? data?.get(collection.contractAddress) ?? null }));
+}
+
+const HOLDERS = 20;
+
+/** One page of a passport's holders, the newest first. */
+export function usePassportHolders(contract: string, page = 1) {
+  const client = useMedialaneClient();
+  const { data, isLoading } = useSWR(["passport-holders", contract, page], () => client.api.passports.holders(contract, { page, limit: HOLDERS }), quiet);
+  return { holders: data?.data ?? ([] as ApiPassportHolder[]), total: data?.meta?.total ?? null, pages: Math.ceil((data?.meta?.total ?? 0) / HOLDERS), isLoading };
+}
+
+/** How many NFTs of the passport's collections an address holds, from the contract; null until it is known. */
+export function usePassportProgress(contract: string, address: string) {
+  const client = useMedialaneClient();
+  const { data } = useSWR(["passport-progress", contract, address], () => passportProgress(client.provider, contract, address), quiet);
+  return data ?? null;
 }
 
 export interface PassportLive {
-  required: number;
+  goal: number;
   /** In the contract's order. */
-  stamps: string[];
-  /** The stamps the address holds. */
-  held: string[];
+  collections: string[];
+  /** How many NFTs of each collection the address holds. */
+  held: number[];
   hasPassport: boolean;
   complete: boolean;
 }
 
 /** One address's passport as the contract has it now. */
 export async function readPassportLive(provider: MedialaneClient["provider"], contract: string, address: string): Promise<PassportLive> {
-  const { required, stamps } = await readPassport(provider, contract);
-  const [holds, complete] = await Promise.all([passportHeldStamps(provider, [contract, ...stamps], address), passportIsComplete(provider, contract, address)]);
-  return { required, stamps, held: stamps.filter((_, i) => holds[i + 1]), hasPassport: holds[0]!, complete };
+  const { goal, collections } = await readPassport(provider, contract);
+  const [[passports, ...held], complete] = await Promise.all([passportHeld(provider, [contract, ...collections], address), passportIsComplete(provider, contract, address)]);
+  return { goal, collections, held, hasPassport: passports! > 0, complete };
 }
 
 const LIVE_INTERVAL = 10_000;
@@ -88,7 +110,7 @@ export async function completePassportHolders(client: Pick<MedialaneClient, "pro
   for (let page = 1; ; page++) {
     const { data, meta } = await client.api.passports.holders(contract, { page, limit: PAGE });
     candidates.push(...data.map((holder) => holder.address));
-    if (data.length === 0 || page * PAGE >= meta.total) break;
+    if (data.length === 0 || page * PAGE >= (meta?.total ?? 0)) break;
   }
   const unique = [...new Set(candidates)];
   const complete: string[] = [];

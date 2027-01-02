@@ -70,10 +70,10 @@ export const successMessages = {
   }),
   passportReceived: (t: T = plainT): Described => ({
     title: t("The passport is yours"),
-    description: t("Show your code at each event to get its stamp."),
+    description: t("Collect its NFTs and watch it fill up."),
   }),
-  stampAdded: (t: T = plainT): Described => ({
-    title: t("Stamp added"),
+  collectionAdded: (t: T = plainT): Described => ({
+    title: t("Collection added"),
     description: t("It is in everyone's passport now."),
   }),
   participantsPublished: ({ count }: { count: number }, t: T = plainT): Described => ({

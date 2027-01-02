@@ -17,7 +17,7 @@ export function PassportCodeDialog({ address, open, onClose }: { address: string
       <div className="m-auto space-y-5 px-6 pb-20 text-center">
         <div className="space-y-1">
           <h2 className="text-2xl font-bold">{t("My code")}</h2>
-          <p className="text-sm text-muted-foreground">{t("Show it at the event to get your stamp.")}</p>
+          <p className="text-sm text-muted-foreground">{t("Show it at an event to receive its NFT.")}</p>
         </div>
         <AddressQr value={address} size={236} />
         <p className="text-sm">{t("It works for all your passports.")}</p>

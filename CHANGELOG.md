@@ -6,13 +6,13 @@ Needs `@medialane/sdk` 0.267.0 and the new peer `jsqr`.
 
 ### Added
 
-- NFT Passport screens: `PassportCreate`, `PassportsPage`, `PassportManagePage`, `PassportPage`, `HeldPassports` and `FindPassports`, with `PassportCover`, `StampMark`, `StampPage`, `StampList`, `PassportProgress` and `PassportCodeDialog` for apps that lay out their own.
-- The Launchpad lists NFT Passport once its contract is deployed (`passportAvailable`). Apps need `/passports/[contract]` and, for organizers, `/launchpad/passport`, `/launchpad/passport/create` and `/launchpad/passport/[contract]/manage`.
+- NFT Passport screens: `PassportCreate`, `PassportsPage`, `PassportManagePage`, `PassportPage`, `HeldPassports` and `FindPassports`, with `PassportCover`, `PassportCollections`, `PassportProgress` and `PassportCodeDialog` for apps that lay out their own.
+- The Launchpad lists NFT Passport once its contract is deployed (`passportAvailable`). Apps need `/passports/[contract]` and, for creators, `/launchpad/passport`, `/launchpad/passport/create` and `/launchpad/passport/[contract]/manage`.
 - `PASSPORTS_TAB`: a portfolio tab for apps with a `/portfolio/passports` page.
 - `LinkAccount`, `ApproveLink` and `LinkAccountSection`: use a wallet from another Medialane app. The app that holds it shows `ApproveLink` at `/link` with the list of apps that may ask (`otherWalletApps` in the SDK); the other passes `linkFrom` to `ConnectAccount` and `FinishAccount`. Needs the backend's `users/me/wallet/link`.
 - `OnboardingGate`, `createMessages` and, from the new `@medialane/ui/i18n-routes`, `localeRewrites` and `localeRedirects`: what every app with the Media Wallet and several languages had a copy of. `@medialane/ui/i18n-tools` adds `catalogProblems` and `missingTranslations` to check an app's translations.
 - `--ml-page-top`: the space pages leave at the top for a floating header, 5rem unless the app sets it.
-- `StampDoor`, also on the POP event's page: read a person's code with the camera and give them the event's certificate. The app's `Permissions-Policy` must allow the camera.
+- `PopDoor`, also on the POP event's page: read a person's code with the camera and give them the event's certificate. The app's `Permissions-Policy` must allow the camera.
 
 ### Changed
 

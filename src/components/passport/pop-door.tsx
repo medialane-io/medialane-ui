@@ -22,8 +22,8 @@ interface Found {
   reason?: string;
 }
 
-/** At the door: read a person's code, give them the event's stamp, and go on to the next. */
-export function StampDoor({ collection, name, onClose }: { collection: string; name: string; onClose: () => void }) {
+/** At the door: read a person's code, give them the event's certificate, and go on to the next. */
+export function PopDoor({ collection, name, onClose }: { collection: string; name: string; onClose: () => void }) {
   const t = useT();
   const app = useMedialaneApp();
   const tx = useTransaction();
@@ -84,7 +84,7 @@ export function StampDoor({ collection, name, onClose }: { collection: string; n
               <p className="font-mono text-sm">{shortenAddress(found.address, 6)}</p>
               {tx.phase === "success" ? (
                 <>
-                  <p role="status" className="flex items-center gap-2 font-semibold"><Check className="h-5 w-5 text-emerald-600 dark:text-emerald-400" aria-hidden />{t("Stamp given")}</p>
+                  <p role="status" className="flex items-center gap-2 font-semibold"><Check className="h-5 w-5 text-emerald-600 dark:text-emerald-400" aria-hidden />{t("Certificate given")}</p>
                   <ActionButton solid className="w-full" onClick={next}>{t("Next person")}</ActionButton>
                 </>
               ) : found.state === "checking" ? (
@@ -94,14 +94,14 @@ export function StampDoor({ collection, name, onClose }: { collection: string; n
                   {tx.phase === "error" && <p role="alert" className="text-sm text-destructive">{tx.error}</p>}
                   {tx.maybeSent ? null : (
                     <ActionButton solid big className="w-full" disabled={busy} icon={busy ? <Loader2 className="h-4 w-4 animate-spin" /> : undefined} onClick={() => void give(found.address)}>
-                      {busy ? t("Giving the stamp…") : t("Give the stamp")}
+                      {busy ? t("Giving the certificate…") : t("Give the certificate")}
                     </ActionButton>
                   )}
                   {!busy && <Button variant="ghost" className="w-full" onClick={next}>{t("Scan another code")}</Button>}
                 </>
               ) : (
                 <>
-                  <p role="status" className="text-sm">{found.state === "has" ? t("This person already received this stamp.") : found.reason}</p>
+                  <p role="status" className="text-sm">{found.state === "has" ? t("This person already received this certificate.") : found.reason}</p>
                   <ActionButton solid className="w-full" onClick={next}>{t("Scan another code")}</ActionButton>
                 </>
               )}
@@ -109,7 +109,7 @@ export function StampDoor({ collection, name, onClose }: { collection: string; n
           )}
           {unknown && !found && <p role="alert" className="text-sm text-destructive">{t("This is not a passport code.")}</p>}
           <div className="flex items-center justify-between border-t border-border pt-4 text-sm">
-            <span className="text-muted-foreground">{t("Stamps given now")}</span>
+            <span className="text-muted-foreground">{t("Certificates given now")}</span>
             <span className="text-lg font-bold tabular-nums">{given}</span>
           </div>
         </div>

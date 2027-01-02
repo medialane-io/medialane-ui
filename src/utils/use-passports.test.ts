@@ -6,11 +6,11 @@ const [PASSPORT, RIO, SP, ANA] = [1, 2, 3, 4].map(addr) as [string, string, stri
 
 test("what the contract says about one person", async () => {
   const answers: Record<string, string[]> = {
-    [`${PASSPORT}:organizer`]: ["0x9"], [`${PASSPORT}:required`]: ["0x2"], [`${PASSPORT}:stamps`]: ["0x2", RIO, SP],
-    [`${PASSPORT}:balance_of`]: ["0x1", "0x0"], [`${RIO}:balance_of`]: ["0x0", "0x0"], [`${SP}:balance_of`]: ["0x1", "0x0"], [`${PASSPORT}:is_complete`]: ["0x0"],
+    [`${PASSPORT}:creator`]: ["0x9"], [`${PASSPORT}:goal`]: ["0x5"], [`${PASSPORT}:collections`]: ["0x2", RIO, SP],
+    [`${PASSPORT}:balanceOf`]: ["0x1", "0x0"], [`${RIO}:balanceOf`]: ["0x0", "0x0"], [`${SP}:balanceOf`]: ["0x4", "0x0"], [`${PASSPORT}:is_complete`]: ["0x0"],
   };
   const provider = { callContract: async (c: { contractAddress: string; entrypoint: string }) => answers[`${c.contractAddress}:${c.entrypoint}`]! };
-  expect(await readPassportLive(provider as never, PASSPORT, ANA)).toEqual({ required: 2, stamps: [RIO, SP], held: [SP], hasPassport: true, complete: false });
+  expect(await readPassportLive(provider as never, PASSPORT, ANA)).toEqual({ goal: 5, collections: [RIO, SP], held: [0, 4], hasPassport: true, complete: false });
 });
 
 test("the complete list reads every page and keeps only who the contract confirms", async () => {
@@ -21,8 +21,7 @@ test("the complete list reads every page and keeps only who the contract confirm
       passports: {
         holders: async (_: string, { page, limit }: { page: number; limit: number }) => {
           pages.push(page);
-          // The index believes everybody is complete.
-          return { data: people.slice((page - 1) * limit, page * limit).map((address) => ({ address, tokenId: "1", held: 2, complete: true })), meta: { page, limit, total: people.length, complete: people.length } };
+          return { data: people.slice((page - 1) * limit, page * limit).map((address) => ({ address, tokenId: "1" })), meta: { page, limit, total: people.length } };
         },
       },
     },

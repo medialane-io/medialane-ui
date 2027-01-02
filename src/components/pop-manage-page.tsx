@@ -11,7 +11,7 @@ import { normalizeAddress } from "@medialane/sdk";
 import { buildPopAllowlist, popClaimLinks, popClaimLinksCsv, type PopClaimLink } from "@medialane/sdk/starknet";
 import { Award, AlertCircle, CheckCircle2, Download, Loader2, QrCode, Send, Users } from "lucide-react";
 import { Button } from "./button.js";
-import { StampDoor } from "./passport/stamp-door.js";
+import { PopDoor } from "./passport/pop-door.js";
 import Link from "./link.js";
 import { useMedialaneApp } from "./medialane-app.js";
 import { FadeIn } from "./motion-primitives.js";
@@ -221,13 +221,13 @@ export function PopManagePage({ contract }: { contract: string }) {
 
           <FadeIn delay={0.14}>
             <Section title={t("At the door")} icon={<QrCode className="h-4 w-4" />}>
-              <p className="text-xs text-muted-foreground">{t("Scan each person's code to give them this certificate. It is also a stamp in any passport with this event.")}</p>
+              <p className="text-xs text-muted-foreground">{t("Scan each person's code to give them this certificate.")}</p>
               <Button size="sm" variant="soft" className="w-full" onClick={() => setAtDoor(true)}>
                 <QrCode className="h-3.5 w-3.5 mr-1.5" />
                 {t("Scan codes")}
               </Button>
             </Section>
-            {atDoor && <StampDoor collection={contract} name={collection.name ?? t("Event")} onClose={() => setAtDoor(false)} />}
+            {atDoor && <PopDoor collection={contract} name={collection.name ?? t("Event")} onClose={() => setAtDoor(false)} />}
           </FadeIn>
 
           <FadeIn delay={0.16}>

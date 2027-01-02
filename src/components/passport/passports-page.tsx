@@ -13,10 +13,10 @@ import { PageHeader } from "../page-header.js";
 import { SignInPrompt } from "../sign-in-prompt.js";
 import { Skeleton } from "../skeleton.js";
 import { PassportCover } from "./passport-cover.js";
-import { PassportProgress } from "./passport-stamps.js";
+import { PassportProgress } from "./passport-collections.js";
 import { useDebouncedValue } from "../../utils/use-debounced-value.js";
 import { passportAvailable } from "../../utils/passport-available.js";
-import { useFindPassports, useHeldPassports, useOrganizedPassports } from "../../utils/use-passports.js";
+import { useCreatedPassports, useFindPassports, useHeldPassports, usePassportProgress } from "../../utils/use-passports.js";
 import { useT } from "../../i18n/provider.js";
 
 const GRID = "grid grid-cols-2 gap-x-4 gap-y-7 sm:grid-cols-3 lg:grid-cols-4";
@@ -35,6 +35,11 @@ function PassportLink({ passport }: { passport: ApiPassport }) {
   );
 }
 
+function HeldProgress({ passport, address }: { passport: ApiPassport; address: string }) {
+  const held = usePassportProgress(passport.contractAddress, address);
+  return held === null ? null : <PassportProgress held={held} goal={passport.goal} complete={held >= passport.goal} />;
+}
+
 /** The passports a person has, each with their progress. */
 export function HeldPassports({ address }: { address: string }) {
   const t = useT();
@@ -47,14 +52,14 @@ export function HeldPassports({ address }: { address: string }) {
       onRetry={() => void mutate()}
       skeletonNode={<GridSkeleton />}
       emptyTitle={t("No passports yet")}
-      emptyDescription={t("Open an organizer's link to get a passport.")}
+      emptyDescription={t("Open a passport's link to get it.")}
       emptyIcon={<BookMarked />}
     >
     <ul className={GRID}>
       {passports.map((passport) => (
         <li key={passport.contractAddress} className="space-y-3">
           <PassportLink passport={passport} />
-          <PassportProgress stamps={passport.stamps} held={passport.held ?? []} required={passport.required} />
+          <HeldProgress passport={passport} address={address} />
         </li>
       ))}
     </ul>
@@ -84,14 +89,14 @@ export function FindPassports() {
         onRetry={() => void mutate()}
         skeletonNode={<GridSkeleton />}
         emptyTitle={t("No passport found")}
-        emptyDescription={t("Check the name, or open the organizer's link.")}
+        emptyDescription={t("Check the name, or open the passport's link.")}
         emptyIcon={<BookMarked />}
       >
         <ul className={GRID}>
           {passports.map((passport) => (
             <li key={passport.contractAddress} className="space-y-3">
               <PassportLink passport={passport} />
-              <p className="text-sm text-muted-foreground">{t.plural("{count} stamp", "{count} stamps", passport.stamps.length)}</p>
+              <p className="text-sm text-muted-foreground">{t.plural("{count} collection", "{count} collections", passport.collections.length)}</p>
             </li>
           ))}
         </ul>
@@ -100,18 +105,18 @@ export function FindPassports() {
   );
 }
 
-/** The organizer's passports on the Launchpad. */
+/** The passports a person created, on the Launchpad. */
 export function PassportsPage() {
   const t = useT();
   const { walletAddress, walletLoading } = useMedialaneApp();
-  const { passports, isLoading } = useOrganizedPassports(walletAddress);
+  const { passports, isLoading } = useCreatedPassports(walletAddress);
   const create = passportAvailable() && (
     <Button asChild size="sm"><Link href="/launchpad/passport/create"><Plus className="mr-1.5 h-3.5 w-3.5" />{t("Create a passport")}</Link></Button>
   );
 
   return (
     <PageContainer variant="narrow" className="space-y-8">
-      <PageHeader icon={<BookMarked />} title={t("NFT Passport")} subtitle={t("Connect your events and give people a reason to come to the next one.")} action={create || undefined} />
+      <PageHeader icon={<BookMarked />} title={t("NFT Passport")} subtitle={t("Bring any NFT collections together and set a goal to reach.")} action={create || undefined} />
       {!walletAddress ? (
         walletLoading ? <GridSkeleton /> : <SignInPrompt icon={<BookMarked className="h-10 w-10 text-muted-foreground/20" />} title={t("Sign in to see the passports you created")} />
       ) : isLoading ? (

@@ -223,7 +223,7 @@ export function PortfolioAssetEntry({ token, holder, origin, actions }: Portfoli
       )}
       {passport && (
         <ActionButton small asChild>
-          <Link href={passportHref(token.contractAddress)}>{t("See stamps")}</Link>
+          <Link href={passportHref(token.contractAddress)}>{t("See the passport")}</Link>
         </ActionButton>
       )}
       {canRemove && (

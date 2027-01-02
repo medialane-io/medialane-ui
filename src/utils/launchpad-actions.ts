@@ -30,7 +30,7 @@ export function popEventIntent(
 
 export function passportIntent(
   client: IntentClient,
-  p: { owner: string; name: string; symbol: string; baseUri: string; stamps: string[]; required: number },
+  p: { owner: string; name: string; symbol: string; baseUri: string; collections: string[]; goal: number },
 ): Promise<ApiIntentCreated> {
   return client.createIntent("create-collection", { ...p, service: "nft-passport" });
 }

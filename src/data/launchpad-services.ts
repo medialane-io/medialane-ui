@@ -170,9 +170,9 @@ export const LAUNCHPAD_SERVICE_DEFINITIONS: ServiceDefinition[] = [
   {
     key: "nft-passport",
     cta: msg("Create"),
-    blurb: msg("Connect your events in a passport that people fill with a stamp from each one."),
+    blurb: msg("Bring any NFT collections together in a passport, with a goal to reach."),
     title: msg("NFT Passport"),
-    example: msg("A tour where fans collect a stamp at every show"),
+    example: msg("Collect 3 to unlock exclusive content"),
     icon: BookMarked,
     status: passportAvailable() ? "live" : "building",
     group: "membership",

@@ -75,7 +75,7 @@ const ASIDES = {
       { icon: Award, title: msg("Stays with its holder"), desc: msg("Passports can't be sold or sent.") },
       { icon: Users, title: msg("See who completes it"), desc: msg("Use the list for a drop, a club or a gift.") },
     ],
-    steps: [msg("Choose your events"), msg("Share the passport"), msg("Stamp people at the door")],
+    steps: [msg("Choose the collections"), msg("Set the goal"), msg("Share the passport")],
   },
   coin: {
     included: [

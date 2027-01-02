@@ -429,9 +429,8 @@ export { PassportManagePage } from "./components/passport/passport-manage-page.j
 export { PassportsPage, HeldPassports, FindPassports } from "./components/passport/passports-page.js";
 export { PassportCodeDialog } from "./components/passport/passport-code.js";
 export { PassportCover, type PassportCoverProps } from "./components/passport/passport-cover.js";
-export { PassportProgress, StampList, StampPage, type PassportProgressProps } from "./components/passport/passport-stamps.js";
-export { StampMark, type StampMarkProps } from "./components/passport/stamp-mark.js";
-export { StampDoor } from "./components/passport/stamp-door.js";
+export { PassportCollections, PassportProgress, type PassportProgressProps } from "./components/passport/passport-collections.js";
+export { PopDoor } from "./components/passport/pop-door.js";
 export { CommentsSection } from "./components/comments-section.js";
 export type { CommentsSectionProps } from "./components/comments-section.js";
 export type { PopBurnButtonProps } from "./components/pop-burn-button.js";
@@ -612,7 +611,7 @@ export { RecoveryKeyRestore, type RecoveryKeyRestoreProps } from "./components/w
 export { ExportKeySection, type ExportKeySectionProps } from "./components/wallet/export-key-section.js";
 export { useDrops, useMyDrops, useDrop, useDropMints, useDropFee, useDropFile, useDropChain } from "./utils/use-drops.js";
 export type { DropChainState } from "./utils/use-drops.js";
-export { useHeldPassports, useOrganizedPassports, usePassport, usePassportHolders, usePassportLive, type PassportLive } from "./utils/use-passports.js";
+export { useHeldPassports, useCreatedPassports, usePassport, usePassportHolders, usePassportLive, type PassportLive } from "./utils/use-passports.js";
 export { passportAvailable } from "./utils/passport-available.js";
 export { usePopCollections, useMyPopEvents, usePopClaimStatus } from "./utils/use-pop.js";
 export { usePlatformStats } from "./utils/use-platform-stats.js";
