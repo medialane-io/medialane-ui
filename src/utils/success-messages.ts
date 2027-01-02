@@ -68,6 +68,14 @@ export const successMessages = {
     title: t("Certificate issued"),
     description: t("The certificate is recorded onchain in the participant's wallet."),
   }),
+  passportReceived: (t: T = plainT): Described => ({
+    title: t("The passport is yours"),
+    description: t("Show your code at each event to get its stamp."),
+  }),
+  stampAdded: (t: T = plainT): Described => ({
+    title: t("Stamp added"),
+    description: t("It is in everyone's passport now."),
+  }),
   participantsPublished: ({ count }: { count: number }, t: T = plainT): Described => ({
     title: t("Participants published"),
     description: t.plural(

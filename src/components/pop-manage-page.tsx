@@ -9,8 +9,9 @@ import { Input } from "./input.js";
 import { useState } from "react";
 import { normalizeAddress } from "@medialane/sdk";
 import { buildPopAllowlist, popClaimLinks, popClaimLinksCsv, type PopClaimLink } from "@medialane/sdk/starknet";
-import { Award, AlertCircle, CheckCircle2, Download, Loader2, Send, Users } from "lucide-react";
+import { Award, AlertCircle, CheckCircle2, Download, Loader2, QrCode, Send, Users } from "lucide-react";
 import { Button } from "./button.js";
+import { StampDoor } from "./passport/stamp-door.js";
 import Link from "./link.js";
 import { useMedialaneApp } from "./medialane-app.js";
 import { FadeIn } from "./motion-primitives.js";
@@ -145,6 +146,7 @@ export function PopManagePage({ contract }: { contract: string }) {
   const { collection, isLoading } = useCollection(contract);
   const tx = useTransaction();
   const [done, setDone] = useState({ title: "", description: "" });
+  const [atDoor, setAtDoor] = useState(false);
   const [links, setLinks] = useState<PopClaimLink[] | null>(null);
   const isSubmitting = tx.phase === "preparing" || tx.phase === "submitting" || tx.phase === "confirming";
 
@@ -215,6 +217,17 @@ export function PopManagePage({ contract }: { contract: string }) {
 
           <FadeIn delay={0.12}>
             <AllowlistSection onPublish={publish} isSubmitting={isSubmitting} links={links} />
+          </FadeIn>
+
+          <FadeIn delay={0.14}>
+            <Section title={t("At the door")} icon={<QrCode className="h-4 w-4" />}>
+              <p className="text-xs text-muted-foreground">{t("Scan each person's code to give them this certificate. It is also a stamp in any passport with this event.")}</p>
+              <Button size="sm" variant="soft" className="w-full" onClick={() => setAtDoor(true)}>
+                <QrCode className="h-3.5 w-3.5 mr-1.5" />
+                {t("Scan codes")}
+              </Button>
+            </Section>
+            {atDoor && <StampDoor collection={contract} name={collection.name ?? t("Event")} onClose={() => setAtDoor(false)} />}
           </FadeIn>
 
           <FadeIn delay={0.16}>

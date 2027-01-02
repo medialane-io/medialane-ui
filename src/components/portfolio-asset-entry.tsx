@@ -2,7 +2,7 @@
 
 import type { ReactNode } from "react";
 import type { ApiToken, Chain } from "@medialane/sdk";
-import { assetHref as buildAssetHref, collectionHref as buildCollectionHref } from "@medialane/sdk";
+import { assetHref as buildAssetHref, collectionHref as buildCollectionHref, passportHref } from "@medialane/sdk";
 import type { AssetFamily, AssetOrigin } from "@medialane/sdk/starknet";
 import { Archive, ArrowRightLeft, ArrowUpRight, GitBranch, Tag, XCircle } from "lucide-react";
 import Link from "./link.js";
@@ -36,7 +36,7 @@ import { formatDisplayPrice } from "../utils/format.js";
 import { useCollectionProfile } from "../utils/use-profiles.js";
 import { useGatedContent } from "../utils/use-gated-content.js";
 import { isSameAddress } from "../utils/same-address.js";
-import { certificateLabel, isRemixable, isSoulbound, tokenKind } from "../utils/token-kind.js";
+import { ASSET_KIND_LABEL, certificateLabel, isRemixable, isSoulbound, tokenKind } from "../utils/token-kind.js";
 import { readLicense, type License } from "../utils/license.js";
 import { tokenSale } from "../utils/orders.js";
 import { useImageUrl } from "../utils/use-image-url.js";
@@ -49,6 +49,7 @@ const BY: Record<Exclude<AssetFamily, "external">, string> = {
   "ip-nft": msg("Created by"),
   edition: msg("Created by"),
   pop: msg("Issued by"),
+  passport: msg("Created by"),
   drop: msg("Released by"),
   ticket: msg("Organized by"),
   membership: msg("Organized by"),
@@ -109,6 +110,9 @@ export function PortfolioAssetEntry({ token, holder, origin, actions }: Portfoli
   const archived = !!token.isArchived;
   const family = origin?.family ?? null;
   const pop = family === "pop" || (!family && tokenKind(token) === "pop");
+  const passport = family === "passport" || (!family && tokenKind(token) === "passport");
+  /** Both are laid out as a certificate. */
+  const credential = pop || passport;
   const ticket = family === "ticket";
   const soulbound = origin?.soulbound ?? isSoulbound(token);
   const own = isSameAddress(origin?.creator, holder);
@@ -127,7 +131,9 @@ export function PortfolioAssetEntry({ token, holder, origin, actions }: Portfoli
 
   const ipType = IP_TYPE_CONFIG.find((c) => c.label === token.metadata?.ipType || c.apiValue === token.metadata?.ipType);
   const certificateKind = pop ? certificateLabel(token.service, token.metadata?.ipType) : null;
-  const type = pop
+  const type = passport
+    ? t(ASSET_KIND_LABEL.passport)
+    : pop
     ? certificateKind && t(certificateKind)
     : family && KIND[family]
       ? t(KIND[family]!)
@@ -174,7 +180,7 @@ export function PortfolioAssetEntry({ token, holder, origin, actions }: Portfoli
   const canRemix = owner && isRemixable(tokenKind(token), family);
   const canArchive = tradable && !!actions?.archive && token.standard === "ERC721";
   const canRemove = owner && pop;
-  const hasButtons = !!sale || canSell || tradable || canRemix || canArchive || canRemove;
+  const hasButtons = !!sale || canSell || tradable || canRemix || canArchive || canRemove || (owner && passport);
 
   const ownerActions = owner && (sale?.price.formatted || hasButtons) && (
     <div className="grid grid-cols-2 items-center gap-2 sm:flex sm:flex-wrap sm:justify-end">
@@ -215,6 +221,11 @@ export function PortfolioAssetEntry({ token, holder, origin, actions }: Portfoli
           {t("Archive")}
         </ActionButton>
       )}
+      {passport && (
+        <ActionButton small asChild>
+          <Link href={passportHref(token.contractAddress)}>{t("See stamps")}</Link>
+        </ActionButton>
+      )}
       {canRemove && (
         <div className="col-span-2 flex justify-end">
           <PopBurnButton collectionAddress={token.contractAddress} tokenId={token.tokenId} />
@@ -235,7 +246,7 @@ export function PortfolioAssetEntry({ token, holder, origin, actions }: Portfoli
   const more = <MoreDetails href={href} count={details.length - DETAILS_SHOWN} />;
   const bound = soulbound && !archived;
 
-  if (pop) {
+  if (credential) {
     const signatures = [by, made].filter((row): row is Row => !!row);
     return <CertificateLayout {...common} kind={type} serial={t("No. {id}", { id: token.tokenId })} collection={collection} signatures={signatures} extras={extras} more={more} bound={bound} />;
   }

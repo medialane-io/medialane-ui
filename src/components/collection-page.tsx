@@ -222,7 +222,8 @@ export function CollectionPage({ contract, slots }: CollectionPageProps) {
   const isOwner = !!collection?.owner && !!walletAddress && isSameAddress(collection.owner, walletAddress);
   const mintHref = isOwner && collection ? MINT_HREFS[getService(collection.service)?.id ?? ""]?.(contract) ?? null : null;
   // Every certificate in a collection is alike: its page shows the certificate itself and who has received it, with no market.
-  const certificate = !!collection && detectAssetKind(collection.service, collection.standard) === "pop";
+  const kind = collection ? detectAssetKind(collection.service, collection.standard) : null;
+  const certificate = kind === "pop" || kind === "passport";
   // A certificate collection opens on its overview; other collections on their assets.
   const activeTab = chosenTab ?? (certificate ? "overview" : "assets");
   const { ServiceAction } = slots;

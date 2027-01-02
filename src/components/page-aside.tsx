@@ -70,6 +70,13 @@ const ASIDES = {
     ],
     steps: [msg("Add your event details"), msg("Publish your participant list"), msg("Share the claim links")],
   },
+  passport: {
+    included: [
+      { icon: Award, title: msg("Stays with its holder"), desc: msg("Passports can't be sold or sent.") },
+      { icon: Users, title: msg("See who completes it"), desc: msg("Use the list for a drop, a club or a gift.") },
+    ],
+    steps: [msg("Choose your events"), msg("Share the passport"), msg("Stamp people at the door")],
+  },
   coin: {
     included: [
       { icon: ShieldCheck, title: msg("Fixed supply forever"), desc: msg("No more can ever be created.") },

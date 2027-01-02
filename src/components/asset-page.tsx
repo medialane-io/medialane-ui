@@ -86,6 +86,7 @@ const KINDS: Record<AssetKind, KindConfig> = {
   ticket: { namePrefix: "Ticket", market: true, Panel: TicketPanel },
   membership: { namePrefix: "Membership", market: true, Panel: MembershipPanel },
   pop: { namePrefix: "Certificate", market: false },
+  passport: { namePrefix: "Passport", market: false },
 };
 
 const PUBLICATION_TYPES = new Set(["publications", "posts"]);

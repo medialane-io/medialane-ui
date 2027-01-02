@@ -1,5 +1,20 @@
 # Changelog
 
+## [0.487.0] — 2027-01-02
+
+Needs `@medialane/sdk` 0.267.0 and the new peer `jsqr`.
+
+### Added
+
+- NFT Passport screens: `PassportCreate`, `PassportsPage`, `PassportManagePage`, `PassportPage` and `HeldPassports`, with `PassportCover`, `StampMark`, `StampPage`, `StampList`, `PassportProgress` and `PassportCodeDialog` for apps that lay out their own.
+- The Launchpad lists NFT Passport once its contract is deployed (`passportAvailable`). Apps need `/passports/[contract]` and, for organizers, `/launchpad/passport`, `/launchpad/passport/create` and `/launchpad/passport/[contract]/manage`.
+- `PASSPORTS_TAB`: a portfolio tab for apps with a `/portfolio/passports` page.
+- `StampDoor`, also on the POP event's page: read a person's code with the camera and give them the event's certificate. The app's `Permissions-Policy` must allow the camera.
+
+### Changed
+
+- Passports are soulbound everywhere, so they have no market, transfer or remix.
+
 ## [0.486.0] — 2026-12-31
 
 ### Added

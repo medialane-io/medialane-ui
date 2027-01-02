@@ -1,0 +1,97 @@
+"use client";
+
+import { BookMarked, Plus, Settings } from "lucide-react";
+import { passportHref, type ApiPassport } from "@medialane/sdk";
+import { Button } from "../button.js";
+import { EmptyOrError } from "../empty-or-error.js";
+import Link from "../link.js";
+import { useMedialaneApp } from "../medialane-app.js";
+import { PageContainer } from "../page-container.js";
+import { PageHeader } from "../page-header.js";
+import { SignInPrompt } from "../sign-in-prompt.js";
+import { Skeleton } from "../skeleton.js";
+import { PassportCover } from "./passport-cover.js";
+import { PassportProgress } from "./passport-stamps.js";
+import { passportAvailable } from "../../utils/passport-available.js";
+import { useHeldPassports, useOrganizedPassports } from "../../utils/use-passports.js";
+import { useT } from "../../i18n/provider.js";
+
+const GRID = "grid grid-cols-2 gap-x-4 gap-y-7 sm:grid-cols-3 lg:grid-cols-4";
+
+function GridSkeleton() {
+  return <div className={GRID}>{Array.from({ length: 4 }, (_, i) => <Skeleton key={i} className="aspect-[5/7] rounded-2xl" />)}</div>;
+}
+
+function PassportLink({ passport }: { passport: ApiPassport }) {
+  const t = useT();
+  const name = passport.name || t("Passport");
+  return (
+    <Link href={passportHref(passport.contractAddress)} aria-label={name} className="block rounded-2xl transition-transform focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring active:scale-[.98]">
+      <PassportCover image={passport.image} name={name} />
+    </Link>
+  );
+}
+
+/** The passports a person has, each with their progress. */
+export function HeldPassports({ address }: { address: string }) {
+  const t = useT();
+  const { passports, isLoading, error, mutate } = useHeldPassports(address);
+  return (
+    <EmptyOrError
+      isLoading={isLoading}
+      isEmpty={passports.length === 0}
+      error={error}
+      onRetry={() => void mutate()}
+      skeletonNode={<GridSkeleton />}
+      emptyTitle={t("No passports yet")}
+      emptyDescription={t("Open an organizer's link to get a passport.")}
+      emptyIcon={<BookMarked />}
+    >
+    <ul className={GRID}>
+      {passports.map((passport) => (
+        <li key={passport.contractAddress} className="space-y-3">
+          <PassportLink passport={passport} />
+          <PassportProgress stamps={passport.stamps} held={passport.held ?? []} required={passport.required} />
+        </li>
+      ))}
+    </ul>
+    </EmptyOrError>
+  );
+}
+
+/** The organizer's passports on the Launchpad. */
+export function PassportsPage() {
+  const t = useT();
+  const { walletAddress, walletLoading } = useMedialaneApp();
+  const { passports, isLoading } = useOrganizedPassports(walletAddress);
+  const create = passportAvailable() && (
+    <Button asChild size="sm"><Link href="/launchpad/passport/create"><Plus className="mr-1.5 h-3.5 w-3.5" />{t("Create a passport")}</Link></Button>
+  );
+
+  return (
+    <PageContainer variant="narrow" className="space-y-8">
+      <PageHeader icon={<BookMarked />} title={t("NFT Passport")} subtitle={t("Connect your events and give people a reason to come to the next one.")} action={create || undefined} />
+      {!walletAddress ? (
+        walletLoading ? <GridSkeleton /> : <SignInPrompt icon={<BookMarked className="h-10 w-10 text-muted-foreground/20" />} title={t("Sign in to see the passports you created")} />
+      ) : isLoading ? (
+        <GridSkeleton />
+      ) : passports.length === 0 ? (
+        <div className="panel space-y-3 p-12 text-center">
+          <p className="text-sm text-muted-foreground">{passportAvailable() ? t("You have not created a passport yet.") : t("Passports are not open yet.")}</p>
+        </div>
+      ) : (
+        <ul className={GRID}>
+          {passports.map((passport) => (
+            <li key={passport.contractAddress} className="space-y-3">
+              <PassportLink passport={passport} />
+              <div className="flex items-center justify-between gap-2">
+                <p className="text-xs text-muted-foreground">{t.plural("{count} person", "{count} people", passport.holders)}</p>
+                <Button asChild variant="soft" size="sm"><Link href={`/launchpad/passport/${passport.contractAddress}/manage`}><Settings className="mr-1 h-3.5 w-3.5" />{t("Manage")}</Link></Button>
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
+    </PageContainer>
+  );
+}

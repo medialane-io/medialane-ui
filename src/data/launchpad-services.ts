@@ -5,9 +5,10 @@ import {
   Ticket, Users, Handshake,
   Coins, TrendingUp,
   AtSign, FolderInput, Link2,
-  LayoutGrid, Boxes, EyeOff,
+  LayoutGrid, Boxes, EyeOff, BookMarked,
 } from "lucide-react";
 import { msg } from "../i18n/translate.js";
+import { passportAvailable } from "../utils/passport-available.js";
 
 export type ServiceStatus = "live" | "building" | "soon";
 
@@ -164,6 +165,16 @@ export const LAUNCHPAD_SERVICE_DEFINITIONS: ServiceDefinition[] = [
     example: msg("Hackathon attendance"),
     icon: Award,
     status: "live",
+    group: "membership",
+  },
+  {
+    key: "nft-passport",
+    cta: msg("Create"),
+    blurb: msg("Connect your events in a passport that people fill with a stamp from each one."),
+    title: msg("NFT Passport"),
+    example: msg("A tour where fans collect a stamp at every show"),
+    icon: BookMarked,
+    status: passportAvailable() ? "live" : "building",
     group: "membership",
   },
   {
