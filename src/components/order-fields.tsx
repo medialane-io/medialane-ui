@@ -30,7 +30,7 @@ export function OrderFields({ form, durationOptions, busy, priceLabel, quantity 
                 type="number"
                 step="any"
                 placeholder="0.00"
-                className="h-14 rounded-xl text-2xl font-semibold tabular-nums md:text-2xl placeholder:text-muted-foreground/40"
+                className="h-[72px] text-4xl font-semibold tabular-nums placeholder:font-semibold placeholder:text-muted-foreground/50"
                 disabled={busy}
                 {...field}
               />
@@ -61,7 +61,7 @@ export function OrderFields({ form, durationOptions, busy, priceLabel, quantity 
             <FormItem>
               <div className="flex items-center justify-between">
                 <FormLabel>{t("Quantity")}</FormLabel>
-                {quantity.owned != null && <span className="text-xs text-muted-foreground">{t("You own {owned}", { owned: quantity.owned })}</span>}
+                {quantity.owned != null && <span className="text-sm font-medium text-foreground">{t("{owned} owned", { owned: quantity.owned })}</span>}
               </div>
               <FormControl>
                 <Input type="number" min="1" step="1" placeholder="1" disabled={busy} {...field} />

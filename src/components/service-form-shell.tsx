@@ -20,21 +20,21 @@ export interface ServiceFormShellProps {
 }
 
 export function ServiceFormShell({ icon, title, subtitle, headerAccessory, backSlot, aside, aboveForm, children }: ServiceFormShellProps) {
-  const header = <PageHeader back={backSlot} icon={icon} title={title} subtitle={subtitle}>{headerAccessory}</PageHeader>;
+  const header = <PageHeader large back={backSlot} icon={icon} title={title} subtitle={subtitle}>{headerAccessory}</PageHeader>;
 
   return (
-    <PageContainer variant="narrow" className={aside ? "pb-20" : "max-w-3xl pb-20"}>
+    <PageContainer variant="narrow" className={aside ? "pb-20 [--field-h:3.5rem]" : "max-w-3xl pb-20 [--field-h:3.5rem]"}>
       {aside ? (
-        <div className="grid gap-4 lg:grid-cols-12 lg:items-start">
-          <div className="space-y-8 lg:col-span-8">
+        <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_310px] lg:items-start lg:gap-12">
+          <div className="min-w-0 space-y-10">
             {header}
             {aboveForm}
             {children}
           </div>
-          <div className="space-y-4 lg:col-span-4">{aside}</div>
+          <div className="min-w-0 space-y-4">{aside}</div>
         </div>
       ) : (
-        <div className="space-y-8">
+        <div className="space-y-10">
           {header}
           {children}
         </div>

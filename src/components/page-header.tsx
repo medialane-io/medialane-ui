@@ -10,18 +10,20 @@ export interface PageHeaderProps {
   back?: ReactNode;
   action?: ReactNode;
   children?: ReactNode;
+  /** The larger header of a form page. */
+  large?: boolean;
   className?: string;
 }
 
-export function PageHeader({ title, subtitle, icon, back, action, children, className }: PageHeaderProps) {
+export function PageHeader({ title, subtitle, icon, back, action, children, large, className }: PageHeaderProps) {
   return (
-    <header className={cn("space-y-3", className)}>
+    <header className={cn(large ? "space-y-5" : "space-y-3", className)}>
       {back}
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="flex min-w-0 items-center gap-3">
-          {icon && <IconTile>{icon}</IconTile>}
+          {icon && <IconTile className={large ? "h-12 w-12" : undefined}>{icon}</IconTile>}
           <div className="min-w-0 space-y-1">
-            <h1 className="text-3xl font-bold tracking-tight">{title}</h1>
+            <h1 className={cn("font-bold tracking-tight", large ? "text-3xl sm:text-5xl" : "text-3xl")}>{title}</h1>
             {subtitle && <p className="max-w-xl text-muted-foreground">{subtitle}</p>}
           </div>
         </div>

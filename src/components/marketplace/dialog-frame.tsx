@@ -19,7 +19,7 @@ interface MarketplaceDialogProps {
 export function MarketplaceDialog({ open, busy, onOpenChange, title, description, children }: MarketplaceDialogProps) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent hideClose={busy} className="sm:max-w-md p-0 overflow-hidden gap-0 rounded-2xl flex flex-col">
+      <DialogContent hideClose={busy} className="flex flex-col gap-0 overflow-x-hidden rounded-3xl p-0 sm:max-w-[500px] [&>*]:shrink-0">
         <DialogTitle className="sr-only">{title}</DialogTitle>
         <DialogDescription className="sr-only">{description}</DialogDescription>
         {children}
@@ -41,8 +41,8 @@ export function DialogErrorAlert({ error }: { error: string | null }) {
 export function DialogNote({ children }: { children: React.ReactNode }) {
   return (
     <div className="flex items-start justify-center gap-1.5">
-      <ShieldCheck className="h-3 w-3 text-muted-foreground shrink-0 mt-0.5" />
-      <p className="text-2xs text-center text-muted-foreground">{children}</p>
+      <ShieldCheck className="h-4 w-4 text-muted-foreground shrink-0 mt-0.5" />
+      <p className="text-sm text-center text-muted-foreground">{children}</p>
     </div>
   );
 }

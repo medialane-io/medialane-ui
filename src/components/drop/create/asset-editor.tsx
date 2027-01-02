@@ -46,9 +46,9 @@ export function AssetEditor({ draft, index, onIndex, onChange, onRemove, errors,
 
   return (
     <Dialog open onOpenChange={(next) => { if (!next) onClose(); }}>
-      <DialogContent className="max-h-[90dvh] gap-5 overflow-y-auto">
+      <DialogContent className="gap-7 rounded-3xl [--field-h:3.5rem]">
         <div className="flex items-center justify-between gap-3 pr-8">
-          <DialogTitle className="text-lg font-semibold">{t("NFT")}</DialogTitle>
+          <DialogTitle className="text-xl font-semibold">{t("NFT")}</DialogTitle>
           <span className="text-sm text-muted-foreground">{t("{index} of {count}", { index: index + 1, count })}</span>
         </div>
         <DialogDescription className="sr-only">{t("Edit the image and details.")}</DialogDescription>
@@ -102,7 +102,7 @@ export function AssetEditor({ draft, index, onIndex, onChange, onRemove, errors,
         </Field>
 
         <div className="space-y-2">
-          <p className="text-sm font-medium">{t("Details")}</p>
+          <p className="text-base font-semibold">{t("Details")}</p>
           {asset.traits.map((trait, i) => (
             <div key={i} className="flex items-center gap-2">
               <Input aria-label={t("Detail name {n}", { n: i + 1 })} placeholder={t("Detail")} value={trait.key}

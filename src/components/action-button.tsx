@@ -37,9 +37,9 @@ export function ActionButton({
         solid
           ? "bg-primary text-primary-foreground hover:bg-primary/90"
           : ring
-            ? "btn-ring text-foreground"
+            ? cn("btn-ring text-foreground", big && "btn-ring-big")
             : "bg-muted text-foreground hover:bg-muted/70",
-        big ? "h-[54px] px-5 text-base" : small ? "h-10 px-3 text-sm" : "h-[46px] px-5 text-sm",
+        big ? "h-[60px] rounded-2xl px-5 text-base" : small ? "h-10 px-3 text-sm" : "h-[46px] px-5 text-sm",
         className,
       )}
     >

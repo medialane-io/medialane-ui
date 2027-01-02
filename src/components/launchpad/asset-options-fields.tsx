@@ -9,7 +9,7 @@ import type { IPType } from "../../data/ip.js";
 import { useT } from "../../i18n/provider.js";
 import { CollapsibleSection } from "../collapsible-section.js";
 import { FormControl, FormField, FormItem, FormLabel, FormMessage } from "../form.js";
-import { IPTypeFields, type MetadataField } from "../ip-type-fields.js";
+import { IPTypeDetails, IPTypeLinks, type MetadataField } from "../ip-type-fields.js";
 import { IpTypeOptions } from "../ip-type-options.js";
 import { LicenseFields, RoyaltyInput } from "../license-fields.js";
 import { useMedialaneApp } from "../medialane-app.js";
@@ -21,13 +21,11 @@ interface AssetOptions {
   ipType: IPType;
 }
 
-/** The two closed sections of a new NFT: its license terms, and details for its content type. */
-export function AssetOptionsFields({ onMetadataFieldsChange }: { onMetadataFieldsChange: (fields: MetadataField[]) => void }) {
+/** What the NFT is, with the links or document that type carries. */
+export function ContentTypeField({ onMetadataFieldsChange }: { onMetadataFieldsChange: (fields: MetadataField[]) => void }) {
   const t = useT();
   const app = useMedialaneApp();
   const { control, watch } = useFormContext<AssetOptions>();
-  const [licenseOpen, setLicenseOpen] = useState(false);
-  const [detailsOpen, setDetailsOpen] = useState(false);
 
   const uploadDocument = async (file: File) => {
     await app.ensureSignedIn?.();
@@ -35,8 +33,31 @@ export function AssetOptionsFields({ onMetadataFieldsChange }: { onMetadataField
   };
 
   return (
-    <>
-      <CollapsibleSection open={licenseOpen} onOpenChange={setLicenseOpen} icon={<ShieldCheck className="h-4 w-4 text-primary" />} label={t("License terms")}>
+    <div className="space-y-5">
+      <FormField control={control} name="ipType" render={({ field }) => (
+        <FormItem>
+          <FormLabel>{t("Content type")}</FormLabel>
+          <Select onValueChange={field.onChange} value={field.value}>
+            <FormControl><SelectTrigger><SelectValue /></SelectTrigger></FormControl>
+            <IpTypeOptions />
+          </Select>
+        </FormItem>
+      )} />
+      <IPTypeLinks ipType={watch("ipType")} onChange={onMetadataFieldsChange} uploadDocument={uploadDocument} />
+    </div>
+  );
+}
+
+/** The two closed sections of a new NFT: its license terms, and details for its content type. */
+export function AssetOptionsFields({ onMetadataFieldsChange }: { onMetadataFieldsChange: (fields: MetadataField[]) => void }) {
+  const t = useT();
+  const { control, watch } = useFormContext<AssetOptions>();
+  const [licenseOpen, setLicenseOpen] = useState(false);
+  const [detailsOpen, setDetailsOpen] = useState(false);
+
+  return (
+    <div className="space-y-3">
+      <CollapsibleSection open={licenseOpen} onOpenChange={setLicenseOpen} tone="orange" icon={<ShieldCheck />} label={t("License terms")}>
         <FormField control={control} name="license" render={({ field }) => (
           <LicenseFields
             value={field.value}
@@ -54,18 +75,9 @@ export function AssetOptionsFields({ onMetadataFieldsChange }: { onMetadataField
         )} />
       </CollapsibleSection>
 
-      <CollapsibleSection open={detailsOpen} onOpenChange={setDetailsOpen} icon={<Layers className="h-4 w-4 text-primary" />} label={t("More details")}>
-        <FormField control={control} name="ipType" render={({ field }) => (
-          <FormItem>
-            <FormLabel>{t("Content type")}</FormLabel>
-            <Select onValueChange={field.onChange} value={field.value}>
-              <FormControl><SelectTrigger><SelectValue /></SelectTrigger></FormControl>
-              <IpTypeOptions />
-            </Select>
-          </FormItem>
-        )} />
-        <IPTypeFields ipType={watch("ipType")} onChange={onMetadataFieldsChange} uploadDocument={uploadDocument} />
+      <CollapsibleSection open={detailsOpen} onOpenChange={setDetailsOpen} tone="rose" icon={<Layers />} label={t("More details")}>
+        <IPTypeDetails ipType={watch("ipType")} onChange={onMetadataFieldsChange} />
       </CollapsibleSection>
-    </>
+    </div>
   );
 }

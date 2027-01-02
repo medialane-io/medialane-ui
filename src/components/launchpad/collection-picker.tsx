@@ -34,7 +34,7 @@ function works(col: ApiCollection, t: T, intl: Format) {
 function Thumb({ image, size }: { image: string | null | undefined; size: "sm" | "md" }) {
   const url = useImageUrl()(image);
   return (
-    <div className={cn("relative rounded-2xl overflow-hidden bg-muted shrink-0", size === "md" ? "h-10 w-10" : "h-8 w-8")}>
+    <div className={cn("relative rounded-xl overflow-hidden bg-muted shrink-0", size === "md" ? "h-14 w-14" : "h-10 w-10")}>
       {url ? (
         <Image src={url} alt="" fill unoptimized className="object-cover" />
       ) : (
@@ -52,16 +52,16 @@ export function CollectionPicker({ collections, loading, value, onChange, newCol
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
 
-  if (loading) return <Skeleton className="h-[4.25rem] rounded-xl" />;
+  if (loading) return <Skeleton className="h-[78px] rounded-2xl" />;
 
   if (collections.length === 0) {
     return (
-      <div className="rounded-xl border border-dashed border-border p-5 text-center space-y-3">
+      <div className="space-y-4 rounded-2xl bg-muted p-6 text-center">
         <p className="text-sm text-muted-foreground">{t("New collections appear within a minute.")}</p>
-        <ActionButton solid small asChild>
+        <ActionButton asChild className="border-[1.5px] border-input bg-background hover:bg-background hover:border-ring">
           <Link href={newCollectionHref}>
-            <Plus className="h-3.5 w-3.5" />
-            {t("Create your first collection")}
+            <Plus className="h-4 w-4" />
+            {t("Create first collection")}
           </Link>
         </ActionButton>
       </div>
@@ -83,14 +83,14 @@ export function CollectionPicker({ collections, loading, value, onChange, newCol
         <button
           type="button"
           aria-expanded={open}
-          className="panel flex w-full items-center gap-3 p-3 text-left transition-colors hover:bg-muted/40"
+          className="flex w-full items-center gap-3.5 rounded-2xl border-[1.5px] border-border bg-background p-2.5 pr-4 text-left transition-colors hover:border-input focus-visible:border-ring focus-visible:outline-none"
         >
           <Thumb image={selected?.image} size="md" />
           <div className="min-w-0 flex-1">
-            <p className="text-sm font-semibold truncate">{selected ? label(selected) : t("Choose a collection")}</p>
-            <p className="text-xs text-muted-foreground">{selected ? works(selected, t, intl) : t("Where this NFT will live")}</p>
+            <p className="text-base font-semibold truncate">{selected ? label(selected) : t("Choose a collection")}</p>
+            <p className="text-sm text-muted-foreground">{selected ? works(selected, t, intl) : t("Where this NFT will live")}</p>
           </div>
-          <span className="flex items-center gap-1 text-xs font-medium text-muted-foreground shrink-0">
+          <span className="flex items-center gap-1 text-sm font-medium text-muted-foreground shrink-0">
             {t("Change")}
             <ChevronDown className="h-3.5 w-3.5" />
           </span>
@@ -99,7 +99,7 @@ export function CollectionPicker({ collections, loading, value, onChange, newCol
       <PopoverContent className="w-[var(--radix-popover-trigger-width)] p-0" align="start">
         {collections.length > 5 && (
           <div className="border-b border-border p-2">
-            <Input value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t("Search collections…")} className="h-8" />
+            <Input value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t("Search collections…")} className="h-11" />
           </div>
         )}
         <div className="max-h-64 overflow-y-auto p-1">
@@ -121,7 +121,7 @@ export function CollectionPicker({ collections, loading, value, onChange, newCol
                   <p className="text-sm font-medium truncate">{label(col)}</p>
                   <p className="text-xs text-muted-foreground">{works(col, t, intl)}</p>
                 </div>
-                {value === col.collectionId && <Check className="h-4 w-4 text-brand-blue shrink-0" />}
+                {value === col.collectionId && <Check className="h-4 w-4 text-ring shrink-0" />}
               </button>
             ))
           )}

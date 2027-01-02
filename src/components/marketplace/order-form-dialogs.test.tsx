@@ -9,6 +9,8 @@ const { act, cleanup, fireEvent, render, screen, waitFor } = await import("@test
 const { createFakeMarketplaceApp } = await import("../../testing/fake-marketplace-app.js");
 const { OfferDialog } = await import("./offer-dialog.js");
 const { ListingDialog } = await import("./listing-dialog.js");
+const { I18nProvider } = await import("../../i18n/provider.js");
+const { default: pt } = await import("../../i18n/catalog/pt.js");
 
 const { control, Wrapper } = createFakeMarketplaceApp();
 afterEach(() => {
@@ -125,3 +127,27 @@ for (const dialog of DIALOGS) {
     }
   });
 }
+
+for (const [standard, listing, offer] of [["ERC721", "Preço", "Preço da oferta"], ["ERC1155", "Preço por cópia", "Preço por cópia"]] as const) {
+  test(`the price label is translated for ${standard}`, async () => {
+    const shared = { open: true, onOpenChange: () => {}, assetContract: "0xc", tokenId: "1", tokenStandard: standard };
+    for (const [dialog, label] of [[<ListingDialog {...shared} />, listing], [<OfferDialog {...shared} />, offer]] as const) {
+      const view = render(<I18nProvider locale="pt" messages={pt}>{dialog}</I18nProvider>, { wrapper: Wrapper });
+      expect(await screen.findByText(label)).toBeTruthy();
+      view.unmount();
+    }
+  });
+}
+
+test("a listing cannot ask for more copies than the seller owns", async () => {
+  render(<ListingDialog open onOpenChange={() => {}} assetContract="0xc" tokenId="1" tokenStandard="ERC1155" quantityOwned={88} />, { wrapper: Wrapper });
+  fireEvent.change(screen.getByPlaceholderText("1"), { target: { value: "89" } });
+  fireEvent.change(screen.getByPlaceholderText("0.00"), { target: { value: "5" } });
+  await act(async () => { fireEvent.click(screen.getByRole("button", { name: /^Sell$/ })); });
+  await waitFor(() => expect(screen.getAllByText("88 owned")).toHaveLength(2));
+  expect(control.intents).toEqual([]);
+
+  fireEvent.change(screen.getByPlaceholderText("1"), { target: { value: "88" } });
+  await submitPrice("Sell", "5");
+  expect(control.intents[0]?.params.amount).toBe("88");
+});

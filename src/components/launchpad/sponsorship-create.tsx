@@ -20,6 +20,7 @@ import { shortenAddress } from "../../utils/address.js";
 import { useT } from "../../i18n/provider.js";
 import { msg } from "../../i18n/translate.js";
 import { ActionButton } from "../action-button.js";
+import { choiceClass } from "../../utils/field-styles.js";
 
 type Mode = "offer" | "propose";
 
@@ -154,36 +155,33 @@ export function SponsorshipCreate({ aside }: { aside?: ReactNode }) {
       flow={flow}
       icon={Handshake}
       iconClass="text-brand-rose"
-      signedOut={{ title: t("Secure your account to set up a sponsorship"), description: t("Secure your account to continue.") }}
+      signedOut={{ title: t("Secure an account to set up a sponsorship"), description: t("Secure an account to continue.") }}
       title={t("Create IP Sponsorship")}
-      subtitle={t("Offer your NFT to sponsors, or propose to sponsor another creator's NFT.")}
+      subtitle={t("Offer an NFT to sponsors, or propose to sponsor another creator's NFT.")}
       dialog={{
         title: mode === "offer" ? t("Create sponsorship offer") : t("Send proposal"),
-        workingLabel: mode === "offer" ? t("Creating your sponsorship offer…") : t("Sending your proposal…"),
+        workingLabel: mode === "offer" ? t("Creating the sponsorship offer…") : t("Sending the proposal…"),
         firstStepLabel: t("Saving the terms"),
       }}
       success={{
-        name: chosen?.name ?? t("Your sponsorship"),
+        name: chosen?.name ?? t("New sponsorship"),
         image: chosen?.image ?? null,
         title: mode === "offer" ? t("Offer created") : t("Proposal sent"),
-        description: mode === "offer" ? t("Your offer is saved with the NFT and terms you chose.") : t("Your proposal is saved."),
+        description: mode === "offer" ? t("The offer is saved with the chosen NFT and terms.") : t("The proposal is saved."),
         reward: mode === "offer" ? "create_sponsorship_offer" : undefined,
         actions: [{ href: "/launchpad/sponsorship", label: t("View sponsorship offers") }, { label: t("Create another"), onClick: handleAgain }],
       }}
       aside={aside}
     >
-      <div className="space-y-6">
-        <div className="inline-flex rounded-full p-1 bg-background/40">
+      <div className="space-y-8">
+        <div className="flex gap-2">
           {(["offer", "propose"] as const).map((m) => (
             <button
               key={m}
               type="button"
               onClick={() => setMode(m)}
-              className={
-                mode === m
-                  ? "px-4 py-1.5 rounded-full text-sm font-semibold bg-primary text-primary-foreground"
-                  : "px-4 py-1.5 rounded-full text-sm font-semibold text-muted-foreground"
-              }
+              aria-pressed={mode === m}
+              className={choiceClass(mode === m, "flex-1")}
             >
               {m === "offer" ? t("Offer my NFT") : t("Propose to sponsor")}
             </button>
@@ -192,7 +190,7 @@ export function SponsorshipCreate({ aside }: { aside?: ReactNode }) {
 
         {mode === "offer" ? (
           <div className="space-y-2">
-            <p className="text-sm font-semibold">{t("Pick an NFT you own")}</p>
+            <p className="text-base font-semibold">{t("Choose an NFT from the account")}</p>
             <AssetPicker
               assets={ownedAssets}
               isLoading={assetsLoading}
@@ -205,24 +203,24 @@ export function SponsorshipCreate({ aside }: { aside?: ReactNode }) {
           </div>
         ) : (
           <div className="space-y-2">
-            <p className="text-sm font-semibold">{t("Which NFT do you want to sponsor?")}</p>
+            <p className="text-base font-semibold">{t("NFT to sponsor")}</p>
             <AssetSearchPicker search={searchAssets} selected={proposeAsset} onSelect={setProposeAsset} placeholder={t("Search by title or creator")} />
           </div>
         )}
 
-        <div className="pt-2 border-t border-border/30">
+        <div>
           <LicenseTermsBuilder
             value={terms}
             onChange={setTerms}
             tokenOptions={TOKEN_SYMBOLS}
-            amountLabel={mode === "offer" ? t("Minimum accepted bid") : t("Amount you'll pay")}
+            amountLabel={mode === "offer" ? t("Minimum accepted bid") : t("Amount to pay")}
             disabled={busy}
           />
         </div>
 
         {formError && <p role="alert" className="text-sm text-destructive">{t(formError)}</p>}
 
-        <ActionButton solid big type="button" disabled={busy} onClick={onSubmit} icon={<Handshake className="h-4 w-4" />} className="w-full">
+        <ActionButton ring big type="button" disabled={busy} onClick={onSubmit} icon={<Handshake className="h-4 w-4" />} className="w-full">
           {mode === "offer" ? t("Create offer") : t("Send proposal")}
         </ActionButton>
       </div>

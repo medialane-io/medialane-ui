@@ -16,10 +16,10 @@ const TYPES = Object.keys(GATED_CONTENT_TYPES).map((value) => ({ value, label: v
 export function ExclusiveFields({ value, onChange }: { value: ExclusiveValue; onChange: (v: ExclusiveValue) => void }) {
   const t = useT();
   return (
-    <div className="space-y-3">
+    <div className="space-y-4">
       <Input placeholder={t("Title")} value={value.title} maxLength={100} onChange={(e) => onChange({ ...value, title: e.target.value })} />
       <Input placeholder={t("https://…")} value={value.url} onChange={(e) => onChange({ ...value, url: e.target.value.trim() })} />
-      <p className="text-xs text-muted-foreground">{t("Only holders see this link.")}</p>
+      <p className="text-sm text-muted-foreground">{t("Only holders see this link.")}</p>
       <Select value={value.type} onValueChange={(type) => onChange({ ...value, type })}>
         <SelectTrigger><SelectValue placeholder={t("Kind of content")} /></SelectTrigger>
         <SelectContent>{TYPES.map((type) => <SelectItem key={type.value} value={type.value}>{t(type.label)}</SelectItem>)}</SelectContent>

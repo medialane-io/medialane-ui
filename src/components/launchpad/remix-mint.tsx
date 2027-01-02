@@ -5,7 +5,7 @@ import { PageState } from "../page-state.js";
 import { BackButton } from "../back-button.js";
 import { PageHeader, PageHeaderSkeleton } from "../page-header.js";
 import { useEffect, useRef, useState } from "react";
-import { Boxes, GitBranch, ImagePlus, Info, Plus, Shield } from "lucide-react";
+import { Boxes, GitBranch, Plus, Shield } from "lucide-react";
 import { assetHref, getDerivativesTerm, getService, normalizeAddress, resolveRemixPolicy } from "@medialane/sdk";
 import { ImageUploadField } from "../image-upload-field.js";
 import { mintedTokenIdFromReceipt } from "@medialane/sdk/starknet";
@@ -133,7 +133,7 @@ export function RemixMint({ contract, tokenId }: { contract: string; tokenId: st
         );
       });
       const remixTokenId = mintedTokenIdFromReceipt(receipt, selected.contractAddress);
-      if (!remixTokenId) throw new Error(msg("Your remix was created, but its id could not be read."));
+      if (!remixTokenId) throw new Error(msg("The remix was created, but its id could not be read."));
       await api.remix.confirmSelf({
         originalContract: contract,
         originalTokenId: tokenId,
@@ -179,7 +179,7 @@ export function RemixMint({ contract, tokenId }: { contract: string; tokenId: st
 
   return (
     <WalletRequired {...gate}>
-      <TransactionDialog tx={tx} title={t("Create NFT Remix")} workingLabel={t("Creating your remix…")} firstStepLabel={t("Saving your NFT")}>
+      <TransactionDialog tx={tx} title={t("Create NFT Remix")} workingLabel={t("Creating the remix…")} firstStepLabel={t("Saving the NFT")}>
         <TransactionSuccess
           name={name}
           image={upload.preview ?? originalImage ?? null}
@@ -195,38 +195,17 @@ export function RemixMint({ contract, tokenId }: { contract: string; tokenId: st
         </TransactionSuccess>
       </TransactionDialog>
 
-      <PageContainer variant="narrow" className="space-y-8">
+      <PageContainer variant="narrow" className="space-y-10 [--field-h:3.5rem]">
         <PageHeader
+          large
           back={<BackButton href={assetHref("STARKNET", contract, tokenId)} label={t("Back to NFT")} />}
           icon={<GitBranch />}
           title={t("Create NFT Remix")}
           subtitle={t("Create a new NFT from this one, with its own license and recorded credit to the original.")}
         />
 
-        <div className="grid grid-cols-1 lg:grid-cols-[1fr_320px] gap-8 items-start">
-          <div className="space-y-4">
-            <Section title={t("Cover image")} icon={<ImagePlus className="h-4 w-4" />}>
-              <ImageUploadField
-                upload={upload}
-                ariaLabel={t("Cover image")}
-                alt={t("Remix preview")}
-                buttonLabel={t("Upload image")}
-                optional
-                hint={originalImage ? t("Leave empty to keep the original image") : undefined}
-              />
-            </Section>
-
-            <Section title={t("Remix details")} icon={<GitBranch className="h-4 w-4" />}>
-              <div className="space-y-1.5">
-                <Label>{t("Name")}</Label>
-                <Input value={name} onChange={(e) => setName(e.target.value)} placeholder={t("Remix of {name}", { name: originalName })} />
-              </div>
-              <div className="space-y-1.5">
-                <Label>{t("Description")} <span className="text-muted-foreground font-normal">{t("(optional)")}</span></Label>
-                <Textarea value={description} onChange={(e) => setDescription(e.target.value)} placeholder={t("What changes in the remix…")} rows={3} className="resize-none" />
-              </div>
-            </Section>
-
+        <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_310px] gap-10 lg:gap-12 items-start">
+          <div className="space-y-8">
             <Section title={t("Collection")} icon={<Boxes className="h-4 w-4" />}>
               {collectionsLoading ? (
                 <Skeleton className="h-10 w-full rounded-xl" />
@@ -254,26 +233,48 @@ export function RemixMint({ contract, tokenId }: { contract: string; tokenId: st
               )}
             </Section>
 
-            <Section title={t("Content type")} icon={<Info className="h-4 w-4" />}>
+            <div className="space-y-2.5">
+              <Label htmlFor="remix-name">{t("Name")}</Label>
+              <Input id="remix-name" value={name} onChange={(e) => setName(e.target.value)} placeholder={t("Remix of {name}", { name: originalName })} />
+            </div>
+
+            <div className="space-y-2.5">
+              <Label htmlFor="remix-description">{t("Description")} <span className="text-muted-foreground font-normal">{t("(optional)")}</span></Label>
+              <Textarea id="remix-description" value={description} onChange={(e) => setDescription(e.target.value)} placeholder={t("What changes in the remix…")} rows={3} />
+            </div>
+
+            <div className="space-y-2.5">
+              <Label htmlFor="remix-type">{t("Content type")}</Label>
               <Select value={ipType} onValueChange={setIpType}>
-                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectTrigger id="remix-type"><SelectValue /></SelectTrigger>
                 <IpTypeOptions />
               </Select>
-            </Section>
+            </div>
 
-            <Section title={t("License terms")} icon={<Shield className="h-4 w-4" />}>
-              <LicenseFields
-                value={terms}
-                onChange={setTerms}
-                advanced={
-                  <div className="space-y-2">
-                    <Label htmlFor="remix-royalty">{t("Royalty % (0–50)")}</Label>
-                    <RoyaltyInput id="remix-royalty" value={royalty} onChange={setRoyalty} />
-                    <p className="text-xs text-muted-foreground">{t("On secondary sales.")}</p>
-                  </div>
-                }
-              />
-            </Section>
+            <ImageUploadField
+              upload={upload}
+              label={t("Cover image")}
+              alt={t("Remix preview")}
+              buttonLabel={t("Upload image")}
+              optional
+              hint={originalImage ? t("Leave empty to keep the original image") : undefined}
+            />
+
+            <div className="tone-orange rounded-2xl p-5">
+              <Section title={t("License terms")} icon={<Shield className="h-5 w-5 text-ring" />}>
+                <LicenseFields
+                  value={terms}
+                  onChange={setTerms}
+                  advanced={
+                    <div className="space-y-2">
+                      <Label htmlFor="remix-royalty">{t("Royalty % (0–50)")}</Label>
+                      <RoyaltyInput id="remix-royalty" value={royalty} onChange={setRoyalty} />
+                      <p className="text-xs text-muted-foreground">{t("On secondary sales.")}</p>
+                    </div>
+                  }
+                />
+              </Section>
+            </div>
 
             {formError && <p role="alert" className="text-sm text-destructive">{t(formError)}</p>}
 
@@ -283,7 +284,7 @@ export function RemixMint({ contract, tokenId }: { contract: string; tokenId: st
               </p>
             )}
 
-            <ActionButton solid big type="button" disabled={busy} onClick={handleSubmit} icon={<GitBranch className="h-5 w-5" />} className="w-full">
+            <ActionButton ring big type="button" disabled={busy} onClick={handleSubmit} icon={<GitBranch className="h-5 w-5" />} className="w-full">
               {t("Create remix")}
             </ActionButton>
           </div>

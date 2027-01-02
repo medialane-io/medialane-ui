@@ -1,5 +1,6 @@
 "use client";
 
+import type { ReactNode } from "react";
 import { useFormContext } from "react-hook-form";
 import type { AssetDetails } from "../utils/launchpad-rules.js";
 import { FIELD_LIMITS } from "../utils/field-limits.js";
@@ -13,10 +14,12 @@ export interface DetailsFieldsProps {
   descriptionPlaceholder: string;
   /** Collections also have a short code. */
   symbol?: { placeholder: string; hint: string };
+  /** Fields between the description and the link, such as the cover image. */
+  children?: ReactNode;
 }
 
 /** The name, description and link every creation form asks for. Reads its values from the surrounding form. */
-export function DetailsFields({ namePlaceholder, descriptionPlaceholder, symbol }: DetailsFieldsProps) {
+export function DetailsFields({ namePlaceholder, descriptionPlaceholder, symbol, children }: DetailsFieldsProps) {
   const t = useT();
   const { control } = useFormContext<AssetDetails & { symbol: string }>();
   const optional = <span className="text-muted-foreground font-normal">{t("(optional)")}</span>;
@@ -49,10 +52,11 @@ export function DetailsFields({ namePlaceholder, descriptionPlaceholder, symbol 
           <FormMessage />
         </FormItem>
       )} />
+      {children}
       <FormField control={control} name="link" render={({ field }) => (
         <FormItem>
           <FormLabel>{t("Link")} {optional}</FormLabel>
-          <FormControl><Input placeholder={t("https://yourwebsite.com")} {...field} /></FormControl>
+          <FormControl><Input placeholder="https://…" {...field} /></FormControl>
           <FormMessage />
         </FormItem>
       )} />

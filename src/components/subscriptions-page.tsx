@@ -64,7 +64,7 @@ export function SubscriptionsPage() {
         back={<BackButton />}
         icon={<EyeOff />}
         title={t("Private Subscriptions")}
-        subtitle={t("The public can't see what you earn from your subscription.")}
+        subtitle={t("The public can't see what the subscription earns.")}
       />
       <div className="panel p-5 flex flex-col sm:flex-row gap-4 items-start sm:items-center justify-between" style={panelTint("purple")}>
         <div className="space-y-0.5">
