@@ -61,7 +61,7 @@ function setup(collectionOwner = OWNER) {
 
 test("someone who does not own the club is told so", async () => {
   const { view } = setup("0x00000000000000000000000000000000000000000000000000000000000000bb");
-  await waitFor(() => expect(view.getByText("You don't own this club.")).toBeTruthy());
+  await waitFor(() => expect(view.getByText("Only the club owner can create here.")).toBeTruthy());
 });
 
 test("a membership needs an image before anything is created", async () => {

@@ -1,4 +1,5 @@
 import { normalizeAddress } from "@medialane/sdk";
+import { isSameAddress } from "./same-address.js";
 
 export function checkIsOwner(
   token: { owner?: string | null; balances?: Array<{ owner: string; amount: string }> | null } | null | undefined,
@@ -15,4 +16,13 @@ export function checkIsOwner(
   }
   if (!token.owner) return false;
   return normalizeAddress("STARKNET", token.owner) === normalizedWallet;
+}
+
+/** How many copies a wallet holds, or undefined when the token does not list it among its holders. */
+export function quantityHeld(
+  token: { balances?: Array<{ owner: string; amount: string }> | null },
+  holder: string | null | undefined,
+): number | undefined {
+  const amount = token.balances?.find((b) => isSameAddress(b.owner, holder))?.amount;
+  return amount == null ? undefined : Number(amount);
 }

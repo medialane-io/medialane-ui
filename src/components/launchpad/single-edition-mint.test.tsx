@@ -55,7 +55,7 @@ const COLLECTION = { collectionId: "3", contractAddress: CONTRACT, name: "Art", 
 
 test("someone with no collection is invited to create one first", async () => {
   const { view } = setup([]);
-  await waitFor(() => expect(view.getByText("Create your first collection")).toBeTruthy());
+  await waitFor(() => expect(view.getByText("Create first collection")).toBeTruthy());
   expect(view.getByText("New collections appear within a minute.")).toBeTruthy();
 });
 
@@ -105,4 +105,13 @@ test("a failed picture shows at once and nothing is minted without it", async ()
   fireEvent.submit(view.container.querySelector("form")!);
   await waitFor(() => expect(document.activeElement?.getAttribute("data-status")).toBe("failed"));
   expect(intents).toEqual([]);
+});
+
+test("the form asks for the collection, the name, the description, the content type, then the image", async () => {
+  const { view } = setup([COLLECTION]);
+  await waitFor(() => expect(linkInput(view).value).toContain(CONTRACT));
+  const text = view.container.querySelector("form")!.textContent!;
+  const order = ["Collection", "Name", "Description", "Content type", "Cover image", "Link", "License terms", "More details"].map((label) => text.indexOf(label));
+  expect(order).not.toContain(-1);
+  expect(order).toEqual([...order].sort((a, b) => a - b));
 });

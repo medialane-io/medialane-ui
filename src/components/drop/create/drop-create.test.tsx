@@ -27,7 +27,7 @@ const show = async (value: MedialaneApp = app, store = memoryDraftStore()) => {
 test("the page shows the header and three panels, Collection open first", async () => {
   const view = await show();
   expect(view.getByText("NFT Drop")).toBeTruthy();
-  expect(view.getByText("Launch a new collection your audience can get directly from you, for free or at your price.")).toBeTruthy();
+  expect(view.getByText("Launch a new collection for the audience to collect, free or at a set price.")).toBeTruthy();
   for (const title of ["Collection", "NFTs", "Drop settings"]) expect(view.getByText(title)).toBeTruthy();
   expect(view.getByLabelText("Name")).toBeTruthy();
 });

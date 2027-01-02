@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Tag, Layers, Loader2 } from "lucide-react";
+import { Tag, Loader2 } from "lucide-react";
 import { assetHref } from "@medialane/sdk";
 import { useConfetti } from "../../utils/use-confetti.js";
 import { RewardEarned } from "../rewards/reward-earned.js";
@@ -77,6 +77,10 @@ export function ListingDialog({
         form.setError("amount", { message: t("Enter a quantity of at least 1") });
         return;
       }
+      if (quantityOwned != null && qty > quantityOwned) {
+        form.setError("amount", { message: t("{owned} owned", { owned: quantityOwned }) });
+        return;
+      }
     }
     setPendingValues(values);
     void start((ctx) => createListing(ctx, {
@@ -142,34 +146,28 @@ export function ListingDialog({
               name={name}
               image={tokenImage}
               fallbackIcon={<Tag className="h-6 w-6 text-brand-blue/40" />}
-              badge={is1155 ? (
-                <span className="inline-flex items-center gap-1 text-2xs font-semibold px-2 py-0.5 rounded-full border border-brand-purple/40 bg-brand-purple/15 text-brand-purple">
-                  <Layers className="h-3 w-3" />
-                  {t("Limited Edition NFT")}
-                </span>
-              ) : undefined}
             />
 
-            <div className="px-5 pb-5 pt-4 overflow-y-auto">
+            <div className="px-6 pb-6 pt-5 [--field-h:3.5rem]">
               <Form {...form}>
-                <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+                <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
 
                   <OrderFields
                     form={form}
                     durationOptions={durationOptions}
                     busy={busy}
-                    priceLabel={is1155 ? "Price per copy" : "Price"}
+                    priceLabel={is1155 ? t("Price per copy") : t("Price")}
                     quantity={is1155 ? { owned: quantityOwned } : undefined}
                   />
 
                   <DialogErrorAlert error={error} />
 
-                  <div className="pt-1 space-y-2">
-                    <ActionButton solid className="w-full" type="submit" disabled={busy || isResolving}>
+                  <div className="space-y-3">
+                    <ActionButton ring big className="w-full" type="submit" disabled={busy || isResolving}>
                       {isResolving ? (
                         <><Loader2 className="h-4 w-4 animate-spin" /> {t("Resolving asset…")}</>
                       ) : (
-                        <><Tag className="h-4 w-4" /> {t("Sell")}</>
+                        <><Tag className="h-5 w-5" /> {t("Sell")}</>
                       )}
                     </ActionButton>
                     <DialogNote>{t("Assets stay in the wallet until the sale.")}</DialogNote>

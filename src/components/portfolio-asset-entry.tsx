@@ -35,6 +35,7 @@ import { windowStatus } from "../utils/event-window.js";
 import { formatDisplayPrice } from "../utils/format.js";
 import { useCollectionProfile } from "../utils/use-profiles.js";
 import { useGatedContent } from "../utils/use-gated-content.js";
+import { quantityHeld } from "../utils/ownership.js";
 import { isSameAddress } from "../utils/same-address.js";
 import { certificateLabel, isRemixable, isSoulbound, tokenKind } from "../utils/token-kind.js";
 import { readLicense, type License } from "../utils/license.js";
@@ -117,7 +118,7 @@ export function PortfolioAssetEntry({ token, holder, origin, actions }: Portfoli
   const details = attributes.filter(
     (a) => isDisplayAttr(a) && a.trait_type && !UNTRUSTED_TRAITS.has(a.trait_type.toLowerCase()) && a.value !== undefined && a.value !== "" && !ADDRESS.test(String(a.value)),
   );
-  const quantity = token.standard === "ERC1155" ? Number(token.balances?.find((b) => isSameAddress(b.owner, holder))?.amount ?? 0) : 0;
+  const quantity = token.standard === "ERC1155" ? quantityHeld(token, holder) ?? 0 : 0;
   const collectionName = origin?.collection.name || profile?.displayName || null;
   const collectionImage = resolveImage(profile?.image ?? undefined, { width: 64 });
 

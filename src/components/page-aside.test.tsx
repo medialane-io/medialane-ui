@@ -18,12 +18,12 @@ test("every panel has what's included and the steps", () => {
 
 test("the limited edition panel describes copies, license and authorship", () => {
   const view = render(<PageAside kind="mintEdition" />);
-  for (const text of ["Copies", "Your license terms", "Proof of authorship", "Create, then sell or send your copies"]) {
+  for (const text of ["Copies", "What the NFT includes", "License", "Authorship", "Create the edition and see it in the portfolio"]) {
     expect(view.getByText(text)).toBeTruthy();
   }
 });
 
 test("the panel is shown in Portuguese", () => {
   const view = render(<I18nProvider locale="pt" messages={messages}><PageAside kind="mintEdition" /></I18nProvider>);
-  expect(view.getByText("O que você recebe")).toBeTruthy();
+  expect(view.getByText("O que o NFT inclui")).toBeTruthy();
 });

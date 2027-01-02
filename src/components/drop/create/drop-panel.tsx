@@ -27,19 +27,19 @@ export function DropPanel({ icon, title, summary, error, open, onToggle, childre
 }) {
   const t = useT();
   return (
-    <section className="rounded-2xl border border-border bg-background">
+    <section className="rounded-2xl border-[1.5px] border-border bg-background">
       <button type="button" aria-expanded={open} onClick={onToggle}
         className="flex w-full items-center gap-3.5 rounded-2xl p-4 text-left transition-colors hover:bg-muted/30 sm:p-5">
         <IconTile size="sm" className="h-10 w-10 [&_svg]:h-7 [&_svg]:w-7">{icon}</IconTile>
         <span className="min-w-0 flex-1 space-y-1">
-          <span className="block text-[15px] font-semibold">{title}</span>
+          <span className="block text-lg font-semibold">{title}</span>
           {error
             ? <span className="block text-sm text-destructive">{t(error.text, error.vars)}</span>
             : <span className="block text-sm text-muted-foreground">{summary}</span>}
         </span>
-        <ChevronDown className={cn("h-4 w-4 shrink-0 text-muted-foreground transition-transform", open && "rotate-180")} />
+        <ChevronDown className={cn("h-5 w-5 shrink-0 text-muted-foreground transition-transform", open && "rotate-180")} />
       </button>
-      {open && <div className="space-y-5 border-t border-border/60 p-4 sm:p-5">{children}</div>}
+      {open && <div className="space-y-8 border-t border-border/60 p-4 sm:p-6">{children}</div>}
     </section>
   );
 }

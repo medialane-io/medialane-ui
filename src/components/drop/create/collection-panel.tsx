@@ -1,8 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { ImageIcon, Layers } from "lucide-react";
-import { Button } from "../../button.js";
+import { ImagePlus, Layers } from "lucide-react";
 import { FileInput } from "../../file-input.js";
 import { Input } from "../../input.js";
 import { Textarea } from "../../textarea.js";
@@ -10,10 +9,13 @@ import { DropPanel, type PanelProps } from "./drop-panel.js";
 import { Field, FieldError } from "./drop-fields.js";
 import { assetImage, type DropDraft } from "../../../utils/drop/draft.js";
 import { previewUrl } from "../../../utils/drop/preview.js";
+import { cn } from "../../../utils/cn.js";
 import { acceptFor, uploadError } from "../../../utils/upload-limits.js";
 import { FIELD_LIMITS } from "../../../utils/field-limits.js";
 import { useT } from "../../../i18n/provider.js";
 import type { Phrase } from "../../../i18n/translate.js";
+
+const PILL = "inline-flex h-10 items-center rounded-xl bg-background px-4 text-sm font-semibold text-foreground transition-colors hover:bg-muted";
 
 export function coverFile(draft: DropDraft): File | null {
   const first = draft.assets[0];
@@ -42,35 +44,6 @@ export function CollectionPanel({ draft, setDraft, errors, open, onToggle }: Pan
         </span>
       }
     >
-      <div className="flex items-center gap-4">
-        <div className="grid h-24 w-24 shrink-0 place-items-center overflow-hidden rounded-xl bg-muted">
-          {cover
-            ? <img src={previewUrl(cover)} alt={t("Cover image")} className="h-full w-full object-cover" />
-            : <ImageIcon className="h-6 w-6 text-muted-foreground" />}
-        </div>
-        <div className="space-y-2">
-          <p className="text-sm font-medium">{t("Cover image")} <span className="text-muted-foreground font-normal">{t("(optional)")}</span></p>
-          <div className="flex flex-wrap gap-2">
-            <Button asChild variant="soft" size="sm">
-              <label className="cursor-pointer">
-                {t("Choose image")}
-                <FileInput data-testid="cover-input" accept={acceptFor("image")}
-                  onChange={(e) => {
-                    const file = e.target.files?.[0];
-                    if (!file) return;
-                    const problem = uploadError(file);
-                    setCoverError(problem);
-                    if (!problem) set({ cover: file });
-                  }} />
-              </label>
-            </Button>
-            {collection.cover && (
-              <Button type="button" variant="ghost" size="sm" onClick={() => set({ cover: null })}>{t("Use the first NFT")}</Button>
-            )}
-          </div>
-          <FieldError message={coverError} />
-        </div>
-      </div>
       <Field label={t("Name")} htmlFor="drop-name">
         <Input id="drop-name" value={collection.name} maxLength={FIELD_LIMITS.name} placeholder={t("Collection name")}
           onChange={(e) => set({ name: e.target.value })} />
@@ -81,8 +54,33 @@ export function CollectionPanel({ draft, setDraft, errors, open, onToggle }: Pan
           placeholder={t("The story behind the collection…")}
           onChange={(e) => set({ description: e.target.value })} />
       </Field>
+      <Field label={<>{t("Cover image")} <span className="text-muted-foreground font-normal">{t("(optional)")}</span></>}>
+        <div className="relative">
+          <label className={cn(
+            "relative flex w-full cursor-pointer flex-col items-center justify-center gap-3 overflow-hidden rounded-2xl bg-muted transition-colors focus-within:ring-2 focus-within:ring-ring",
+            cover ? "aspect-square sm:aspect-[4/3]" : "h-56 border-[1.5px] border-dashed border-input hover:border-ring",
+          )}>
+            {cover
+              ? <img src={previewUrl(cover)} alt={t("Cover image")} className="h-full w-full object-cover" />
+              : <><ImagePlus className="h-8 w-8" /><span className="text-base font-semibold">{t("Upload image")}</span></>}
+            {cover && <span className={cn(PILL, "absolute bottom-3 right-3")}>{t("Change")}</span>}
+            <FileInput data-testid="cover-input" accept={acceptFor("image")}
+              onChange={(e) => {
+                const file = e.target.files?.[0];
+                if (!file) return;
+                const problem = uploadError(file);
+                setCoverError(problem);
+                if (!problem) set({ cover: file });
+              }} />
+          </label>
+          {collection.cover && (
+            <button type="button" className={cn(PILL, "absolute bottom-3 left-3")} onClick={() => set({ cover: null })}>{t("Use the first NFT")}</button>
+          )}
+        </div>
+        <FieldError message={coverError} />
+      </Field>
       <Field label={<>{t("Link")} <span className="text-muted-foreground font-normal">{t("(optional)")}</span></>} htmlFor="drop-link">
-        <Input id="drop-link" type="url" inputMode="url" value={collection.externalUrl} placeholder="https://"
+        <Input id="drop-link" type="url" inputMode="url" value={collection.externalUrl} placeholder={t("https://…")}
           onChange={(e) => set({ externalUrl: e.target.value.trim() })} />
         <FieldError message={errors.collection.externalUrl} />
       </Field>

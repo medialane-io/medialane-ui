@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { Loader2, Search } from "lucide-react";
 import { cn } from "../utils/cn.js";
+import { FIELD, FIELD_HEIGHT } from "../utils/field-styles.js";
 import type { OwnedAsset } from "./asset-picker.js";
 import { AssetPickerCell, isSameAsset } from "./asset-picker-cell.js";
 import { useT } from "../i18n/provider.js";
@@ -55,13 +56,13 @@ export function AssetSearchPicker({
   return (
     <div className={cn("space-y-3", className)}>
       <div className="relative">
-        <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground pointer-events-none" />
+        <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground pointer-events-none" />
         <input
           type="text"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder={placeholder}
-          className="w-full h-10 rounded-full border border-border bg-card pl-9 pr-4 text-sm placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-brand-purple/40 focus:border-brand-purple/40"
+          className={cn(FIELD, FIELD_HEIGHT, "pl-11")}
         />
         {isLoading ? (
           <Loader2 className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 animate-spin text-muted-foreground" />

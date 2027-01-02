@@ -184,7 +184,7 @@ export function EditionsPage() {
               <ActionButton solid small asChild>
                 <Link href="/launchpad/nfteditions/create">
                   <Plus className="h-4 w-4" />
-                  {t("Create your first collection")}
+                  {t("Create first collection")}
                 </Link>
               </ActionButton>
             </div>

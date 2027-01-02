@@ -4,7 +4,7 @@ import { useState } from "react";
 import { Lock, ShieldCheck, SlidersHorizontal } from "lucide-react";
 import { CollapsibleSection } from "../../collapsible-section.js";
 import { DropPanel, type PanelProps } from "./drop-panel.js";
-import { AccessFields, FieldError, DropLicenseFields, PriceFields, TimingFields } from "./drop-fields.js";
+import { AccessFields, DropContentTypeField, DropLicenseFields, FieldError, PriceFields, TimingFields } from "./drop-fields.js";
 import { ExclusiveFields } from "./exclusive-fields.js";
 import { salePriceLabel } from "../../../utils/drop/sale.js";
 import { useDropFee } from "../../../utils/use-drops.js";
@@ -39,17 +39,18 @@ export function SettingsPanel({ draft, setDraft, errors, open, onToggle }: Panel
         </span>
       }
     >
+      <DropContentTypeField draft={draft} setDraft={setDraft} />
       <PriceFields {...fields} feeBps={feeBps} />
       <TimingFields {...fields} />
       <AccessFields {...fields} />
-      <CollapsibleSection open={licenseOpen} onOpenChange={setLicenseOpen}
-        icon={<ShieldCheck className="h-4 w-4 text-muted-foreground" />}
+      <CollapsibleSection open={licenseOpen} onOpenChange={setLicenseOpen} tone="orange"
+        icon={<ShieldCheck />}
         label={t("License terms")} hint={t("For every NFT")}>
         <DropLicenseFields draft={draft} setDraft={setDraft} />
       </CollapsibleSection>
       <CollapsibleSection open={draft.gated.enabled}
-        onOpenChange={(enabled) => setDraft({ gated: { ...draft.gated, enabled } })}
-        icon={<Lock className="h-4 w-4 text-muted-foreground" />}
+        onOpenChange={(enabled) => setDraft({ gated: { ...draft.gated, enabled } })} tone="rose"
+        icon={<Lock />}
         label={t("Exclusive content")} hint={t("A private link for holders")}>
         <ExclusiveFields value={draft.gated} onChange={(v) => setDraft({ gated: { ...draft.gated, ...v } })} />
         <FieldError message={settings.gated} />

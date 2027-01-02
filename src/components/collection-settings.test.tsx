@@ -65,8 +65,8 @@ test("a pending URL claim for this collection shows as under review", async () =
 
 test("a free URL can be checked and claimed", async () => {
   const { view, claimed } = renderSettings({ ensureSignedIn: async () => {} });
-  await waitFor(() => expect(view.getByPlaceholderText("your-name")).toBeTruthy());
-  fireEvent.change(view.getByPlaceholderText("your-name"), { target: { value: "loops" } });
+  await waitFor(() => expect(view.getByPlaceholderText("name")).toBeTruthy());
+  fireEvent.change(view.getByPlaceholderText("name"), { target: { value: "loops" } });
   fireEvent.click(view.getByRole("button", { name: "Check" }));
   await waitFor(() => expect(view.getByRole("button", { name: "Claim this URL" })).toBeTruthy());
   fireEvent.click(view.getByRole("button", { name: "Claim this URL" }));

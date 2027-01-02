@@ -54,18 +54,18 @@ test("a coin is deployed, then its market is opened with the locked liquidity", 
   const { view, intents, executed } = setup();
   fireEvent.change(view.getByPlaceholderText("My Coin"), { target: { value: "Rio Coin" } });
   fireEvent.click(view.getByText("1M"));
-  fireEvent.click(view.getByText("Launch your coin"));
+  fireEvent.click(view.getByText("Launch coin"));
   await waitFor(() => expect(view.getByText("Launch another coin")).toBeTruthy());
   expect(intents.map((i) => i.kind)).toEqual(["create-coin", "launch-coin"]);
   expect(executed).toEqual(["create-coin", "launch-coin"]);
   expect(intents[0]!.params).toMatchObject({ name: "Rio Coin", initialSupply: expect.any(String) });
   expect(intents[1]!.params).toMatchObject({ creatorCoin: COIN });
-  expect(view.getByText("View & trade your coin").closest("a")?.getAttribute("href")).toBe(`/coins/starknet/${COIN}`);
+  expect(view.getByText("View and trade the coin").closest("a")?.getAttribute("href")).toBe(`/coins/starknet/${COIN}`);
 });
 
 test("a coin cannot be launched until it has a name and a supply", async () => {
   const { view, intents } = setup();
-  fireEvent.click(view.getByText("Launch your coin"));
+  fireEvent.click(view.getByText("Launch coin"));
   await new Promise((r) => setTimeout(r, 30));
   expect(intents).toEqual([]);
 });
@@ -86,7 +86,7 @@ test("a coin is not launched without the picture that failed to upload", async (
   await waitFor(() => expect(view.getByRole("alert").textContent).toBe("Image upload failed: Storage limit reached"));
   fireEvent.change(view.getByPlaceholderText("My Coin"), { target: { value: "Rio Coin" } });
   fireEvent.click(view.getByText("1M"));
-  fireEvent.click(view.getByText("Launch your coin"));
+  fireEvent.click(view.getByText("Launch coin"));
   await new Promise((r) => setTimeout(r, 30));
   expect(intents).toEqual([]);
   expect(document.activeElement?.getAttribute("data-status")).toBe("failed");
@@ -99,7 +99,7 @@ async function failFirstLaunch() {
   const { view } = result;
   fireEvent.change(view.getByPlaceholderText("My Coin"), { target: { value: "Rio Coin" } });
   fireEvent.click(view.getByText("1M"));
-  fireEvent.click(view.getByText("Launch your coin"));
+  fireEvent.click(view.getByText("Launch coin"));
   await waitFor(() => expect(view.getByText("Try again")).toBeTruthy());
   fireEvent.click(view.getByText("Try again"));
   await waitFor(() => expect(view.getAllByText(FINISH_NOTE)).toHaveLength(1));
@@ -108,7 +108,7 @@ async function failFirstLaunch() {
 
 test("when the launch fails, launching again finishes the same coin", async () => {
   const { view, executed } = await failFirstLaunch();
-  fireEvent.click(view.getByText("Launch your coin"));
+  fireEvent.click(view.getByText("Launch coin"));
   await waitFor(() => expect(view.getByText("Launch another coin")).toBeTruthy());
   expect(executed).toEqual(["create-coin", "launch-coin"]);
   expect(view.queryAllByText(FINISH_NOTE)).toHaveLength(0);
@@ -118,7 +118,7 @@ test("a coin with another name is a new coin", async () => {
   const { view, executed } = await failFirstLaunch();
   fireEvent.change(view.getByPlaceholderText("My Coin"), { target: { value: "Sol Coin" } });
   expect(view.queryAllByText(FINISH_NOTE)).toHaveLength(0);
-  fireEvent.click(view.getByText("Launch your coin"));
+  fireEvent.click(view.getByText("Launch coin"));
   await waitFor(() => expect(view.getByText("Launch another coin")).toBeTruthy());
   expect(executed).toEqual(["create-coin", "create-coin", "launch-coin"]);
 });

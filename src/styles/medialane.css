@@ -23,7 +23,7 @@
   --destructive: 350 89% 60%;
   --destructive-foreground: 0 0% 98%;
   --border: 220 13% 91%;
-  --input: 220 13% 91%;
+  --input: 222 12% 58%;
   --ring: var(--brand-purple);
   --radius: 1rem;
   --price: 21 90% 44%;
@@ -40,7 +40,7 @@
   --muted-foreground: 220 10% 70%;
   --destructive: 350 80% 55%;
   --border: 262 30% 18%;
-  --input: 224 20% 16%;
+  --input: 224 14% 42%;
   --price: 21 90% 58%;
 }
 
@@ -102,6 +102,7 @@ h1 {
   background-size: 100% 100%, 300% 300%;
   animation: ring-flow 5s ease infinite;
 }
+.btn-ring-big { border-width: 3px; }
 .btn-ring:hover { --ring-fill: hsl(var(--muted)); }
 @keyframes ring-flow {
   0%, 100% { background-position: 0 0, 0% 50%; }
@@ -110,6 +111,12 @@ h1 {
 @media (prefers-reduced-motion: reduce) {
   .btn-ring { animation: none; }
 }
+
+/* A form panel in one brand colour: its fill, its borders and what is selected inside it. */
+.tone-orange { --ring: 21 90% 48%; --border: 23 75% 86%; --input: 23 45% 62%; background: hsl(var(--brand-orange) / 0.12); }
+.tone-rose { --ring: 341 78% 54%; --border: 341 75% 88%; --input: 341 35% 66%; background: hsl(var(--brand-rose) / 0.12); }
+.dark .tone-orange { --ring: var(--brand-orange); --border: 23 30% 24%; --input: 23 25% 42%; }
+.dark .tone-rose { --ring: var(--brand-rose); --border: 341 25% 26%; --input: 341 20% 44%; }
 
 .ml-footer-line {
   height: 1px;

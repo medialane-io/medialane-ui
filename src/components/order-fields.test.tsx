@@ -34,7 +34,7 @@ test("has no quantity row unless quantity is given", () => {
 });
 
 test("shows how many the owner holds", () => {
-  expect(renderToStaticMarkup(<Harness {...base} quantity={{ owned: 5 }} />)).toContain("You own 5");
+  expect(renderToStaticMarkup(<Harness {...base} quantity={{ owned: 5 }} />)).toContain("5 owned");
 });
 
 test("disables every control while busy", () => {
