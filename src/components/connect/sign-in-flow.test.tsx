@@ -319,6 +319,35 @@ describe("someone already signed in", () => {
   });
 });
 
+describe("an app that takes accounts from another", () => {
+  const linkFrom = { name: "Medialane", url: "https://medialane.example/link", origins: ["https://medialane.example"] };
+
+  test("asks which account to use before making a wallet", async () => {
+    const app = show({}, { newAccounts: "register", linkFrom });
+    await enterEmail();
+    await screen.findByRole("button", { name: "Continue with my Medialane account" });
+    expect(app.completeDeployment).not.toHaveBeenCalled();
+    expect(steps[steps.length - 1]).toBe("choose");
+    await press("Create a new account");
+    await finished(true);
+    expect(app.completeDeployment).toHaveBeenCalledTimes(1);
+  });
+
+  test("does not ask when a wallet setup stopped halfway", async () => {
+    const app = show({ exists: true, account: account(), pending: testOwner() }, { linkFrom });
+    await signIn();
+    await finished(true);
+    expect(app.completeDeployment).toHaveBeenCalledTimes(1);
+  });
+
+  test("offers the other app first on a browser without the key", async () => {
+    show({ exists: true, account: account() }, { linkFrom });
+    await signIn();
+    await screen.findByRole("button", { name: "Continue with my Medialane account" });
+    screen.getByRole("button", { name: "Use recovery key" });
+  });
+});
+
 test("nothing is set up for someone signed out", async () => {
   const app = show({}, { start: "wallet" });
   await settle();

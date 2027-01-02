@@ -3,6 +3,7 @@
 import { Suspense, useEffect } from "react";
 import { useT } from "../../i18n/provider.js";
 import type { AppWallet } from "../../utils/app-wallet.js";
+import type { LinkSource } from "../../utils/use-account-link.js";
 import { safeRelativePath } from "../../utils/safe-redirect.js";
 import { useSession } from "../../utils/use-session.js";
 import { useWalletSession } from "../../utils/use-wallet-session.js";
@@ -11,6 +12,7 @@ import { AccountCard } from "./account-card.js";
 
 export interface FinishAccountProps {
   wallet: AppWallet;
+  linkFrom?: LinkSource;
   /** Where to go when the address has no `redirect_url`. */
   home: string;
 }
@@ -29,7 +31,7 @@ export function FinishAccount(props: FinishAccountProps) {
   );
 }
 
-function Finish({ wallet, home }: FinishAccountProps) {
+function Finish({ wallet, linkFrom, home }: FinishAccountProps) {
   const t = useT();
   const router = useRouter();
   const redirectTo = safeRelativePath(useSearchParams().get("redirect_url")) ?? home;
@@ -48,6 +50,7 @@ function Finish({ wallet, home }: FinishAccountProps) {
     <AccountCard
       wallet={wallet}
       start="wallet"
+      linkFrom={linkFrom}
       title={t("Secure the account")}
       description={t("Finish account setup.")}
       redirectTo={redirectTo}

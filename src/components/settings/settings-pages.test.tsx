@@ -57,6 +57,12 @@ test("a recovery in progress can be cancelled", async () => {
   expect(cancelled).toEqual(["cancel"]);
 });
 
+test("a wallet from another app says where its recovery by email is", async () => {
+  recovery({ ...off, guardianPubkey: null, linked: true }, { getGuardians: async () => own });
+  await screen.findByText("This wallet came from another app. Recovery by email is managed there.");
+  expect(screen.queryByRole("button", { name: "Turn on recovery" })).toBeNull();
+});
+
 const own = [{ guid: "0x7", storedValue: "0x7", type: "Starknet" }];
 
 test("a wallet with its own guardian is not offered recovery by email", async () => {

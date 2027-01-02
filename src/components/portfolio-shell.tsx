@@ -15,6 +15,7 @@ import { markOffersAsSeen } from "../utils/seen-offers.js";
 import { useReceivedOffers, useUserOrders } from "../utils/use-orders.js";
 import { useCollectionsByOwner } from "../utils/use-collections.js";
 import { useActivitiesByAddress } from "../utils/use-activities.js";
+import { useHeldPassports } from "../utils/use-passports.js";
 import { useMySponsorshipDealCounts } from "../utils/use-sponsorship.js";
 import { useT } from "../i18n/provider.js";
 import { msg } from "../i18n/translate.js";
@@ -37,6 +38,9 @@ export const PORTFOLIO_TABS: PortfolioTab[] = [
   { key: "sponsorship", label: msg("Sponsorships"), href: "/portfolio/sponsorships", hideWhenEmpty: true },
   { key: "activity", label: msg("Activity"), href: "/portfolio/activity", hideWhenEmpty: true },
 ];
+
+/** Shown by apps that have a page for it. */
+export const PASSPORTS_TAB: PortfolioTab = { key: "passports", label: msg("Passports"), href: "/portfolio/passports", hideWhenEmpty: true };
 
 function SignedOut() {
   const t = useT();
@@ -67,6 +71,7 @@ export function PortfolioShell({ tabs = PORTFOLIO_TABS, remixOffers, licensing, 
   const sponsorship = useMySponsorshipDealCounts(address);
   const owned = useCollectionsByOwner(address);
   const activity = useActivitiesByAddress(address);
+  const passports = useHeldPassports(tabs.some((tab) => tab.key === PASSPORTS_TAB.key) ? address : null);
 
   useEffect(() => {
     if (receivedOffers.length > 0) markOffersAsSeen(receivedOffers.map((o) => o.orderHash));
@@ -84,6 +89,7 @@ export function PortfolioShell({ tabs = PORTFOLIO_TABS, remixOffers, licensing, 
     licensing: licensing ? (licensing.isLoading ? undefined : licensing.present) : true,
     sponsorship: sponsorship.isLoading ? undefined : sponsorship.hasAny,
     collections: owned.isLoading ? undefined : owned.collections.length > 0,
+    passports: passports.isLoading ? undefined : passports.passports.length > 0,
     activity: activity.isLoading ? undefined : activity.activities.length > 0,
   };
   const shownTabs = visiblePortfolioTabs(tabs, present, pathname ?? "");

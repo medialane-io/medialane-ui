@@ -86,6 +86,7 @@ const KINDS: Record<AssetKind, KindConfig> = {
   ticket: { namePrefix: "Ticket", market: true, Panel: TicketPanel },
   membership: { namePrefix: "Membership", market: true, Panel: MembershipPanel },
   pop: { namePrefix: "Certificate", market: false },
+  passport: { namePrefix: "Passport", market: false },
 };
 
 const PUBLICATION_TYPES = new Set(["publications", "posts"]);
@@ -104,7 +105,7 @@ function publicationAuthor(attributes: TraitList, metadataAuthor?: string | null
 
 export function AssetPageSkeleton() {
   return (
-    <PageContainer className="pt-20 pb-8">
+    <PageContainer className="pt-[var(--ml-page-top,5rem)] pb-8">
       <div className="grid grid-cols-1 lg:grid-cols-2 lg:gap-10 gap-6 items-start">
         <Skeleton className="aspect-square w-full rounded-2xl" />
         <div className="space-y-6">
@@ -324,7 +325,7 @@ function AssetPageView({
         {token.isHidden ? <HiddenContentBanner /> : null}
         <PageBackdrop image={image} />
 
-        <PageContainer className="pt-20 pb-8 space-y-6">
+        <PageContainer className="pt-[var(--ml-page-top,5rem)] pb-8 space-y-6">
           {token.isArchived ? <ArchivedAssetNotice /> : null}
 
           <CertificateDocument
@@ -375,7 +376,7 @@ function AssetPageView({
       {token.isHidden ? <HiddenContentBanner /> : null}
       <PageBackdrop image={usesMediaColumn && !mainImageLoaded ? null : image} />
 
-      <PageContainer className={isPublication ? "pt-20 space-y-8 pb-8 lg:px-16 xl:px-24" : "pt-20 space-y-8 pb-8"}>
+      <PageContainer className={isPublication ? "pt-[var(--ml-page-top,5rem)] space-y-8 pb-8 lg:px-16 xl:px-24" : "pt-[var(--ml-page-top,5rem)] space-y-8 pb-8"}>
         {video ? (
         <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] lg:gap-12 gap-8 items-start">
           <AssetVideo

@@ -28,6 +28,13 @@ export function popEventIntent(
   return client.createIntent("create-collection", { ...p, service: "pop-protocol" });
 }
 
+export function passportIntent(
+  client: IntentClient,
+  p: { owner: string; name: string; symbol: string; baseUri: string; collections: string[]; goal: number },
+): Promise<ApiIntentCreated> {
+  return client.createIntent("create-collection", { ...p, service: "nft-passport" });
+}
+
 export function serviceCollectionIntent(
   client: IntentClient,
   p: { owner: string; name: string; symbol: string; baseUri: string; service?: "ip-club" | "ip-tickets" | "mip-erc1155" },

@@ -16,6 +16,7 @@ const VERB: Record<Exclude<AssetFamily, "external">, string> = {
   "ip-nft": msg("Created by {name}"),
   edition: msg("Created by {name}"),
   pop: msg("Issued by {name}"),
+  passport: msg("Created by {name}"),
   drop: msg("Released by {name}"),
   ticket: msg("Organized by {name}"),
   membership: msg("Organized by {name}"),

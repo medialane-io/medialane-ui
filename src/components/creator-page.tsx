@@ -99,7 +99,7 @@ export function CreatorPage({ username, useAssetActions = useDefaultAssetActions
     <div className="min-h-screen overflow-x-hidden pb-20">
       {hidden === true ? <HiddenContentBanner /> : null}
 
-      <div className="px-6 pt-20 pb-6">
+      <div className="px-6 pt-[var(--ml-page-top,5rem)] pb-6">
         <CreatorHeader
           creator={creator}
           image={resolveImage(creator.avatarImage || tokens[0]?.metadata?.image)}

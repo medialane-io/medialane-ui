@@ -8,7 +8,7 @@ import { AccountCard } from "./account-card.js";
 import type { SignInFlowProps } from "./sign-in-flow.js";
 import { ValuePropCarousel, type ValueProp } from "./value-prop-carousel.js";
 
-export interface ConnectAccountProps extends Pick<SignInFlowProps, "wallet" | "newAccounts"> {
+export interface ConnectAccountProps extends Pick<SignInFlowProps, "wallet" | "newAccounts" | "linkFrom"> {
   /** Where to go when the address has no `redirect_url`. */
   home: string;
   valueProps: ValueProp[];
@@ -17,7 +17,7 @@ export interface ConnectAccountProps extends Pick<SignInFlowProps, "wallet" | "n
 /** The `/connect` page. */
 export function ConnectAccount(props: ConnectAccountProps) {
   return (
-    <div className="flex min-h-[80vh] items-center justify-center px-4 py-12">
+    <div className="flex min-h-[80vh] items-center justify-center px-4 pb-12 pt-[var(--ml-page-top,5rem)]">
       <div className="w-full max-w-sm space-y-8">
         <Suspense fallback={null}>
           <Connect {...props} />
@@ -27,7 +27,7 @@ export function ConnectAccount(props: ConnectAccountProps) {
   );
 }
 
-function Connect({ wallet, newAccounts, home, valueProps }: ConnectAccountProps) {
+function Connect({ wallet, newAccounts, linkFrom, home, valueProps }: ConnectAccountProps) {
   const t = useT();
   const redirectTo = safeRelativePath(useSearchParams().get("redirect_url")) ?? home;
   const [restoring, setRestoring] = useState(false);
@@ -37,6 +37,7 @@ function Connect({ wallet, newAccounts, home, valueProps }: ConnectAccountProps)
       <AccountCard
         wallet={wallet}
         newAccounts={newAccounts}
+        linkFrom={linkFrom}
         title={t("Connect with email")}
         redirectTo={redirectTo}
         onRestoring={setRestoring}
