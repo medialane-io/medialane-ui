@@ -32,6 +32,7 @@ export function testWallet({ stored = testOwner(), pending = null, ...over }: Pa
     ...over,
   };
   let recovering: SealedOwner | null = null;
+  let linking: SealedOwner | null = null;
   const listeners = new Set<() => void>();
   const locked: string[] = [];
   const synced: string[] = [];
@@ -61,6 +62,9 @@ export function testWallet({ stored = testOwner(), pending = null, ...over }: Pa
       loadRecovery: () => recovering,
       saveRecovery: (next: SealedOwner) => void (recovering = next),
       clearRecovery: () => void (recovering = null),
+      loadLink: () => linking,
+      saveLink: (next: SealedOwner) => void (linking = next),
+      clearLink: () => void (linking = null),
       notifyChange: () => save(stored),
       onChange: (listener: () => void) => {
         listeners.add(listener);

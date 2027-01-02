@@ -599,6 +599,10 @@ export {
 } from "./components/dialog.js";
 export { SelfFundConsentDialog, feeLabelFor } from "./components/wallet/self-fund-consent-dialog.js";
 export { ConnectAccount, type ConnectAccountProps } from "./components/connect/connect-account.js";
+export { LinkAccount, type LinkAccountProps } from "./components/connect/link-account.js";
+export { ApproveLink, type ApproveLinkProps } from "./components/connect/approve-link.js";
+export { LinkAccountSection, type LinkAccountSectionProps } from "./components/settings/link-account-section.js";
+export type { LinkSource } from "./utils/use-account-link.js";
 export { FinishAccount, type FinishAccountProps } from "./components/connect/finish-account.js";
 export { SignInFlow, type SignInFlowProps, type SignInStep } from "./components/connect/sign-in-flow.js";
 export type { ValueProp } from "./components/connect/value-prop-carousel.js";

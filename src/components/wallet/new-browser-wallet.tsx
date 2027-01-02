@@ -5,8 +5,10 @@ import { AtSign, Check, KeyRound, LifeBuoy, Loader2, Mail, Wallet, type LucideIc
 import { useT } from "../../i18n/provider.js";
 import { useFormat } from "../../i18n/use-format.js";
 import type { AppWallet } from "../../utils/app-wallet.js";
+import type { LinkSource } from "../../utils/use-account-link.js";
 import { useEmailRecovery } from "../../utils/use-email-recovery.js";
 import { Button } from "../button.js";
+import { LinkAccount } from "../connect/link-account.js";
 import { RecoveryKeyRestore } from "./recovery-key-restore.js";
 import { SupportForm } from "./support-form.js";
 
@@ -57,13 +59,15 @@ type View = "options" | "key" | "support" | "new-wallet";
 
 export interface NewBrowserWalletProps {
   wallet: AppWallet;
+  /** Another Medialane app that can approve this browser. */
+  linkFrom?: LinkSource;
   onRecovered: () => void;
   onStartNew: () => void;
   onUseAnotherEmail: () => void;
 }
 
 /** The ways forward for someone signed in on a browser that does not hold their wallet's key. */
-export function NewBrowserWallet({ wallet, onRecovered, onStartNew, onUseAnotherEmail }: NewBrowserWalletProps) {
+export function NewBrowserWallet({ wallet, linkFrom, onRecovered, onStartNew, onUseAnotherEmail }: NewBrowserWalletProps) {
   const t = useT();
   const intl = useFormat();
   const recovery = useEmailRecovery(wallet, onRecovered);
@@ -127,12 +131,13 @@ export function NewBrowserWallet({ wallet, onRecovered, onStartNew, onUseAnother
       ) : (
         <p className="text-center text-sm text-muted-foreground">{t("Link this device to the account.")}</p>
       )}
+      {linkFrom && !linking ? <LinkAccount wallet={wallet} from={linkFrom} onLinked={onRecovered} /> : null}
       <div className="space-y-2.5">
         {linked ? (
           <OptionButton primary icon={Check} title={t("Continue")} busy={busy} disabled={busy} onClick={recovery.finish} />
         ) : (
           <OptionButton
-            primary
+            primary={!linkFrom}
             icon={KeyRound}
             title={t("Use recovery key")}
             description={t("Paste the saved recovery key. Opens the wallet here right away.")}

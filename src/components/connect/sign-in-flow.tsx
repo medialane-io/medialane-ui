@@ -11,6 +11,7 @@ import type { AppWallet } from "../../utils/app-wallet.js";
 import { describeError } from "../../utils/describe-error.js";
 import { fireConfetti } from "../../utils/media-wallet/confetti.js";
 import { detectPasskeySupport } from "../../utils/passkey-support.js";
+import type { LinkSource } from "../../utils/use-account-link.js";
 import { useEmailCode } from "../../utils/use-email-code.js";
 import { refreshSession, useSession } from "../../utils/use-session.js";
 import { useWalletSession } from "../../utils/use-wallet-session.js";
@@ -21,6 +22,7 @@ import { Alert, AlertDescription } from "../alert.js";
 import { Button } from "../button.js";
 import { Input } from "../input.js";
 import { NewBrowserWallet } from "../wallet/new-browser-wallet.js";
+import { LinkAccount } from "./link-account.js";
 
 /** How the wallet is set up: a new one, or this browser's own key on one made for the account earlier. */
 type WalletSetup = { type: "wallet-setup"; replace?: boolean } | { type: "key-setup"; walletAddress: string };
@@ -28,6 +30,7 @@ type WalletSetup = { type: "wallet-setup"; replace?: boolean } | { type: "key-se
 type Step =
   | { name: "email"; busy?: boolean; error?: string }
   | { name: "code" }
+  | { name: "choose"; linking?: boolean }
   | { name: "wallet"; progress: "checking" }
   | { name: "wallet"; progress: DeploymentStep; setup: WalletSetup; failure?: WalletFailureNotice }
   | { name: "restore" }
@@ -49,12 +52,14 @@ export interface SignInFlowProps {
   newAccounts?: "register" | "confirm-email";
   /** "wallet" finishes the wallet of someone already signed in, without asking for an email. */
   start?: "email" | "wallet";
+  /** Another Medialane app whose wallet can be used here. An account without a wallet is asked which it wants. */
+  linkFrom?: LinkSource;
   onStepChange?: (step: SignInStep) => void;
   onDone?: (result: { celebrated: boolean }) => void;
 }
 
 /** Signs someone in by email and gets their Media Wallet working on this browser. */
-export function SignInFlow({ wallet, newAccounts = "confirm-email", start = "email", onStepChange, onDone }: SignInFlowProps) {
+export function SignInFlow({ wallet, newAccounts = "confirm-email", start = "email", linkFrom, onStepChange, onDone }: SignInFlowProps) {
   const t = useT();
   const { mediaWallet, ownerStore, passkeyOwner } = wallet;
   const [api] = useState(() => () => wallet.getClient().api.account);
@@ -99,11 +104,17 @@ export function SignInFlow({ wallet, newAccounts = "confirm-email", start = "ema
     }
   };
 
+  /** A wallet for an account without one: the person's own from another app, or a new one. A setup already begun goes on. */
+  const firstWallet = async () => {
+    if (linkFrom && !ownerStore.load() && !ownerStore.loadReplacement()) setStep({ name: "choose" });
+    else await setUp({ type: "wallet-setup" });
+  };
+
   // Someone already signed in: their wallet may be missing, or its setup may have stopped halfway.
   useEffect(() => {
     if (checkedSession.current || isLoading || (hasWallet && isDeployed === null)) return;
     checkedSession.current = true;
-    if (session && (!session.walletAddress || (hasWallet && isDeployed === false))) void setUp({ type: "wallet-setup" });
+    if (session && (!session.walletAddress || (hasWallet && isDeployed === false))) void firstWallet();
   });
 
   const waiting = step.name === "email" || (step.name === "wallet" && step.progress === "checking");
@@ -134,7 +145,7 @@ export function SignInFlow({ wallet, newAccounts = "confirm-email", start = "ema
     try {
       if (newAccounts === "register" && (await register())) {
         await refreshSession();
-        await setUp({ type: "wallet-setup" });
+        await firstWallet();
         return;
       }
       setStep((await emailCode.send(email)) ? { name: "code" } : { name: "email" });
@@ -150,6 +161,7 @@ export function SignInFlow({ wallet, newAccounts = "confirm-email", start = "ema
       const next = await checkWalletStep(wallet);
       if (next.type === "finish") finish();
       else if (next.type === "restore-key") setStep({ name: "restore" });
+      else if (next.type === "wallet-setup") await firstWallet();
       else await setUp(next);
     } catch (err) {
       emailCode.fail(describeError(err).message);
@@ -168,10 +180,23 @@ export function SignInFlow({ wallet, newAccounts = "confirm-email", start = "ema
       <Layout>
         <NewBrowserWallet
           wallet={wallet}
+          linkFrom={linkFrom}
           onRecovered={() => finish()}
           onStartNew={() => void setUp({ type: "wallet-setup", replace: true })}
           onUseAnotherEmail={() => void useAnotherEmail()}
         />
+      </Layout>
+    );
+  }
+
+  if (step.name === "choose" && linkFrom) {
+    return (
+      <Layout>
+        {step.linking ? null : <p className="text-sm text-muted-foreground">{t("Passports, collectibles and balance come along.")}</p>}
+        <LinkAccount wallet={wallet} from={linkFrom} onStarted={() => setStep({ name: "choose", linking: true })} onLinked={() => finish(true)} />
+        <Button variant="ghost" size="lg" className="w-full" onClick={() => void setUp({ type: "wallet-setup" })}>
+          {t("Create a new account")}
+        </Button>
       </Layout>
     );
   }
@@ -225,6 +250,8 @@ export function SignInFlow({ wallet, newAccounts = "confirm-email", start = "ema
       </Layout>
     );
   }
+
+  if (step.name === "choose") return null;
 
   const error = step.busy ? null : step.error ?? emailCode.state.error;
   return (

@@ -8,7 +8,7 @@ import { AccountCard } from "./account-card.js";
 import type { SignInFlowProps } from "./sign-in-flow.js";
 import { ValuePropCarousel, type ValueProp } from "./value-prop-carousel.js";
 
-export interface ConnectAccountProps extends Pick<SignInFlowProps, "wallet" | "newAccounts"> {
+export interface ConnectAccountProps extends Pick<SignInFlowProps, "wallet" | "newAccounts" | "linkFrom"> {
   /** Where to go when the address has no `redirect_url`. */
   home: string;
   valueProps: ValueProp[];
@@ -27,7 +27,7 @@ export function ConnectAccount(props: ConnectAccountProps) {
   );
 }
 
-function Connect({ wallet, newAccounts, home, valueProps }: ConnectAccountProps) {
+function Connect({ wallet, newAccounts, linkFrom, home, valueProps }: ConnectAccountProps) {
   const t = useT();
   const redirectTo = safeRelativePath(useSearchParams().get("redirect_url")) ?? home;
   const [restoring, setRestoring] = useState(false);
@@ -37,6 +37,7 @@ function Connect({ wallet, newAccounts, home, valueProps }: ConnectAccountProps)
       <AccountCard
         wallet={wallet}
         newAccounts={newAccounts}
+        linkFrom={linkFrom}
         title={t("Connect with email")}
         redirectTo={redirectTo}
         onRestoring={setRestoring}
